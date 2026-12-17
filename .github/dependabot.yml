@@ -4,10 +4,15 @@ updates:
     directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 5
+    # Só propõe versões com pelo menos 7 dias de publicadas (versões comprometidas costumam ser retiradas antes).
+    cooldown:
+      default-days: 7
     groups:
-      dependencias:
+      # Correções e versões menores num PR só; versões principais vêm cada uma no seu PR.
+      menores:
         patterns: ["*"]
+        update-types: [minor, patch]
     ignore:
       # TypeScript 7 ainda não é aceito pelo @astrojs/check (peer ^5 || ^6).
       # Remover quando o @astrojs/check aceitar a versão 7.
@@ -17,3 +22,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

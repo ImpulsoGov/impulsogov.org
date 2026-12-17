@@ -1,6 +1,7 @@
 /* Pix "copia e cola" (BR Code, padrão EMV do Banco Central): validação e QR code.
  * O QR é gerado no build a partir do código, então os dois nunca ficam diferentes. */
 import qrcode from 'qrcode-generator';
+import { PIX_OFICIAL } from './oficial.ts';
 
 type Campos = Map<string, string>;
 
@@ -73,6 +74,17 @@ export function errosPix(codigo: string): string[] {
   if (!crc || !codigo.endsWith(`6304${crc}`)) erros.push('falta o dígito verificador no fim do código');
   else if (crcPix(codigo.slice(0, -4)) !== crc.toUpperCase()) erros.push('o dígito verificador não confere: algum caractere foi alterado ou digitado errado');
   return erros;
+}
+
+/** Confere se o código paga para a ImpulsoGov (chave e nome do recebedor em src/lib/oficial.ts).
+ *  Um código Pix de outra conta é válido para o banco: só esta conferência impede a troca. */
+export function errosRecebedorPix(codigo: string): string[] {
+  const campos = lerCampos(codigo);
+  const chave = lerCampos(campos?.get('26') ?? '')?.get('01');
+  const erros: string[] = [];
+  if (chave !== PIX_OFICIAL.chave) erros.push('a chave Pix não é a da ImpulsoGov');
+  if (campos?.get('59') !== PIX_OFICIAL.nome) erros.push('o nome de quem recebe não é o da ImpulsoGov');
+  return erros.map((e) => `${e}. Trocar a conta que recebe as doações pede revisão do time de tecnologia (src/lib/oficial.ts)`);
 }
 
 /** QR code do código Pix, como SVG que ocupa 100% do espaço onde for colocado. */

@@ -1,0 +1,7 @@
+# Como avisar de uma falha de segurança neste site (RFC 9116).
+Contact: https://github.com/ImpulsoGov/impulsogov.org/security/advisories/new
+Contact: mailto:contato@impulsogov.org
+Expires: 2027-12-17T00:00:00Z
+Preferred-Languages: pt, en
+Canonical: https://www.impulsogov.org/.well-known/security.txt
+Policy: https://github.com/ImpulsoGov/impulsogov.org/blob/main/SECURITY.md

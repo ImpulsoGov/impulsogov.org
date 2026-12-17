@@ -23,6 +23,7 @@ jobs:
   trufflehog:
     name: TruffleHog
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,6 +35,6 @@ jobs:
         uses: trufflesecurity/trufflehog@31ce31ee1abbcc7dc8eee5764c17121c3044c8b2 # v3.99.7
         with:
           # Manter igual ao .tool-versions (conferido por ferramentas/conferir-versoes.mjs)
-          version: "3.96.0"
+          version: "3.99.7"
           # Segredos verificados online + detectores sem verificador (ex.: chaves privadas)
           extra_args: --results=verified,unknown

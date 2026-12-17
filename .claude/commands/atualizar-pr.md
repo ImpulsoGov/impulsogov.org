@@ -12,7 +12,7 @@ Use quando o PR estiver com conflito (`gh pr view --json mergeable` mostra `CONF
 4. **Resolva cada arquivo em conflito.** No arquivo, cada conflito aparece entre `<<<<<<<` e `>>>>>>>`: a parte de cima é deste pedido, a de baixo é a que já está no site.
    - **Texto (`src/content/`) em trechos diferentes:** mantenha as duas mudanças.
    - **O mesmo texto mudou dos dois lados:** mostre as duas versões à pessoa ("a que está no site" e "a deste pedido") e pergunte qual fica, ou se é uma combinação. Não decida sozinho.
-   - **Componente ou estilo (`src/components/`, `src/styles/`):** combine as duas mudanças, mantendo o que cada uma queria fazer. Os testes do GitHub conferem o resultado.
+   - **Componente ou estilo (`src/components/`, `src/styles/`):** combine as duas mudanças, mantendo o que cada uma queria fazer. O time de tecnologia revisa o resultado no PR.
    - **Imagem, vídeo ou PDF:** pergunte à pessoa qual versão fica. Para a deste pedido, `git checkout --ours -- <arquivo>`; para a que está no site, `git checkout --theirs -- <arquivo>`.
    - **Arquivo fora dessas pastas** (configuração, `src/lib/`, testes...): desfaça com `git merge --abort`, diga que o time de tecnologia precisa resolver e pare.
 

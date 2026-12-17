@@ -4,7 +4,7 @@ Site institucional da ImpulsoGov, em português (endereço principal) e inglês 
 
 - **No ar:** `www.impulsogov.org`
 - **Quem edita o conteúdo:** time de Comunicação, sempre com o Claude e por Pull Request (PR)
-- **Quem aprova e publica:** time de tecnologia da ImpulsoGov
+- **Quem aprova e publica:** mudanças de texto, imagem, PDF e vídeo entram sozinhas depois dos testes; o resto é aprovado pelo time de tecnologia da ImpulsoGov
 
 ---
 
@@ -32,9 +32,9 @@ Abra o Claude Code na pasta do site e peça em português, do seu jeito ("troque
 2. O Claude altera e mostra **como estava e como fica** (página, idioma, texto ou imagem). Você confirma ou pede ajuste.
 3. O Claude abre o Pull Request (PR), espera os testes automáticos do GitHub e devolve o **link de prévia** da Vercel.
 4. Você abre a prévia no computador e no celular. Quer ajustar? É só pedir na mesma conversa, que a prévia se atualiza.
-5. Alguém do time de tecnologia aprova e faz o merge; o site real atualiza em poucos minutos.
+5. Você diz que a prévia está aprovada. Se a mudança for só de texto, imagem, PDF ou vídeo, ela entra no ar sozinha em alguns minutos, depois dos testes. Se mexer no desenho da página (layout, cores) ou em qualquer outra coisa, alguém do time de tecnologia aprova antes.
 
-**Nada vai para o ar sem aprovação**, e você não precisa rodar o site no seu computador. Para um pedido novo, abra uma conversa nova: o Claude cuida de separar um assunto do outro.
+**Nada vai para o ar sem a sua aprovação da prévia**, e você não precisa rodar o site no seu computador. Para um pedido novo, abra uma conversa nova: o Claude cuida de separar um assunto do outro.
 
 ### Onde fica cada coisa
 
@@ -116,7 +116,14 @@ Limites de tamanho em `testes/limites.mjs`: imagem 5 MB, vídeo 8 MB, PDF 15 MB 
   - só entra por PR, com 1 aprovação de code owner (`.github/CODEOWNERS`);
   - os checks "Testes e build" e "TruffleHog" precisam estar verdes;
   - força e exclusão da branch são bloqueadas.
-- **Merge automático** (`.github/workflows/merge-automatico.yml`): PR de uma autora da lista `AUTORAS`, fora de rascunho, que só mexe em `src/content/`, `src/assets/`, `src/components/`, `src/styles/`, `public/documentos/` ou `public/animacoes/`, é aprovado pela Action e entra sozinho quando os checks passam. Qualquer outro arquivo desliga o merge automático e o PR espera a aprovação de code owner. Esses caminhos não têm dono no `CODEOWNERS`; as duas listas precisam bater. Para incluir uma pessoa, acrescente o usuário em `AUTORAS`. Merge feito pela Action não dispara o CI de push na `main` (o PR já passou pelos mesmos testes; o TruffleHog roda todo dia).
+- **Merge automático** (`.github/workflows/merge-automatico.yml` e `ferramentas/avaliar-merge.mjs`): PR de uma autora da lista `AUTORAS`, fora de rascunho, que só mexe em `src/content/` (YAML), `src/assets/` (imagens), `public/documentos/` (PDF) ou `public/animacoes/` (MP4 e WebM), é aprovado pela Action e entra sozinho quando os checks passam.
+  - Componentes e estilos (`src/components/`, `src/styles/`) **não** entram sozinhos: têm código que roda no build e no navegador, e uma lista de trechos proibidos não segura alguém mal-intencionado.
+  - O workflow roda depois de cada execução do CI e da varredura de segredos, a cada 15 minutos e sob demanda. Ele não usa `pull_request_target`, que o GitHub bloqueia em repositórios públicos por padrão (era o motivo de o merge automático falhar na inicialização).
+  - Além dos arquivos, ele confere o autor de cada commit e quem enviou cada push. As regras têm testes em `testes/merge.test.mjs`.
+  - As pastas liberadas não têm dono no `CODEOWNERS`; o teste reprova se as duas listas divergirem. Para incluir uma pessoa, acrescente o usuário em `AUTORAS`, no workflow.
+  - Merge feito pela Action não dispara o CI de push na `main`. Por isso o CI também roda todo dia na `main`, e o build da Vercel roda os mesmos testes antes de publicar.
+- **Valores oficiais** (`src/lib/oficial.ts`): chave e nome do recebedor do Pix, número do WhatsApp, domínio dos e-mails e lista de sites para onde o conteúdo pode apontar. O build e os testes reprovam conteúdo que fuja deles. Mudar a conta do Pix ou apontar para um site novo é uma mudança neste arquivo, com revisão.
+- **Não desligue a proteção da `main`** para passar um PR, nem por alguns segundos: toda mudança em `.github/`, `vercel.json`, `ferramentas/` e `src/lib/` tem revisão de outra pessoa do time. Numa emergência, use o bypass do ruleset, que fica registrado no PR.
 - **Comunicação:** entra como colaboradora de fora, com permissão Write só neste repo. Para incluir uma pessoa, use `gh api -X PUT repos/ImpulsoGov/impulsogov.org/collaborators/<usuario> -f permission=push`.
 - **Fluxo do Claude da Comunicação:** `CLAUDE.md`, `.claude/commands/abrir-pr.md` e as permissões em `.claude/settings.json`. Ficam bloqueados para ela:
   - push na `main`, force push, rebase e merge;
@@ -126,9 +133,18 @@ Limites de tamanho em `testes/limites.mjs`: imagem 5 MB, vídeo 8 MB, PDF 15 MB 
 ### Publicação (Vercel)
 
 - **Projeto:** ligado a este repo. Cada PR ganha uma prévia aberta, sem login, com `noindex`; cada merge na `main` publica em produção.
-- **Build:** framework Astro, comando `pnpm run build`, saída `dist` (`vercel.json`). O `vercel.json` também guarda os redirecionamentos dos endereços do site antigo e os cabeçalhos de segurança.
+- **Build:** framework Astro, saída `dist` (`vercel.json`). O comando roda os testes rápidos, gera o site e roda os testes do site gerado: se um teste falhar, a Vercel não publica e a versão anterior continua no ar. O `vercel.json` também guarda os redirecionamentos dos endereços do site antigo e os cabeçalhos de segurança.
 - **Domínio:** `src/config.ts` (`URL_DO_SITE`). Ele é usado no sitemap, no canonical, no hreflang e nos links de compartilhamento.
 - **Aparecer no Google:** só a produção é indexável; prévias (`VERCEL_ENV=preview`) e a 404 pedem para não indexar (`siteIndexavel`, coberta por teste). A variável `SITE_INDEXAVEL=true|false` força o valor, se precisar.
+
+### Voltar atrás uma publicação
+
+Se algo errado foi para o ar, há dois caminhos. O primeiro resolve em segundos; o segundo deixa o repositório coerente.
+
+1. **Na Vercel (imediato):** no projeto, aba Deployments, escolha a última publicação boa e use "Instant Rollback" (ou "Promote to Production"). Quem pode: quem tem acesso ao projeto na Vercel. O site volta na hora, mas a `main` continua com a mudança: a próxima publicação traz o problema de volta se o passo 2 não for feito.
+2. **No GitHub (definitivo):** abra o PR que causou o problema e use o botão "Revert", ou rode `git revert <commit>` numa branch nova e abra um PR. Ele passa pelos mesmos testes e publica ao entrar na `main`.
+
+Quem notar o problema e não tiver acesso (por exemplo, a Comunicação) avisa o time de tecnologia; o Claude da Comunicação não reverte nem faz merge.
 
 ### Arquivos grandes: bucket de documentos
 

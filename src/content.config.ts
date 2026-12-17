@@ -4,7 +4,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { errosPix } from './lib/pix';
+import { errosPix, errosRecebedorPix } from './lib/pix';
 
 /** Botão ou link: texto + destino. Sem destino = pendente (amarelo). */
 export const botao = z.strictObject({
@@ -269,7 +269,7 @@ const apoie = defineCollection({
         nota_email: z.string().nullish(),
         /* Código Pix "copia e cola", copiado do aplicativo do banco. O QR code é gerado dele no build; código inválido para o build. */
         codigo: z.string().trim().nullish().superRefine((c, ctx) => {
-          for (const erro of c ? errosPix(c) : []) ctx.addIssue({ code: 'custom', message: `Código Pix inválido: ${erro}` });
+          for (const erro of c ? [...errosPix(c), ...errosRecebedorPix(c)] : []) ctx.addIssue({ code: 'custom', message: `Código Pix inválido: ${erro}` });
         }),
       }),
     }),
