@@ -54,6 +54,9 @@ const comum = defineCollection({
       pendente: z.string(),
       /** aviso lido só pelo leitor de tela em links que abrem em nova aba (ex.: vídeos do YouTube) */
       nova_aba: z.string(),
+      /** lidos só pelo leitor de tela nos links de documento (Transparência) */
+      pdf: z.string(),
+      em_portugues: z.string(),
     }),
     rodape: z.strictObject({
       sobre: z.string(),

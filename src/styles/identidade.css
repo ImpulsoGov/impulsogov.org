@@ -25,9 +25,7 @@
   --cor-laranja: #ef8264;          /* "Laranja" */
   --cor-laranja-claro: #f5d1c6;
   --cor-verde: #62af98;
-  --cor-bege: #f8f7f4;             /* "Beige" */
   --cor-cinza: #f4f4f5;            /* "Cinza" */
-  --cor-cinza-quente: #f0f0ee;
   --cor-branco: #ffffff;           /* "Branco" */
   --cor-preto: #000000;
   --cor-azul-assinatura: #00a2ba;  /* frase "Do dado ao cuidado..." no rodapé */
@@ -36,10 +34,16 @@
   --cor-pendente-texto: #5c4a00;
   --cor-texto-produto: var(--cor-azul-escuro);    /* seção do Portal Impulso na Home ("Do dado à ação", "Identifique e apoie"): no Figma era preto; trocado pelo azul-escuro da marca a pedido da Comunicação (15/12) */
   --cor-texto-mensagem: var(--cor-azul-escuro);   /* seção "Uma mensagem no momento certo" (Home). No Figma era #092226, quase preto; trocado pelo azul-escuro da marca a pedido da Comunicação (15/12) */
-  --cor-linha-tracejada: #c3d3da;  /* linha pontilhada dos "Casos de sucesso" */
   --cor-branco-60: rgba(255, 255, 255, 0.6);
   --cor-fundo-cabecalho: rgba(255, 255, 255, 0.92);
   --cor-sombra: rgba(17, 67, 85, 0.15);
+  /* Cores para TEXTO, com contraste WCAG AA. As cores da marca (azul, verde, laranja) são claras demais
+     para texto sobre branco, e o azul-escuro fica abaixo de 4,5:1 sobre elas. */
+  --cor-texto-sobre-cor: #0a2c38;  /* texto sobre azul, laranja ou verde: 5,1:1 no azul, 5,6:1 no laranja e no verde */
+  --cor-azul-texto: #227989;       /* azul para texto pequeno sobre branco (5,0:1) ou azul-claro-fundo (4,6:1) */
+  --cor-azul-titulo: #2995a9;      /* palavras em azul em títulos grandes sobre fundo claro (3,2:1 ou mais) */
+  --cor-verde-titulo: #529380;     /* idem, verde */
+  --cor-laranja-titulo: #cb6e55;   /* idem, laranja */
   /* Cartões de Valores (Sobre nós): ao passar o mouse, o fundo clareia para um tom
      da própria identidade, e o texto azul-escuro fica bem legível (decisão da Comunicação, 08/12) */
   --cor-azul-hover-valor: var(--cor-azul-claro);
@@ -101,7 +105,6 @@
   --tamanho-extra-12: clamp(44px, 4.84vw, 83.6px);
 
   /* ---------- Altura das linhas ---------- */
-  --linha-justa: 1;
   --linha-titulo: 1.1;
   --linha-texto: 1.4;
 
@@ -109,15 +112,11 @@
   --canto-botao: 12px;
   --canto-cartao: 18px;
   --canto-cartao-grande: 24px;
-  --canto-pilula: 999px;
 
   /* ---------- Espaçamentos ---------- */
   --largura-maxima: 1728px;
   --margem-lateral: clamp(20px, 3.47vw, 60px);
   --espaco-secao: clamp(64px, 6.5vw, 112px);
-  --espaco-grande: clamp(40px, 4vw, 70px);
-  --espaco-medio: clamp(24px, 2.3vw, 40px);
-  --espaco-pequeno: clamp(12px, 1.1vw, 20px);
 
   /* ---------- Cores de texto sobre fundo escuro ---------- */
   --cor-texto-sobre-escuro: var(--cor-azul-claro-fundo);
@@ -181,9 +180,6 @@
     --tamanho-rodape-frase: 49px;
     --margem-lateral: 60px;
     --espaco-secao: 112px;
-    --espaco-grande: 70px;
-    --espaco-medio: 40px;
-    --espaco-pequeno: 20px;
   }
 }
 

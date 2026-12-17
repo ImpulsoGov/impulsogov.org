@@ -29,7 +29,7 @@ const recursos = [
       <h1 class="titulo" set:html={formatar(d.hero.titulo)} />
       <p class="texto" set:html={formatar(d.hero.texto)} />
     </div>
-    <Animacao class="hero__animacao" nome="portal-abertura" descricao={d.hero.animacao.descricao} largura={1728} {...anim} />
+    <Animacao class="hero__animacao" nome="portal-abertura" prioridade descricao={d.hero.animacao.descricao} largura={1728} {...anim} />
   </section>
 
   {recursos.map(({ id, r, video, tema }) => (

@@ -94,7 +94,7 @@ const selosNoLugar = rodape.selos.every((selo) => selo.arquivo in POSICAO_SELOS)
       )}
     </div>
     <div class="rodape__legal">
-      <span>{rodape.direitos}</span>
+      <span>{rodape.direitos.replace(/\b20\d{2}\b/, String(new Date().getFullYear()))}</span>
       {rodape.legais.length > 0 && (
         <ul>
           {rodape.legais.map((item) => {

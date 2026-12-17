@@ -60,8 +60,10 @@ test('página inicial de cada idioma tem dados estruturados da organização (sc
     const p = normais.find((x) => x.endereco === endereco);
     const bloco = /<script type="application\/ld\+json">([^<]*)<\/script>/.exec(p.html)?.[1];
     assert.ok(bloco, `${endereco}: sem dados estruturados`);
-    const dados = JSON.parse(bloco);
-    assert.equal(dados['@type'], 'NGO');
+    const grafo = JSON.parse(bloco)['@graph'] ?? [];
+    const dados = grafo.find((n) => n['@type'] === 'NGO');
+    assert.ok(dados, `${endereco}: sem a organização (NGO)`);
+    assert.ok(grafo.some((n) => n['@type'] === 'WebSite'), `${endereco}: sem o bloco WebSite`);
     assert.equal(dados.url, 'https://www.impulsogov.org/');
     assert.match(dados.logo, /^https:\/\/www\.impulsogov\.org\/.+\.png$/, `${endereco}: logo precisa de endereço completo em PNG`);
     assert.ok(existsSync(caminho('dist' + new URL(dados.logo).pathname)), `${endereco}: arquivo do logo não foi gerado`);

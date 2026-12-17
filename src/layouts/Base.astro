@@ -30,16 +30,32 @@ const ogUrl = og ? new URL(og.src, site).href : undefined;
 
 /* Dados estruturados (schema.org) na página inicial de cada idioma: dizem ao Google que o site é de uma
  * organização sem fins lucrativos, com logo e redes oficiais (ajuda a montar o painel da ImpulsoGov na busca). */
-/* O logo vai em PNG fixo (public/logo-impulsogov.png, 600px, gerado do SVG): o Google não aceita SVG como logo. */
+/* Logo: o símbolo da marca em PNG quadrado de 512px (src/assets/imagens/comum/icone-impulsogov.png, gerado do SVG) (o Google não aceita SVG e pede ao menos 112×112).
+ * "WebSite" diz ao Google o nome do site que ele mostra na busca. */
+const simbolo = await getImage({ src: imagem('comum/icone-impulsogov'), format: 'png', width: 512 });
+const organizacao = new URL('/#organizacao', site).href;
 const dadosEstruturados = pagina === 'home' && {
   '@context': 'https://schema.org',
-  '@type': 'NGO',
-  '@id': new URL('/#organizacao', site).href,
-  name: comum.nome_do_site,
-  url: new URL('/', site).href,
-  logo: new URL('/logo-impulsogov.png', site).href,
-  description: descricao,
-  sameAs: comum.rodape.redes.map((r) => r.link).filter((l): l is string => Boolean(l)),
+  '@graph': [
+    {
+      '@type': 'NGO',
+      '@id': organizacao,
+      name: comum.nome_do_site,
+      url: new URL('/', site).href,
+      logo: new URL(simbolo.src, site).href,
+      description: descricao,
+      email: 'contato@impulsogov.org',
+      sameAs: comum.rodape.redes.map((r) => r.link).filter((l): l is string => Boolean(l)),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': new URL('/#site', site).href,
+      name: comum.nome_do_site,
+      url: new URL(link(idioma, 'home'), site).href,
+      inLanguage: CODIGO_HTML[idioma],
+      publisher: { '@id': organizacao },
+    },
+  ],
 };
 ---
 <!doctype html>
@@ -56,6 +72,7 @@ const dadosEstruturados = pagina === 'home' && {
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#114355" />
 
@@ -69,6 +86,7 @@ const dadosEstruturados = pagina === 'home' && {
     {ogUrl && <meta property="og:image" content={ogUrl} />}
     {og && <meta property="og:image:width" content="1200" />}
     {og && <meta property="og:image:height" content="630" />}
+    {og && <meta property="og:image:alt" content={comum.nome_do_site} />}
     <meta name="twitter:card" content="summary_large_image" />
     {dadosEstruturados && <script type="application/ld+json" set:html={JSON.stringify(dadosEstruturados).replace(/</g, '\\u003c')} />}
 

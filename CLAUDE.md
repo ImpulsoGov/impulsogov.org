@@ -45,7 +45,7 @@ Nunca: `git push` para a `main`, `git push --force`, `git reset --hard`, `git re
 Se o pedido exigir mudar um destes, explique que precisa do time de tecnologia e pare: `.github/`, `vercel.json`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.tool-versions`, `astro.config.mjs`, `src/config.ts`, `src/content.config.ts`, `src/layouts/`, `src/lib/`, `src/pages/`, `tsconfig.json`, `.claude/`, `CLAUDE.md`, `testes/`, `testes-site/`. Se um teste falhar, corrija o conteúdo, nunca o teste.
 Mudanças de layout (`src/components/`) e de identidade visual (`src/styles/`) fazem parte do trabalho da Comunicação e são conferidas pelos testes do GitHub. Nelas, mantenha sempre:
 - um só título principal (`<h1>`) por página;
-- contraste de cor suficiente entre texto e fundo (WCAG AA);
+- contraste de cor suficiente entre texto e fundo (WCAG AA): texto sobre azul, laranja ou verde usa `var(--cor-texto-sobre-cor)`; texto em azul sobre fundo claro usa `var(--cor-azul-texto)`. O teste `testes/contraste.test.mjs` confere as combinações;
 - tudo que é clicável funcionando pelo teclado, com o contorno de foco visível;
 - nenhuma biblioteca ou dependência nova;
 - nenhuma lógica copiada: se a mesma função servir para mais de um componente e ainda não existir em `src/lib/`, não duplique; diga que o time de tecnologia cria a função em `src/lib/` e use a que já existe (ex.: `atributosLinkExterno` em `src/lib/idiomas.ts` para link que abre em nova aba).
@@ -115,9 +115,9 @@ pnpm run test:site              # testes do site gerado + links internos
 12. Coluna "Apoie" do rodapé escondida; parágrafo oculto da seção 9 da Home fora; botões de ano da linha do tempo fora.
 13. Vídeo dos "50%" em Saúde Mental (sequência de fotos).
 14. Pendências em amarelo para tudo que falta.
-15. Transparência: layout da versão 1 do Figma; seção Relatórios inteira no azul do fundo da animação, com texto azul-escuro; etiqueta "Quem já apoiou" no azul médio do Figma (decisões de 08/12/2026).
+15. Transparência: layout da versão 1 do Figma; seção Relatórios inteira no azul do fundo da animação, com texto escuro (`--cor-texto-sobre-cor`, porque o azul-escuro da marca fica abaixo do contraste AA sobre o azul); etiqueta "Quem já apoiou" em azul (`--cor-azul-texto`, versão mais escura do azul médio, pelo mesmo motivo).
 16. Sobre nós / Valores: versão 1 (texto aparece ao passar o mouse e o fundo clareia para azul-claro / laranja-claro da identidade; em telas de toque e < 1200px o texto fica sempre visível, já com o fundo claro). Texto sempre no azul-escuro do Figma.
-17. Botão "Copiar código Pix" (Apoie): ao passar o mouse fica azul-escuro (no Figma ficaria branco e sumiria sobre o cartão branco).
+17. Botão "Copiar código Pix" (Apoie): ao passar o mouse fica azul-escuro com texto claro (no Figma ficaria branco e sumiria sobre o cartão branco).
 18. Assinatura "Larissa" (Início) na Inter 17,2px (no Figma, Google Sans Flex 18px); mantém as 2 linhas do Figma.
 19. Menu principal nunca menor que 12px na tela (escala entre 1200 e 1440px).
 20. Espaçamento do bloco "Faça parte do impulso" varia por página, como no Figma (`data-pagina` no `<html>`).
