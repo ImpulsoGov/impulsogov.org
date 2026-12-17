@@ -8,7 +8,7 @@ import Foto from '../comum/Foto.astro';
 import Animacao from '../comum/Animacao.astro';
 import CtaFinal from '../comum/CtaFinal.astro';
 import { imagem, existeImagem } from '../../lib/imagens';
-import { formatar } from '../../lib/texto';
+import { formatar, textoSimples } from '../../lib/texto';
 import { resolverLink, type Idioma } from '../../lib/idiomas';
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
@@ -58,7 +58,7 @@ const estiloLogo = (arquivo: string) => {
         {d.hero.numeros.map((n) => <li class="numero"><strong>{n.valor}</strong><span>{n.legenda}</span></li>)}
       </ul>
     </div>
-    <Animacao class="hero__animacao" nome="home-abertura" descricao={d.hero.animacao.descricao} largura={934} {...anim} />
+    <Animacao class="hero__animacao" nome="home-abertura" prioridade descricao={d.hero.animacao.descricao} largura={934} {...anim} />
   </section>
 
   <section class="secao desafio">
@@ -110,7 +110,7 @@ const estiloLogo = (arquivo: string) => {
         <p class="produto__marca"><span class="produto__icone"><Image src={imagem('comum/icone-portal-impulso')} alt="" /></span>{d.portal.marca}</p>
         <h2 set:html={formatar(d.portal.titulo)} />
         <p class="texto" set:html={formatar(d.portal.texto)} />
-        <Botao texto={d.portal.botao.texto} href={href(d.portal.botao.link)} cor="azul-claro" hover="escuro" peso="medio" class="botao--cta botao--letra-preta" rotuloPendente={a11y.pendente} />
+        <Botao texto={d.portal.botao.texto} href={href(d.portal.botao.link)} cor="azul-claro" hover="escuro" peso="medio" class="botao--cta botao--letra-preta" rotulo={textoSimples(d.portal.titulo)} rotuloPendente={a11y.pendente} />
       </div>
       <Animacao class="home-portal__video" nome="home-portal" descricao={d.portal.animacao.descricao} largura={1170} {...anim} />
     </div>
@@ -129,12 +129,12 @@ const estiloLogo = (arquivo: string) => {
   </section>
   <Image class="divisoria divisoria--2" src={imagem('comum/home-divisoria-2')} alt="" />
 
-  <section class="home-mensagem">
+  <section class="home-mensagem fundo-claro">
     <div class="conteiner">
       <div class="home-mensagem__texto">
         <h2 class="titulo" set:html={formatar(d.mensagem.titulo)} />
         <p class="texto" set:html={formatar(d.mensagem.texto)} />
-        <Botao texto={d.mensagem.botao.texto} href={href(d.mensagem.botao.link)} cor="escuro" hover="verde" peso="medio" class="botao--cta" rotuloPendente={a11y.pendente} />
+        <Botao texto={d.mensagem.botao.texto} href={href(d.mensagem.botao.link)} cor="escuro" hover="verde" peso="medio" class="botao--cta" rotulo={textoSimples(d.mensagem.titulo)} rotuloPendente={a11y.pendente} />
       </div>
       <Animacao class="home-mensagem__video" nome="home-mensagem" descricao={d.mensagem.animacao.descricao} largura={1000} {...anim} />
     </div>

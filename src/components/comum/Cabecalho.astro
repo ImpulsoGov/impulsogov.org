@@ -89,6 +89,11 @@ const langProduto = (texto: string) => (nomesPt && [nomesPt.portal, nomesPt.saud
     if (aberto && menu) menu.style.maxHeight = `${Math.max(200, window.innerHeight - menu.getBoundingClientRect().top)}px`;
   };
   botaoMenu?.addEventListener('click', () => mostrarMenu(!menu!.classList.contains('aberto')));
+  /* Tab depois do último item (ou gesto do leitor de tela) levaria o foco para a página escondida atrás do menu (WCAG 2.4.11) */
+  menu?.addEventListener('focusout', (e) => {
+    const destino = e.relatedTarget as Node | null;
+    if (destino && menu.classList.contains('aberto') && !menu.contains(destino) && destino !== botaoMenu) mostrarMenu(false);
+  });
   celular.addEventListener('change', (e) => { if (!e.matches) mostrarMenu(false); });
   /* fecha antes de o navegador seguir o link, para a página voltar a rolar até o ponto certo */
   menu?.addEventListener('click', (e) => {

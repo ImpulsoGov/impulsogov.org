@@ -39,6 +39,8 @@ acessibilidade:
   tocar_animacao: Tocar animação
   pendente: "Pendente:"
   nova_aba: (abre em nova aba) # só para leitores de tela (não está no Figma)
+  pdf: PDF # só para leitores de tela, nos links de documento
+  em_portugues: em português # só para leitores de tela: documento em português na página em inglês
 
 rodape:
   # Descrição da ImpulsoGov: 1ª frase do "Sobre a ImpulsoGov" do release de 11/12/2026 (Comunicação)

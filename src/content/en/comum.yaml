@@ -42,6 +42,8 @@ acessibilidade:
   tocar_animacao: Play animation # TRADUÇÃO PROVISÓRIA (não está no Figma)
   pendente: "Pending:" # TRADUÇÃO PROVISÓRIA (não está no Figma)
   nova_aba: (opens in a new tab) # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  pdf: PDF # só para leitores de tela, nos links de documento
+  em_portugues: in Portuguese # só para leitores de tela: documento em português na página em inglês
 
 rodape:
   sobre: ImpulsoGov is a Brazilian tech nonprofit that brings hypertargeting to public health, using the records Brazil's public healthcare system already keeps to find people missing preventive care.

@@ -255,7 +255,7 @@ const tamanhoLogo = (arquivo: string) => LOGOS[arquivo.split('/').pop()!.replace
   .numeros--en :global(.fundo) { object-position: left center; }
 
   /* S3 · Seja um apoiador: seção de 985px */
-  .seja-apoiador { background: var(--cor-azul); color: var(--cor-branco); text-align: center; padding: 87px 0 126px; }
+  .seja-apoiador { background: var(--cor-azul); color: var(--cor-texto-sobre-cor); text-align: center; padding: 87px 0 126px; }
   .seja-apoiador h2 { max-width: 894px; margin: 0 auto; }
   .seja-apoiador .texto { max-width: 862px; margin: 54px auto 0; line-height: 30px; }
   .seja-apoiador :global(.botao) { margin-top: 69px; min-width: 299px; }
@@ -317,8 +317,8 @@ const tamanhoLogo = (arquivo: string) => LOGOS[arquivo.split('/').pop()!.replace
   .pix p { font-size: var(--tamanho-pix); font-weight: var(--peso-medio); line-height: 1.4; }
   .pix__qr { width: 258px; height: 258px; margin: 30px auto; display: grid; place-items: center; }
   /* Botão 352 × 61 em x = 44 do cartão (Figma 438:11088): passa 8px da margem direita; texto numa linha, ícone a 32px da borda */
-  .botao-pix { display: flex; width: calc(100% + 8px); margin-right: -8px; height: 61px; align-items: center; justify-content: space-between; gap: 12px; margin-top: 21px; padding: 0 32px; white-space: nowrap; border: 0; border-radius: var(--canto-botao); background: var(--cor-laranja); color: var(--cor-azul-escuro); font: var(--peso-negrito) var(--tamanho-botao)/0.91 var(--fonte); cursor: pointer; transition: background-color var(--tempo-transicao), color var(--tempo-transicao); }
-  .botao-pix:hover { background: var(--cor-azul-escuro); color: var(--cor-laranja); }
+  .botao-pix { display: flex; width: calc(100% + 8px); margin-right: -8px; height: 61px; align-items: center; justify-content: space-between; gap: 12px; margin-top: 21px; padding: 0 32px; white-space: nowrap; border: 0; border-radius: var(--canto-botao); background: var(--cor-laranja); color: var(--cor-texto-sobre-cor); font: var(--peso-negrito) var(--tamanho-botao)/0.91 var(--fonte); cursor: pointer; transition: background-color var(--tempo-transicao), color var(--tempo-transicao); }
+  .botao-pix:hover { background: var(--cor-azul-escuro); color: var(--cor-texto-sobre-escuro); }
   .botao-pix svg { width: 26px; height: 26px; flex: none; }
   .botao-pix rect { fill: none; stroke: currentColor; stroke-width: 2.5; }
   .botao-pix rect.frente { fill: var(--cor-laranja); transition: fill var(--tempo-transicao); }

@@ -55,6 +55,11 @@ b, strong { font-weight: var(--peso-semi); }
 .destaque-verde { color: var(--cor-verde); }
 .destaque-laranja { color: var(--cor-laranja); }
 .destaque-azul-claro { color: var(--cor-azul-claro); }
+/* Em seções de fundo claro (marcadas com .fundo-claro), as cores da marca ficam abaixo de 3:1: usa os tons para texto */
+.fundo-claro .destaque-azul { color: var(--cor-azul-titulo); }
+.fundo-claro .destaque-verde { color: var(--cor-verde-titulo); }
+.fundo-claro .destaque-laranja { color: var(--cor-laranja-titulo); }
+.fundo-claro .destaque-azul-claro { color: var(--cor-azul-titulo); }
 
 /* Marcação amarela: tudo o que ainda falta (links, fotos, valores...) */
 .pendente { background: var(--cor-pendente) !important; outline: 2px dashed var(--cor-pendente-borda); outline-offset: 2px; color: var(--cor-azul-escuro) !important; }

@@ -6,7 +6,7 @@ import Botao from '../comum/Botao.astro';
 import Foto from '../comum/Foto.astro';
 import Animacao from '../comum/Animacao.astro';
 import CtaFinal from '../comum/CtaFinal.astro';
-import { formatar } from '../../lib/texto';
+import { formatar, textoSimples } from '../../lib/texto';
 import { atributosLinkExterno, resolverLink, type Idioma } from '../../lib/idiomas';
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
@@ -28,6 +28,17 @@ const LOGOS: Record<string, [number, number]> = {
   'inloco': [128, 38], 'instituto-opy': [72, 92], 'novo-nordisk': [157.3, 112], 'raps': [127, 90], 'republica-org': [228, 54],
   'sanofi': [146, 146], 'turn-io': [131.21, 37], 'vetor-brasil': [173, 173], 'vital-strategies': [207, 87], 'work-co': [230, 96],
   'patrick-j-mcgovern-foundation': [234, 59.97],
+};
+/* Nome completo dos links de documento para o leitor de tela (o texto visível é só "PT", "2024" ou "Baixar"):
+   "Relatório Anual 2024, PT, PDF em português, abre em nova aba". Documento em português na página em inglês ganha hreflang. */
+const idiomaDoPdf = (h: string) => (/-en\.pdf$/i.test(h) ? 'en' : 'pt');
+const docLink = (h: string, ...partes: string[]) => {
+  const pdf = /\.pdf($|[?#])/i.test(h);
+  const outroIdioma = pdf && idiomaDoPdf(h) !== idioma;
+  const rotulo = [...partes.map(textoSimples), pdf ? (outroIdioma ? `${a11y.pdf} ${a11y.em_portugues}` : a11y.pdf) : '', a11y.nova_aba.replace(/[()]/g, '')]
+    .filter(Boolean)
+    .join(', ');
+  return { href: h, 'aria-label': rotulo, hreflang: outroIdioma ? 'pt-BR' : undefined, ...atributosLinkExterno(h) };
 };
 const tamanhoLogo = (arquivo: string) => LOGOS[arquivo.split('/').pop()!.replace(/\.[a-z]+$/, '')];
 ---
@@ -53,7 +64,7 @@ const tamanhoLogo = (arquivo: string) => LOGOS[arquivo.split('/').pop()!.replace
         <p class="texto" set:html={formatar(r.texto)} />
         <div class:list={['relatorio-atual', idioma === 'en' && 'relatorio-atual--en']}>
           <p>{r.atual.titulo}</p>
-          <Botao texto={r.atual.botao.texto} href={href(r.atual.botao.link)} cor="escuro" hover="azul" peso="medio" rotuloPendente={pend} />
+          <Botao texto={r.atual.botao.texto} href={href(r.atual.botao.link)} cor="escuro" hover="azul" peso="medio" rotulo={textoSimples(r.atual.titulo)} rotuloPendente={pend} />
         </div>
         <div class="lista-relatorios">
           {r.anteriores.map((rel, i) => (
@@ -62,7 +73,7 @@ const tamanhoLogo = (arquivo: string) => LOGOS[arquivo.split('/').pop()!.replace
               <p class="idiomas">
                 {rel.links.map((l) => {
                   const h = href(l.link);
-                  return h ? <a href={h} {...atributosLinkExterno(h)}>{l.texto}</a> : <span class="pendente" title={`${pend} ${rel.titulo} ${l.texto}`}>{l.texto}</span>;
+                  return h ? <a {...docLink(h, rel.titulo, l.texto)}>{l.texto}</a> : <span class="pendente" title={`${pend} ${rel.titulo} ${l.texto}`}>{l.texto}</span>;
                 })}
               </p>
             </details>
@@ -88,7 +99,7 @@ const tamanhoLogo = (arquivo: string) => LOGOS[arquivo.split('/').pop()!.replace
                 <ul id={id} hidden={!doc.anos_abertos}>
                   {doc.anos.map((ano) => {
                     const h = href(ano.link);
-                    return <li>{h ? <a href={h} {...atributosLinkExterno(h)}>{ano.texto}</a> : <span class="pendente" title={`${pend} ${doc.titulo} ${ano.texto}`}>{ano.texto}</span>}</li>;
+                    return <li>{h ? <a {...docLink(h, doc.titulo, ano.texto)}>{ano.texto}</a> : <span class="pendente" title={`${pend} ${doc.titulo} ${ano.texto}`}>{ano.texto}</span>}</li>;
                   })}
                   {doc.nota_pendente && <li class="pendente-nota">{doc.nota_pendente}</li>}
                 </ul>
@@ -102,7 +113,7 @@ const tamanhoLogo = (arquivo: string) => LOGOS[arquivo.split('/').pop()!.replace
           return (
             <li class="documento">
               <h3 set:html={formatar(doc.titulo)} />
-              {h ? <a class="documento__acao" href={h} {...atributosLinkExterno(h)}>{d.documentos.baixar}</a> : <span class="documento__acao pendente" title={`${pend} ${doc.titulo}`}>{d.documentos.baixar}</span>}
+              {h ? <a class="documento__acao" {...docLink(h, d.documentos.baixar, doc.titulo)}>{d.documentos.baixar}</a> : <span class="documento__acao pendente" title={`${pend} ${doc.titulo}`}>{d.documentos.baixar}</span>}
             </li>
           );
         })}
@@ -153,11 +164,10 @@ const tamanhoLogo = (arquivo: string) => LOGOS[arquivo.split('/').pop()!.replace
   .colagem :global(.colagem__forma) { left: 0; top: 42.35%; width: 47.92%; }
   .colagem :global(.colagem__foto-2) { left: 51.44%; top: 61.43%; width: 48.56%; }
 
-  /* 2. Relatórios (Figma 364:6797): layout da versão 1, com fundo mais claro e texto escuro
-     (ajuste intencional 15: contraste AA). Tudo na seção usa o azul escuro sobre o azul claro. */
-  /* Fundo no mesmo tom do fundo da animação (decisão da Comunicação, 08/12) */
-  .relatorios { background: var(--cor-azul); color: var(--cor-azul-escuro); }
-  .relatorios :focus-visible { outline-color: var(--cor-azul-escuro); }
+  /* 2. Relatórios (Figma 364:6797): layout da versão 1, no azul do fundo da animação (ajuste intencional 15).
+     Texto no tom escuro para texto sobre cor: o azul-escuro da marca dá só 3,7:1 sobre o azul. */
+  .relatorios { background: var(--cor-azul); color: var(--cor-texto-sobre-cor); }
+  .relatorios :focus-visible { outline-color: var(--cor-texto-sobre-cor); }
   .relatorios__grade { display: grid; grid-template-columns: 749px 829px; column-gap: 44px; align-items: start; min-height: 1138px; }
   .relatorios :global(.relatorios__animacao) { order: -1; align-self: stretch; margin-left: calc(-1 * var(--margem-lateral)); overflow: hidden; }
   /* Seletor mais forte que o do Animacao (".animacao video { height: auto }"), para o site final ficar igual ao de teste */
@@ -196,7 +206,7 @@ const tamanhoLogo = (arquivo: string) => LOGOS[arquivo.split('/').pop()!.replace
 
   /* 4. Quem já apoiou (Figma 364:2954) */
   .apoiadores { background: var(--cor-azul-claro-fundo); text-align: center; padding-top: 66px; padding-bottom: 66px; }
-  .apoiadores .etiqueta { color: var(--cor-azul); }
+  .apoiadores .etiqueta { color: var(--cor-azul-texto); }
   .apoiadores h2 { margin: 37px auto 0; max-width: 1277px; font-size: var(--tamanho-extra-7); line-height: 1; }
   .apoiadores__grade { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; margin-top: 71px; }
   .apoiadores__grade li { background: var(--cor-branco); border-radius: var(--canto-cartao); aspect-ratio: 307 / 140; display: grid; place-items: center; padding: 24px 32px; }

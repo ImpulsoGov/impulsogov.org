@@ -4,7 +4,10 @@
  * Se não existir a versão em inglês, usa a versão em português.
  * - Só começa a tocar quando aparece na tela (economiza internet).
  * - A imagem parada (poster) só é baixada quando o vídeo está perto de aparecer,
- *   e no celular vem numa versão menor (deixa a página abrir mais rápido).
+ *   e abaixo de 1200px vem numa versão menor (deixa a página abrir mais rápido).
+ * - Com "prioridade" (vídeo no topo da página), o poster é pedido junto com o HTML: é o maior elemento
+ *   da primeira tela e define quando a página parece carregada (LCP).
+ * - Dos dois formatos, o navegador baixa o primeiro que sabe tocar: vai primeiro o arquivo menor.
  * - Quem ativou "reduzir movimento" no sistema vê só a imagem parada (poster).
  * - Tem um botão para pausar (exigência de acessibilidade). */
 import fs from 'node:fs';
@@ -26,16 +29,23 @@ interface Props {
   class?: string;
   /** mostrar o botão de pausa (padrão: sim) */
   controle?: boolean;
+  /** vídeo no topo da página: o poster é pedido junto com o HTML */
+  prioridade?: boolean;
 }
-const { nome, idioma, descricao, rotuloPausar, rotuloTocar, poster, largura = 1200, class: classe, controle = true } = Astro.props;
+const { nome, idioma, descricao, rotuloPausar, rotuloTocar, poster, largura = 1200, class: classe, controle = true, prioridade = false } = Astro.props;
 
 const existe = (lang: string, ext: string) => fs.existsSync(path.join(process.cwd(), 'public/animacoes', lang, `${nome}.${ext}`));
 const pasta = existe(idioma, 'mp4') ? idioma : 'pt';
 if (!existe(pasta, 'mp4')) throw new Error(`Vídeo "${nome}" não encontrado em public/animacoes/${pasta}/`);
 const temWebm = existe(pasta, 'webm');
 // Versão do arquivo no endereço (?v=...): quando um vídeo é trocado mantendo o nome, o navegador baixa o novo
-// em vez de mostrar o antigo que guardou na memória (os vídeos ficam guardados por 7 dias, ver vercel.json).
+// em vez de mostrar o antigo que guardou na memória (os vídeos ficam guardados por um ano, ver vercel.json).
 const versao = (ext: string) => crypto.createHash('md5').update(fs.readFileSync(path.join(process.cwd(), 'public/animacoes', pasta, `${nome}.${ext}`))).digest('hex').slice(0, 8);
+
+const peso = (ext: string) => fs.statSync(path.join(process.cwd(), 'public/animacoes', pasta, `${nome}.${ext}`)).size;
+const fontes = (temWebm ? ['webm', 'mp4'] : ['mp4'])
+  .sort((a, b) => peso(a) - peso(b))
+  .map((ext) => ({ src: `/animacoes/${pasta}/${nome}.${ext}?v=${versao(ext)}`, type: `video/${ext}` }));
 
 const candidatosPoster = [poster, `${idioma}/${nome}-poster`, `comum/${nome}-poster`, `pt/${nome}-poster`].filter(Boolean) as string[];
 const nomePoster = candidatosPoster.find(existeImagem);
@@ -49,7 +59,9 @@ const posterPequeno = imagemPoster && imagemPoster.width > 900
 const w = imagemPoster?.width;
 const h = imagemPoster?.height;
 ---
-<div class:list={['animacao', classe]} data-animacao>
+{prioridade && posterPequeno && <link rel="preload" as="image" href={posterPequeno.src} media="(max-width: 1199.98px)" fetchpriority="high" />}
+{prioridade && posterOtimizado && <link rel="preload" as="image" href={posterOtimizado.src} media="(min-width: 1200px)" fetchpriority="high" />}
+<div class:list={['animacao', classe]} data-animacao data-prioridade={prioridade ? '' : undefined}>
   <video
     muted
     loop
@@ -62,8 +74,7 @@ const h = imagemPoster?.height;
     aria-label={descricao}
     data-video
   >
-    {temWebm && <source src={`/animacoes/${pasta}/${nome}.webm?v=${versao('webm')}`} type="video/webm" />}
-    <source src={`/animacoes/${pasta}/${nome}.mp4?v=${versao('mp4')}`} type="video/mp4" />
+    {fontes.map((f) => <source src={f.src} type={f.type} />)}
   </video>
   {controle && (
     <button type="button" class="animacao__controle" aria-label={rotuloPausar} data-rotulo-pausar={rotuloPausar} data-rotulo-tocar={rotuloTocar} data-controle hidden>
@@ -92,11 +103,13 @@ const h = imagemPoster?.height;
     // Poster: versão menor em telas pequenas; baixado só quando o vídeo se aproxima da tela.
     const carregarPoster = () => {
       if (video.poster) return;
-      const pequeno = window.innerWidth * window.devicePixelRatio <= 900;
+      // Pela largura da tela em CSS: no celular, mesmo com tela de alta densidade, o poster aparece com no máximo ~600px.
+      const pequeno = window.innerWidth < 1200;
       const url = (pequeno ? video.dataset.posterPequeno : video.dataset.poster) || video.dataset.poster;
       if (url) video.poster = url;
     };
-    new IntersectionObserver((entradas, obs) => {
+    if (caixa.hasAttribute('data-prioridade')) carregarPoster();
+    else new IntersectionObserver((entradas, obs) => {
       if (entradas[0].isIntersecting) { carregarPoster(); obs.disconnect(); }
     }, { rootMargin: '800px 0px' }).observe(video);
     const tocar = () => {
