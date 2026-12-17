@@ -32,8 +32,8 @@
   --cor-pendente: #fff176;         /* amarelo que marca o que falta preencher */
   --cor-pendente-borda: #c9a800;
   --cor-pendente-texto: #5c4a00;
-  --cor-texto-produto: var(--cor-azul-escuro);    /* seção do Portal Impulso na Home ("Do dado à ação", "Identifique e apoie"): no Figma era preto; trocado pelo azul-escuro da marca a pedido da Comunicação (15/12) */
-  --cor-texto-mensagem: var(--cor-azul-escuro);   /* seção "Uma mensagem no momento certo" (Home). No Figma era #092226, quase preto; trocado pelo azul-escuro da marca a pedido da Comunicação (15/12) */
+  --cor-texto-produto: var(--cor-azul-escuro);    /* seção do Portal Impulso na Home ("Do dado à ação", "Identifique e apoie"): no Figma era preto; trocado pelo azul-escuro da marca */
+  --cor-texto-mensagem: var(--cor-azul-escuro);   /* seção "Uma mensagem no momento certo" (Home). No Figma era #092226, quase preto; trocado pelo azul-escuro da marca */
   --cor-branco-60: rgba(255, 255, 255, 0.6);
   --cor-fundo-cabecalho: rgba(255, 255, 255, 0.92);
   --cor-sombra: rgba(17, 67, 85, 0.15);
@@ -45,7 +45,7 @@
   --cor-verde-titulo: #529380;     /* idem, verde */
   --cor-laranja-titulo: #cb6e55;   /* idem, laranja */
   /* Cartões de Valores (Sobre nós): ao passar o mouse, o fundo clareia para um tom
-     da própria identidade, e o texto azul-escuro fica bem legível (decisão da Comunicação, 08/12) */
+     da própria identidade, e o texto azul-escuro fica bem legível */
   --cor-azul-hover-valor: var(--cor-azul-claro);
   --cor-laranja-hover-valor: var(--cor-laranja-claro);
   /* Portal Impulso */

@@ -29,7 +29,7 @@ test('links e contatos do conteúdo apontam só para sites, e-mails e WhatsApp o
   assert.equal(
     ruins.length,
     0,
-    `\n${ruins.join('\n')}\nO conteúdo só aponta para os sites da lista em src/lib/oficial.ts, para e-mails @impulsogov.org e para o WhatsApp oficial.\nComo resolver: confira o endereço. Se for um site novo de verdade, peça ao time de tecnologia para incluí-lo na lista.`,
+    `\n${ruins.join('\n')}\nO conteúdo só aponta para os sites da lista em src/lib/oficial.ts, para e-mails @impulsogov.org e para o WhatsApp oficial.\nComo resolver: confira o endereço. Se for um site novo de verdade, peça aos mantenedores para incluí-lo na lista.`,
   );
 });
 
@@ -61,7 +61,7 @@ test('cada pasta só tem o seu tipo de arquivo (nada de página ou script solto 
   assert.equal(
     ruins.length,
     0,
-    `\n${ruins.join('\n')}\nTudo que está em public/ vai ao ar no endereço do site. Um arquivo .html ou .js ali vira uma página do site sem passar por revisão.\nComo resolver: tire o arquivo. Se ele for mesmo necessário, é assunto do time de tecnologia.`,
+    `\n${ruins.join('\n')}\nTudo que está em public/ vai ao ar no endereço do site. Um arquivo .html ou .js ali vira uma página do site sem passar por revisão.\nComo resolver: tire o arquivo. Se ele for mesmo necessário, é assunto dos mantenedores.`,
   );
 });
 

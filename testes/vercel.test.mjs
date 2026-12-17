@@ -53,7 +53,7 @@ test('security.txt existe e aponta para o canal privado', (t) => {
   assert.match(txt, /^Contact: https:\/\/github\.com\/ImpulsoGov\/impulsogov\.org\/security\/advisories\/new$/m);
   const validade = new Date(/^Expires: (.+)$/m.exec(txt)[1]);
   assert.ok(!Number.isNaN(validade.getTime()), 'data de validade ilegível');
-  // Validade vencida não bloqueia PR de conteúdo: vira aviso para o time de tecnologia renovar.
+  // Validade vencida não bloqueia PR de conteúdo: vira aviso para os mantenedores renovarem.
   const dias = Math.round((validade - Date.now()) / 86400000);
-  if (dias < 60) t.diagnostic(`AVISO public/.well-known/security.txt vence em ${dias} dias: atualize a linha Expires (assunto do time de tecnologia)`);
+  if (dias < 60) t.diagnostic(`AVISO public/.well-known/security.txt vence em ${dias} dias: atualize a linha Expires (assunto dos mantenedores)`);
 });

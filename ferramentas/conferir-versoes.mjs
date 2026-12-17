@@ -41,7 +41,7 @@ for (const grupo of ['dependencies', 'devDependencies']) {
 }
 
 if (erros.length) {
-  console.error('Versões fora de sincronia (assunto do time de tecnologia):');
+  console.error('Versões fora de sincronia (assunto dos mantenedores):');
   console.error(erros.join('\n'));
   process.exit(1);
 }

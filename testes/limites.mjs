@@ -20,11 +20,11 @@ export const COMO_RESOLVER = {
     'Peça ao Claude para converter o vídeo (MP4 H.264 + WebM, sem som, largura máxima de 1600 px).',
   pdf:
     'Primeiro tente comprimir (ex.: "Reduzir tamanho" no Acrobat, ilovepdf.com, ou `gs -sDEVICE=pdfwrite -dPDFSETTINGS=/ebook`). ' +
-    'Se ainda passar do limite, o PDF não deve entrar no repositório: peça ao time de tecnologia para subir no bucket de documentos ' +
-    '(veja "Arquivos grandes" no README) e use o link completo (https://...) no arquivo de conteúdo.',
+    'Se ainda passar do limite, o PDF não deve entrar no repositório: peça aos mantenedores para subir no bucket de documentos ' +
+    '(veja "Arquivos grandes" em docs/manutencao.md) e use o link completo (https://...) no arquivo de conteúdo.',
   totalDocumentos:
     'O acervo de PDFs dentro do repositório está grande. Leve os documentos mais antigos para o bucket de documentos ' +
-    '(veja "Arquivos grandes" no README), troque os links no YAML e acrescente um redirecionamento em vercel.json ' +
+    '(veja "Arquivos grandes" em docs/manutencao.md), troque os links no YAML e acrescente um redirecionamento em vercel.json ' +
     'do endereço antigo (/documentos/...) para o novo, para não quebrar links já divulgados.',
 };
 

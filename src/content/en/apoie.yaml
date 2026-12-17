@@ -127,7 +127,7 @@ doacao:
       Pix QR code
       (awaiting the code)
     qr_descricao: Pix QR code for donations to ImpulsoGov # TRADUÇÃO PROVISÓRIA (não está no Figma)
-    # Aviso de que o Pix só funciona com conta bancária no Brasil (aprovado pela Comunicação, 15/12). O e-mail entra no fim, como link.
+    # Aviso de que o Pix só funciona com conta bancária no Brasil. O e-mail entra no fim, como link.
     nota: "*Pix only works with Brazilian bank accounts. To donate from abroad, email"
     nota_email: contato@impulsogov.org
     # ATENÇÃO: o código Pix só muda com pedido explícito, conferido com a diretoria.

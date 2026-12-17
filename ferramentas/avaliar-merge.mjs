@@ -1,8 +1,8 @@
-/* Merge automático dos PRs da Comunicação: decide, PR por PR, se ele pode entrar sem revisão humana.
+/* Merge automático de PRs de conteúdo: decide, PR por PR, se ele pode entrar sem revisão humana.
  *
  * Quem chama: .github/workflows/merge-automatico.yml, sempre a partir da main (nunca roda código do PR).
  * A decisão (função avaliar) é pura e tem testes em testes/merge.test.mjs.
- * As regras, em português, estão no README ("Acesso e aprovação"). */
+ * As regras, em português, estão em docs/manutencao.md ("Merge automático"). */
 import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -41,8 +41,10 @@ export function avaliar(pr, autoras) {
   if (pr.rascunho) return 'PR em rascunho';
   if (pr.commits.length === 0) return 'PR sem commits';
   for (const c of pr.commits) {
-    // Commits do Claude Code na web: autor "claude", com assinatura verificada pelo GitHub.
-    if (c.autor === 'claude' && c.quem === 'claude' && c.verificado === true) continue;
+    // Assinatura verificada pelo GitHub: sem ela, o autor do commit pode ser qualquer nome.
+    if (c.verificado !== true) return `commit ${c.sha.slice(0, 7)} sem assinatura verificada (veja "Assinatura de commits" no CLAUDE.md)`;
+    // Commits do Claude Code na web: autor "claude".
+    if (c.autor === 'claude' && c.quem === 'claude') continue;
     if (!naLista(c.autor)) return `commit ${c.sha.slice(0, 7)} de ${c.autor ?? 'autor desconhecido'}, fora da lista`;
     // "web-flow" é o próprio GitHub (ex.: botão "Update branch").
     if (c.quem !== 'web-flow' && !naLista(c.quem)) return `commit ${c.sha.slice(0, 7)} enviado por ${c.quem ?? 'desconhecido'}, fora da lista`;
@@ -109,7 +111,7 @@ function principal() {
     if (motivo === '') {
       if (!aprovadoNesteCommit) {
         gh('pr', 'review', String(pr.number), '--approve', '--body',
-          'Aprovado automaticamente: PR da Comunicação só com conteúdo, imagens, PDFs ou vídeos. O merge acontece quando os testes passarem.');
+          'Aprovado automaticamente: PR só com conteúdo, imagens, PDFs ou vídeos. O merge acontece quando os testes passarem.');
       }
       if (!estado.autoMergeRequest) gh('pr', 'merge', String(pr.number), '--auto', '--squash');
       linhas.push(`- #${pr.number}: aprovado; entra quando os testes passarem.`);

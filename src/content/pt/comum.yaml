@@ -13,7 +13,7 @@
 
 nome_do_site: ImpulsoGov
 
-# Faixa do topo: retirada do site (decisão da Comunicação, 14/12/2026).
+# Faixa do topo: retirada do site.
 # Para voltar, use o bloco "faixa_topo" (destaque, texto, link) — veja o histórico do arquivo.
 
 menu:
@@ -43,7 +43,7 @@ acessibilidade:
   em_portugues: em português # só para leitores de tela: documento em português na página em inglês
 
 rodape:
-  # Descrição da ImpulsoGov: 1ª frase do "Sobre a ImpulsoGov" do release de 11/12/2026 (Comunicação)
+  # Descrição da ImpulsoGov: 1ª frase do "Sobre a ImpulsoGov" do release de 11/12/2026
   sobre: A ImpulsoGov é uma organização brasileira sem fins lucrativos que usa dados e tecnologia para fortalecer a saúde pública.
   colunas:
     - titulo: Soluções
@@ -85,7 +85,7 @@ rodape:
     - { arquivo: comum/selo-solver-2025, descricao: "Selo Solve, 2025 Solver, Global Health Challenge" }
     - { arquivo: comum/selo-melhores-ongs-2025, descricao: "Selo Melhores ONGs 2025" }
   direitos: © 2026 IMPULSOGOV
-  # Links legais (ex.: Termos de Uso, Política de Privacidade). Vazio por decisão da Comunicação (08/12/2026).
+  # Links legais (ex.: Termos de Uso, Política de Privacidade). Vazio de propósito.
   # Para voltar: - { texto: Política de Privacidade, link: "https://..." }
   legais: []
 

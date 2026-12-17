@@ -12,6 +12,6 @@ O site usa material de terceiros com licença própria. Esta lista diz o que é 
 | Vídeos das animações | `public/animacoes/` | Da ImpulsoGov. **Não estão licenciados** para outro uso |
 | Documentos (relatórios, demonstrações, estatuto) | `public/documentos/` | Da ImpulsoGov, publicados para transparência |
 
-Quem fizer uma cópia deste repositório deve trocar marca, logos, fotos, vídeos e documentos pelos seus.
+Fora os componentes de terceiros com licença aberta listados acima, nada neste repositório pode ser reutilizado sem autorização (veja [LICENSE](LICENSE)).
 
 Uma foto ou marca sua está aqui e você quer que ela saia? Escreva para contato@impulsogov.org.

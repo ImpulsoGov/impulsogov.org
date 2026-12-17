@@ -12,7 +12,7 @@ Este é o código do site institucional da [ImpulsoGov](https://www.impulsogov.o
 
 ## O que não aceitamos por PR externo
 
-- **Textos, fotos, logos e identidade visual:** são decididos pela equipe de Comunicação da ImpulsoGov. Viu um erro de conteúdo? Abra uma issue "Erro no site".
+- **Textos, fotos, logos e identidade visual:** são decididos pela equipe da ImpulsoGov. Viu um erro de conteúdo? Abra uma issue "Erro no site".
 - **Novas bibliotecas** sem conversa prévia numa issue: o site é estático e tem poucas dependências de propósito.
 - **Formulários, rastreadores ou scripts de terceiros:** o site não coleta dados de quem o visita.
 
@@ -33,18 +33,22 @@ pnpm run test:site  # testes do site gerado e links internos
 1. Abra uma issue antes, se a mudança for grande.
 2. Crie uma branch a partir da `main` e faça uma mudança por PR.
 3. Rode os quatro comandos acima. O CI roda os mesmos e o PR só entra com tudo verde.
-4. Escreva a mensagem de commit em português, no formato [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`fix: ...`, `feat: ...`, `docs: ...`). PRs de conteúdo da Comunicação usam "Página: o que mudou".
+4. Escreva a mensagem de commit em português, no formato [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`fix: ...`, `feat: ...`, `docs: ...`). PRs de conteúdo usam "Página: o que mudou".
 5. Mudanças de layout: confira em 1728px, 1440px e 375px de largura, em português e em inglês.
 
-Contribuições de fora passam pela revisão do time de tecnologia da ImpulsoGov (`.github/CODEOWNERS`). PRs de primeira contribuição precisam de aprovação para rodar o CI.
+Contribuições de fora passam pela revisão dos mantenedores (`.github/CODEOWNERS`). PRs de primeira contribuição precisam de aprovação para rodar o CI.
 
 ## Regras do projeto
 
-As regras de código, acessibilidade e conteúdo estão no [README](README.md) e no [CLAUDE.md](CLAUDE.md). As mais importantes:
+As regras de código, acessibilidade e conteúdo estão em [docs/](docs/) e no [CLAUDE.md](CLAUDE.md). As mais importantes:
 
 - contraste WCAG AA, tudo operável pelo teclado, um só `<h1>` por página;
 - cores, fontes e tamanhos só em `src/styles/identidade.css`;
 - nenhum dado pessoal, senha ou chave em nenhum arquivo: o repositório é público e o histórico guarda tudo.
+
+## Licença das contribuições
+
+O repositório não tem licença aberta: todos os direitos são da ImpulsoGov (veja [LICENSE](LICENSE)). Ao abrir um PR, você concorda com os termos de contribuição descritos lá.
 
 ## Segurança
 
@@ -58,4 +62,4 @@ Este projeto segue o [Código de Conduta](CODE_OF_CONDUCT.md).
 
 ## English summary
 
-This is the source of the ImpulsoGov website, a Brazilian nonprofit working with public primary health care data. We welcome bug fixes, accessibility, performance, security, test and documentation improvements. Content, photos and brand are decided by ImpulsoGov's team and are not accepted from outside contributors; please open an issue instead. To run it locally: `pnpm install --frozen-lockfile && pnpm run dev`. Run `pnpm test`, `pnpm run build` and `pnpm run test:site` before opening a PR. Report security issues privately as described in [SECURITY.md](SECURITY.md).
+This is the source of the ImpulsoGov website, a Brazilian nonprofit working with public primary health care data. We welcome bug fixes, accessibility, performance, security, test and documentation improvements. Content, photos and brand are decided by ImpulsoGov's team and are not accepted from outside contributors; please open an issue instead. To run it locally: `pnpm install --frozen-lockfile && pnpm run dev`. Run `pnpm test`, `pnpm run build` and `pnpm run test:site` before opening a PR. Report security issues privately as described in [SECURITY.md](SECURITY.md). The repository is not open source: all rights are reserved (see [LICENSE](LICENSE)); by opening a pull request you agree to the contribution terms described there.

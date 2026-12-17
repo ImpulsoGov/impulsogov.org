@@ -1,12 +1,13 @@
-# Merge automático dos PRs da Comunicação.
+# Merge automático de PRs de conteúdo.
 #
 # A cada execução, olha todos os PRs abertos para a main e, para cada um, decide se ele pode entrar sem
 # revisão humana. As regras estão em ferramentas/avaliar-merge.mjs (com testes em testes/merge.test.mjs):
-#   - quem abriu o PR, o autor de cada commit e quem enviou cada push estão em AUTORAS
-#     (commits do Claude Code na web, autor "claude" com assinatura verificada, também valem);
+#   - quem abriu o PR, o autor de cada commit e quem enviou cada push estão na lista de merge automático
+#     (commits do Claude Code na web, autor "claude", também valem);
+#   - todo commit tem assinatura verificada pelo GitHub;
 #   - o PR não é rascunho e vem de uma branch deste repositório (não de fork);
 #   - todos os arquivos alterados são conteúdo, imagens, PDFs ou vídeos, com a extensão certa em cada pasta.
-# Componentes, estilos, configuração, CI, dependências e testes sempre esperam o time de tecnologia.
+# Componentes, estilos, configuração, CI, dependências e testes sempre esperam revisão dos mantenedores.
 # O merge só acontece depois que os checks obrigatórios ("Testes e build" e "TruffleHog") passam.
 #
 # Quando roda: depois de cada execução do CI e da varredura de segredos, a cada 15 minutos e sob demanda.
@@ -58,6 +59,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          # Quem pode ter PR mergeado sozinho (logins do GitHub, separados por espaço).
-          AUTORAS: raphaela-impulsogov
+          # Quem pode ter PR mergeado sozinho: logins do GitHub, separados por espaço, na variável do
+          # repositório AUTORAS_MERGE_AUTOMATICO (Settings → Secrets and variables → Actions → Variables).
+          # Vazia, o script para com erro e nenhum PR entra sozinho.
+          AUTORAS: ${{ vars.AUTORAS_MERGE_AUTOMATICO }}
         run: node ferramentas/avaliar-merge.mjs
