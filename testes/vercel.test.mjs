@@ -16,6 +16,15 @@ test('endereços: barra no fim ligada e redirecionamentos já apontam para o end
   assert.deepEqual(semBarra, [], 'Destino de página sem barra no fim causa um segundo redirecionamento.');
 });
 
+test('endereços antigos de página são escritos com barra no fim', () => {
+  // Com a barra no fim ligada, a Vercel primeiro leva /about para /about/ e só então procura o redirecionamento.
+  // Uma origem escrita sem a barra nunca casa, e o endereço antigo cai na página de erro.
+  const semBarra = v.redirects
+    .map((r) => r.source)
+    .filter((o) => !o.endsWith('/') && !/\.[a-z0-9]+$/i.test(o) && !o.includes(':'));
+  assert.deepEqual(semBarra, [], 'Escreva a origem com barra no fim (ex.: "/about/").');
+});
+
 test('redirecionamentos levam só a endereços do próprio site', () => {
   const externos = v.redirects.filter((r) => !r.destination.startsWith('/') || r.destination.startsWith('//')).map((r) => r.source);
   assert.deepEqual(externos, [], 'Redirecionamento para outro site pede revisão: pode ser usado para enganar quem clica num link do domínio.');
