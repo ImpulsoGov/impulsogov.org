@@ -1,0 +1,50 @@
+/* Configuração da Vercel (vercel.json): endereços com barra no fim, cabeçalhos de segurança e testes no build.
+ * Roda sem gerar o site:  pnpm test */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { caminho, vercel } from './util.mjs';
+
+const v = vercel();
+const cabecalhos = (origem) => Object.fromEntries((v.headers.find((h) => h.source === origem && !h.has)?.headers ?? []).map((h) => [h.key, h.value]));
+
+test('endereços: barra no fim ligada e redirecionamentos já apontam para o endereço final', () => {
+  assert.equal(v.trailingSlash, true);
+  const semBarra = v.redirects
+    .map((r) => r.destination.split('#')[0])
+    .filter((d) => d.startsWith('/') && !d.endsWith('/') && !/\.[a-z0-9]+$/i.test(d));
+  assert.deepEqual(semBarra, [], 'Destino de página sem barra no fim causa um segundo redirecionamento.');
+});
+
+test('redirecionamentos levam só a endereços do próprio site', () => {
+  const externos = v.redirects.filter((r) => !r.destination.startsWith('/') || r.destination.startsWith('//')).map((r) => r.source);
+  assert.deepEqual(externos, [], 'Redirecionamento para outro site pede revisão: pode ser usado para enganar quem clica num link do domínio.');
+});
+
+test('cabeçalhos de segurança em todas as respostas', () => {
+  const todos = cabecalhos('/(.*)');
+  assert.equal(todos['X-Content-Type-Options'], 'nosniff');
+  assert.equal(todos['X-Frame-Options'], 'DENY');
+  assert.ok(todos['Referrer-Policy']);
+  assert.ok(todos['Permissions-Policy']);
+});
+
+test('SVG aberto direto no navegador não roda script', () => {
+  const csp = cabecalhos('/(.*)\\.svg')['Content-Security-Policy'] ?? '';
+  assert.match(csp, /default-src 'none'/);
+  assert.match(csp, /sandbox/);
+});
+
+test('o build de produção roda os testes antes e depois de gerar o site', () => {
+  assert.match(v.buildCommand, /pnpm test\b.*pnpm run build.*pnpm run test:site/);
+});
+
+test('security.txt existe e aponta para o canal privado', (t) => {
+  const txt = readFileSync(caminho('public/.well-known/security.txt'), 'utf8');
+  assert.match(txt, /^Contact: https:\/\/github\.com\/ImpulsoGov\/impulsogov\.org\/security\/advisories\/new$/m);
+  const validade = new Date(/^Expires: (.+)$/m.exec(txt)[1]);
+  assert.ok(!Number.isNaN(validade.getTime()), 'data de validade ilegível');
+  // Validade vencida não bloqueia PR de conteúdo: vira aviso para o time de tecnologia renovar.
+  const dias = Math.round((validade - Date.now()) / 86400000);
+  if (dias < 60) t.diagnostic(`AVISO public/.well-known/security.txt vence em ${dias} dias: atualize a linha Expires (assunto do time de tecnologia)`);
+});

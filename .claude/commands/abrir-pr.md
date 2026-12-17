@@ -32,9 +32,9 @@ Use este comando só depois de a pessoa ter confirmado, na conversa, como a muda
 
     Se os testes ou a prévia não terminarem em 10 minutos, entregue o link do PR e diga que o link de prévia vai aparecer lá, num comentário da Vercel.
 
-11. **Quando a pessoa disser que a prévia está aprovada** (nesta conversa ou numa nova, na mesma branch), marque o PR como pronto: `gh pr ready`. Espere um minuto e rode `gh pr view --json autoMergeRequest,reviewDecision,mergeable`:
+11. **Quando a pessoa disser que a prévia está aprovada** (nesta conversa ou numa nova, na mesma branch), marque o PR como pronto: `gh pr ready`. Os testes rodam de novo; espere com `gh pr checks --watch --interval 30` (tempo limite de 10 minutos), espere mais um minuto e rode `gh pr view --json autoMergeRequest,reviewDecision,mergeable`:
     - `autoMergeRequest` preenchido: o PR foi aprovado automaticamente e entra no ar sozinho quando os testes terminarem (alguns minutos). Diga isso à pessoa.
-    - `autoMergeRequest` vazio: o PR mexe em algo que precisa do time de tecnologia (ou quem pediu não está na lista de merge automático). Diga que o PR está pronto e espera a aprovação da tecnologia.
+    - `autoMergeRequest` vazio: se o PR só mexe em `src/content/`, `src/assets/`, `public/documentos/` ou `public/animacoes/`, espere mais dois minutos e confira de novo (a aprovação automática roda logo depois dos testes e, por garantia, a cada 15 minutos). Se continuar vazio, ou se o PR mexe em layout, estilos ou qualquer outro arquivo, diga que o PR está pronto e espera a aprovação do time de tecnologia.
     - `mergeable` `CONFLICTING`: siga o `/atualizar-pr`.
 
     Se a pessoa quiser mudar algo depois de marcar como pronto, rode `gh pr ready --undo` antes de qualquer ajuste: o PR volta a rascunho e não entra no ar sozinho no meio da mudança.

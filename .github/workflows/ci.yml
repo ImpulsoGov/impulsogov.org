@@ -6,15 +6,22 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    # ready_for_review: ao sair de rascunho o CI roda de novo e, ao terminar, dispara o merge automático.
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
+  # Diariamente 07:00 UTC: confere a main como está (merges feitos pelo merge automático não disparam o push acima).
+  schedule:
+    - cron: '0 7 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Na main cada commit termina a sua conferência; só PRs cancelam a execução anterior.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:

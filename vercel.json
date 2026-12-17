@@ -1,15 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
-  "buildCommand": "pnpm run build",
+  "buildCommand": "pnpm test && pnpm run build && pnpm run test:site",
   "outputDirectory": "dist",
+  "trailingSlash": true,
   "redirects": [
     { "source": "/sitemap.xml", "destination": "/sitemap-index.xml", "permanent": true },
     { "source": "/home", "destination": "/", "permanent": true },
-    { "source": "/about", "destination": "/sobre-nos", "permanent": true },
-    { "source": "/work", "destination": "/portal-impulso", "permanent": true },
-    { "source": "/donate", "destination": "/apoie", "permanent": true },
-    { "source": "/transparency", "destination": "/transparencia", "permanent": true },
+    { "source": "/about", "destination": "/sobre-nos/", "permanent": true },
+    { "source": "/work", "destination": "/portal-impulso/", "permanent": true },
+    { "source": "/donate", "destination": "/apoie/", "permanent": true },
+    { "source": "/transparency", "destination": "/transparencia/", "permanent": true },
     { "source": "/contact", "destination": "/#contato", "permanent": true },
     { "source": "/cart", "destination": "/", "permanent": true },
 
@@ -20,7 +21,7 @@
     { "source": "/s/Estatuto-Social-e-Ata-de-Assembleia-Geral-Extraordinaria.pdf", "destination": "/documentos/estatuto-impulsogov.pdf", "permanent": true },
     { "source": "/s/Impulso-DFs-2024-assinada.pdf", "destination": "/documentos/demonstracao-financeira-2024.pdf", "permanent": true },
     { "source": "/s/5477-25-RA_31122024-Impulso.pdf", "destination": "/documentos/demonstracao-financeira-auditada-2024.pdf", "permanent": true },
-    { "source": "/s/:arquivo*", "destination": "/transparencia", "permanent": false }
+    { "source": "/s/:arquivo*", "destination": "/transparencia/", "permanent": false }
   ],
   "headers": [
     {
@@ -42,8 +43,16 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/(fontes|animacoes)/(.*)",
+      "source": "/fontes/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+    },
+    {
+      "source": "/animacoes/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/(.*)\\.svg",
+      "headers": [{ "key": "Content-Security-Policy", "value": "default-src 'none'; style-src 'unsafe-inline'; sandbox" }]
     }
   ]
 }
