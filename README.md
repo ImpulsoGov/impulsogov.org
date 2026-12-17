@@ -1,6 +1,13 @@
 # Site da ImpulsoGov
 
-Site institucional da ImpulsoGov, em português (endereço principal) e inglês (endereços que começam com `/en/`).
+[![CI](https://github.com/ImpulsoGov/impulsogov.org/actions/workflows/ci.yml/badge.svg)](https://github.com/ImpulsoGov/impulsogov.org/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ImpulsoGov/impulsogov.org/badge)](https://scorecard.dev/viewer/?uri=github.com/ImpulsoGov/impulsogov.org)
+
+Site institucional da ImpulsoGov, organização sem fins lucrativos que usa dados do SUS para apoiar a atenção primária à saúde. Em português (endereço principal) e inglês (endereços que começam com `/en/`). Site estático em [Astro](https://astro.build), publicado pela Vercel.
+
+> **English:** source code of the ImpulsoGov website, a Brazilian nonprofit. Static site built with Astro, in Portuguese and English. Bug fixes and accessibility improvements are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Content, photos and brand are not open for outside changes and are not licensed for reuse ([CREDITOS.md](CREDITOS.md)).
+
+**Quer contribuir de fora da ImpulsoGov?** Leia o [CONTRIBUTING.md](CONTRIBUTING.md). O passo a passo abaixo é para o time interno.
 
 - **No ar:** `www.impulsogov.org`
 - **Quem edita o conteúdo:** time de Comunicação, sempre com o Claude e por Pull Request (PR)

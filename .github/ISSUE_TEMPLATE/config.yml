@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Falha de segurança
+    url: https://github.com/ImpulsoGov/impulsogov.org/security/advisories/new
+    about: Avise de forma privada. Não abra issue pública para falhas de segurança.
+  - name: Remover foto, nome ou outro dado pessoal
+    url: mailto:contato@impulsogov.org?subject=Dados%20pessoais%20no%20site
+    about: Pedidos sobre dados pessoais vão por e-mail, nunca por issue pública.
+  - name: Imprensa
+    url: mailto:imprensa@impulsogov.org
+    about: Contato com a assessoria de imprensa.
+  - name: Parcerias e doações
+    url: https://www.impulsogov.org/apoie/
+    about: Para apoiar a ImpulsoGov ou propor uma parceria.
