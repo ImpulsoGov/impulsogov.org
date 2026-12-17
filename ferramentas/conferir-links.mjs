@@ -12,8 +12,9 @@ const SITE = 'https://www.impulsogov.org';
 const ACESSAR_EXTERNOS = process.argv.includes('--externos');
 /** Sites que recusam robôs mesmo com o endereço certo: ficam fora da conferência. */
 const NAO_ACESSAR = /^https:\/\/(www\.)?(linkedin\.com|instagram\.com|api\.whatsapp\.com|wa\.me)\//;
-// "&amp;" por último: decodificado antes, um "&amp;quot;" do HTML viraria aspas.
-const decodificar = (s) => s.replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&#38;', '&').replaceAll('&amp;', '&');
+// Uma passada só: decodificar em etapas transformaria "&amp;quot;" em aspas.
+const ENTIDADES = { '&quot;': '"', '&#39;': "'", '&#38;': '&', '&amp;': '&' };
+const decodificar = (s) => s.replace(/&(?:quot|#39|#38|amp);/g, (e) => ENTIDADES[e]);
 const semAspas = (s) => s.replace(/^["']|["']$/g, '');
 const semDominio = (s) => (s.startsWith(SITE + '/') ? s.slice(SITE.length) : s);
 
