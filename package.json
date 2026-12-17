@@ -1,8 +1,17 @@
 {
   "name": "impulsogov-site",
+  "description": "Site institucional da ImpulsoGov (Astro, português e inglês)",
   "type": "module",
   "version": "1.0.0",
   "private": true,
+  "homepage": "https://www.impulsogov.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ImpulsoGov/impulsogov.org.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ImpulsoGov/impulsogov.org/issues"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",

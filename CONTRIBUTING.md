@@ -1,0 +1,61 @@
+# Como contribuir
+
+Este é o código do site institucional da [ImpulsoGov](https://www.impulsogov.org), organização sem fins lucrativos que usa dados do SUS para apoiar a atenção primária à saúde. O repositório é público para que qualquer pessoa possa ver como o site é feito e sugerir melhorias técnicas.
+
+*English summary at the end.*
+
+## O que aceitamos
+
+- Correção de erro no site (algo quebrado, link errado, comportamento inesperado).
+- Acessibilidade: qualquer barreira para quem usa teclado, leitor de tela, zoom ou tem baixa visão.
+- Desempenho, segurança, testes e documentação.
+
+## O que não aceitamos por PR externo
+
+- **Textos, fotos, logos e identidade visual:** são decididos pela equipe de Comunicação da ImpulsoGov. Viu um erro de conteúdo? Abra uma issue "Erro no site".
+- **Novas bibliotecas** sem conversa prévia numa issue: o site é estático e tem poucas dependências de propósito.
+- **Formulários, rastreadores ou scripts de terceiros:** o site não coleta dados de quem o visita.
+
+## Como rodar no seu computador
+
+Precisa de Node 24 e pnpm (as versões exatas estão em `.tool-versions`; o [mise](https://mise.jdx.dev) instala as duas).
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run dev        # site em http://localhost:4321
+pnpm test           # testes rápidos (conteúdo, arquivos, Pix, regras de segurança)
+pnpm run build      # gera o site em dist/ e confere os tipos e o conteúdo
+pnpm run test:site  # testes do site gerado e links internos
+```
+
+## Como abrir um PR
+
+1. Abra uma issue antes, se a mudança for grande.
+2. Crie uma branch a partir da `main` e faça uma mudança por PR.
+3. Rode os quatro comandos acima. O CI roda os mesmos e o PR só entra com tudo verde.
+4. Escreva a mensagem de commit em português, no formato [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`fix: ...`, `feat: ...`, `docs: ...`). PRs de conteúdo da Comunicação usam "Página: o que mudou".
+5. Mudanças de layout: confira em 1728px, 1440px e 375px de largura, em português e em inglês.
+
+Contribuições de fora passam pela revisão do time de tecnologia da ImpulsoGov (`.github/CODEOWNERS`). PRs de primeira contribuição precisam de aprovação para rodar o CI.
+
+## Regras do projeto
+
+As regras de código, acessibilidade e conteúdo estão no [README](README.md) e no [CLAUDE.md](CLAUDE.md). As mais importantes:
+
+- contraste WCAG AA, tudo operável pelo teclado, um só `<h1>` por página;
+- cores, fontes e tamanhos só em `src/styles/identidade.css`;
+- nenhum dado pessoal, senha ou chave em nenhum arquivo: o repositório é público e o histórico guarda tudo.
+
+## Segurança
+
+Encontrou uma falha? Não abra issue pública: siga o [SECURITY.md](SECURITY.md).
+
+## Conduta
+
+Este projeto segue o [Código de Conduta](CODE_OF_CONDUCT.md).
+
+---
+
+## English summary
+
+This is the source of the ImpulsoGov website, a Brazilian nonprofit working with public primary health care data. We welcome bug fixes, accessibility, performance, security, test and documentation improvements. Content, photos and brand are decided by ImpulsoGov's team and are not accepted from outside contributors; please open an issue instead. To run it locally: `pnpm install --frozen-lockfile && pnpm run dev`. Run `pnpm test`, `pnpm run build` and `pnpm run test:site` before opening a PR. Report security issues privately as described in [SECURITY.md](SECURITY.md).
