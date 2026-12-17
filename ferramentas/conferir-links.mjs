@@ -12,7 +12,10 @@ const SITE = 'https://www.impulsogov.org';
 const ACESSAR_EXTERNOS = process.argv.includes('--externos');
 /** Sites que recusam robôs mesmo com o endereço certo: ficam fora da conferência. */
 const NAO_ACESSAR = /^https:\/\/(www\.)?(linkedin\.com|instagram\.com|api\.whatsapp\.com|wa\.me)\//;
-const decodificar = (s) => s.replaceAll('&amp;', '&').replaceAll('&#38;', '&').replaceAll('&quot;', '"').replaceAll('&#39;', "'");
+// "&amp;" por último: decodificado antes, um "&amp;quot;" do HTML viraria aspas.
+const decodificar = (s) => s.replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&#38;', '&').replaceAll('&amp;', '&');
+const semAspas = (s) => s.replace(/^["']|["']$/g, '');
+const semDominio = (s) => (s.startsWith(SITE + '/') ? s.slice(SITE.length) : s);
 
 function listarHtml(pasta) {
   return readdirSync(pasta, { withFileTypes: true }).flatMap((e) =>
@@ -44,7 +47,7 @@ for (const arquivo of paginas) {
   ];
   for (const bruto of refs) {
     // Endereço completo do próprio site é conferido como arquivo interno.
-    const ref = decodificar(bruto).replace(/^["']|["']$/g, '').replace(new RegExp(`^${SITE}(?=/)`), '');
+    const ref = semDominio(semAspas(decodificar(bruto)));
     if (/^(mailto:|tel:|data:|%23)/.test(ref)) continue;
     if (/^https?:\/\//.test(ref)) { externos.add(ref); continue; }
     if (ref.startsWith('#')) {
