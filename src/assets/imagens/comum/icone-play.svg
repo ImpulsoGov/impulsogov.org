@@ -1,0 +1,9 @@
+<svg width="174" height="174" viewBox="0 0 174 174" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 1597884933">
+<foreignObject x="-135.1" y="-135.1" width="444.2" height="444.2"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(67.55px);clip-path:url(#bgblur_0_0_4_clip_path);height:100%;width:100%"></div></foreignObject><circle id="Ellipse 1161" opacity="0.5" data-figma-bg-blur-radius="135.1" cx="87" cy="87" r="87" fill="#114355"/>
+<path id="Rectangle 13020" d="M73 52.5921C73 47.2317 79.4939 44.5615 83.2646 48.3715L116.823 82.2794C119.137 84.6174 119.137 88.3826 116.823 90.7206L83.2646 124.629C79.4939 128.438 73 125.768 73 120.408V52.5921Z" fill="#114355"/>
+</g>
+<defs>
+<clipPath id="bgblur_0_0_4_clip_path" transform="translate(135.1 135.1)"><circle cx="87" cy="87" r="87"/>
+</clipPath></defs>
+</svg>

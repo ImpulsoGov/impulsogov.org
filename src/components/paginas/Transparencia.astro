@@ -1,0 +1,247 @@
+---
+/* PÁGINA TRANSPARÊNCIA. Textos e imagens em src/content/<idioma>/transparencia.yaml. */
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Botao from '../comum/Botao.astro';
+import Foto from '../comum/Foto.astro';
+import Animacao from '../comum/Animacao.astro';
+import CtaFinal from '../comum/CtaFinal.astro';
+import { formatar } from '../../lib/texto';
+import { atributosLinkExterno, resolverLink, type Idioma } from '../../lib/idiomas';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const comum = (await getEntry('comum', `${idioma}/comum`))!.data;
+const d = (await getEntry('transparencia', `${idioma}/transparencia`))!.data;
+const a11y = comum.acessibilidade;
+const pend = a11y.pendente;
+const href = (l?: string | null) => resolverLink(idioma, l);
+const r = d.relatorios;
+const fotos = d.hero.fotos ?? [];
+/* Tamanho de cada logo no cartão 307 × 140 do Figma (largura × altura, em px). Logo novo sem medida: cabe no cartão. */
+const LOGOS: Record<string, [number, number]> = {
+  'mulago': [176.45, 37.05], 'astrazeneca': [213.55, 58.09], '100x-impact-accelerator': [176.45, 52.94], 'aiep': [133.55, 56.09],
+  'bndes': [209.55, 90.53], 'cbl': [202, 60], 'fundacao-lemann': [162, 51], 'idis': [176.45, 94.58], 'ieps': [184.62, 48],
+  'insper': [130, 50], 'instituto-betty-e-jacob-lafer': [148, 99], 'instituto-cactus': [176.45, 62.82], 'instituto-devive': [176.45, 48.35],
+  'instituto-dynamo': [200, 27], 'instituto-votorantim': [176.45, 64.58], 'msd': [144, 54], 'rd-saude': [206, 58], 'roche': [128, 66],
+  'umane': [152, 62], 'j-j-foundation': [196, 56], 'co-impact': [144, 60], 'albert-einstein': [136, 104], 'arapyau': [242, 101],
+  'artemisia': [204, 90], 'clp': [160.15, 71], 'conasems': [232, 39], 'fnp': [172, 43], 'fundacao-behring': [180, 52],
+  'inloco': [128, 38], 'instituto-opy': [72, 92], 'novo-nordisk': [157.3, 112], 'raps': [127, 90], 'republica-org': [228, 54],
+  'sanofi': [146, 146], 'turn-io': [131.21, 37], 'vetor-brasil': [173, 173], 'vital-strategies': [207, 87], 'work-co': [230, 96],
+  'patrick-j-mcgovern-foundation': [234, 59.97],
+};
+const tamanhoLogo = (arquivo: string) => LOGOS[arquivo.split('/').pop()!.replace(/\.[a-z]+$/, '')];
+---
+<Base idioma={idioma} pagina="transparencia" titulo={d.seo.titulo} descricao={d.seo.descricao} imagemCompartilhamento={d.seo.imagem_compartilhamento}>
+  <section class="conteiner hero">
+    <div class="hero__texto">
+      <h1 class="titulo-destaque" set:html={formatar(d.hero.titulo)} />
+      <p class="texto" set:html={formatar(d.hero.texto)} />
+    </div>
+    {/* Colagem (Figma 364:3141): foto · círculo / forma · foto */}
+    <div class="colagem">
+      {fotos[0] && <Foto class="colagem__foto-1" arquivo={fotos[0].arquivo} descricao={fotos[0].descricao} sizes="(max-width: 1199px) 45vw, 302px" prioridade />}
+      <Foto class="colagem__circulo" arquivo="comum/transparencia-hero-circulo" descricao="" prioridade />
+      <Foto class="colagem__forma" arquivo="comum/transparencia-hero-forma-d" descricao="" prioridade />
+      {fotos[1] && <Foto class="colagem__foto-2" arquivo={fotos[1].arquivo} descricao={fotos[1].descricao} sizes="(max-width: 1199px) 45vw, 302px" prioridade />}
+    </div>
+  </section>
+
+  <section class="relatorios" id="relatorios">
+    <div class="conteiner relatorios__grade">
+      <div class="relatorios__texto">
+        <h2 set:html={formatar(r.titulo)} />
+        <p class="texto" set:html={formatar(r.texto)} />
+        <div class:list={['relatorio-atual', idioma === 'en' && 'relatorio-atual--en']}>
+          <p>{r.atual.titulo}</p>
+          <Botao texto={r.atual.botao.texto} href={href(r.atual.botao.link)} cor="escuro" hover="azul" peso="medio" rotuloPendente={pend} />
+        </div>
+        <div class="lista-relatorios">
+          {r.anteriores.map((rel, i) => (
+            <details name="relatorios" open={i === 0}>
+              <summary>{rel.titulo}</summary>
+              <p class="idiomas">
+                {rel.links.map((l) => {
+                  const h = href(l.link);
+                  return h ? <a href={h} {...atributosLinkExterno(h)}>{l.texto}</a> : <span class="pendente" title={`${pend} ${rel.titulo} ${l.texto}`}>{l.texto}</span>;
+                })}
+              </p>
+            </details>
+          ))}
+        </div>
+      </div>
+      {/* Vem depois do texto no código para o botão "Pausar animação" receber o foco depois da lista;
+          na tela continua à esquerda (order: -1). */}
+      <Animacao class="relatorios__animacao" nome="transparencia-relatorios" descricao={r.animacao.descricao} largura={870} idioma={idioma} rotuloPausar={a11y.pausar_animacao} rotuloTocar={a11y.tocar_animacao} />
+    </div>
+  </section>
+
+  <section class="documentos" id="documentos">
+    <div class="conteiner">
+      <h2 class="etiqueta centro">{d.documentos.etiqueta}</h2>
+      <ul class="documentos__grade">
+        {d.documentos.itens.map((doc, i) => {
+          const id = `documento-${i}`;
+          if (doc.anos) {
+            return (
+              <li class="documento">
+                <h3 set:html={formatar(doc.titulo)} />
+                <ul id={id} hidden={!doc.anos_abertos}>
+                  {doc.anos.map((ano) => {
+                    const h = href(ano.link);
+                    return <li>{h ? <a href={h} {...atributosLinkExterno(h)}>{ano.texto}</a> : <span class="pendente" title={`${pend} ${doc.titulo} ${ano.texto}`}>{ano.texto}</span>}</li>;
+                  })}
+                  {doc.nota_pendente && <li class="pendente-nota">{doc.nota_pendente}</li>}
+                </ul>
+                <button type="button" class="documento__acao" aria-controls={id} aria-expanded={doc.anos_abertos ? 'true' : 'false'} data-alternar data-abrir={d.documentos.ver_por_ano} data-fechar={d.documentos.fechar}>
+                  {doc.anos_abertos ? d.documentos.fechar : d.documentos.ver_por_ano}
+                </button>
+              </li>
+            );
+          }
+          const h = href(doc.link);
+          return (
+            <li class="documento">
+              <h3 set:html={formatar(doc.titulo)} />
+              {h ? <a class="documento__acao" href={h} {...atributosLinkExterno(h)}>{d.documentos.baixar}</a> : <span class="documento__acao pendente" title={`${pend} ${doc.titulo}`}>{d.documentos.baixar}</span>}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section class="secao apoiadores">
+    <div class="conteiner">
+      <p class="etiqueta">{d.apoiadores.etiqueta}</p>
+      <h2 set:html={formatar(d.apoiadores.titulo)} />
+      <ul class="apoiadores__grade">
+        {d.apoiadores.logos.map((l) => {
+          const t = tamanhoLogo(l.arquivo);
+          return <li class:list={[t && 'medido']} style={t && `--logo-l:${(t[0] / 307 * 100).toFixed(2)}%;--logo-p:${t[0]} / ${t[1]}`}><Foto arquivo={l.arquivo} descricao={l.descricao} sizes="(max-width: 640px) 30vw, (max-width: 1199px) 20vw, 242px" /></li>;
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <CtaFinal idioma={idioma} comum={comum} />
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-alternar]').forEach((botao) => {
+    const alvo = document.getElementById(botao.getAttribute('aria-controls')!);
+    if (!alvo) return;
+    botao.addEventListener('click', () => {
+      const abrir = alvo.hidden;
+      alvo.hidden = !abrir;
+      botao.textContent = (abrir ? botao.dataset.fechar : botao.dataset.abrir) ?? '';
+      botao.setAttribute('aria-expanded', String(abrir));
+    });
+  });
+</script>
+
+<style>
+  /* 1. Abertura (Figma 364:3141): título e texto a 64px da esquerda; colagem de 620px a 1047px */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 620.3px; align-items: start; min-height: 894px; }
+  .hero__texto { padding-left: 4px; }
+  .hero h1 { margin-top: 141px; }
+  .hero .texto { margin-top: 58px; max-width: 720px; }
+  /* Colagem 620 × 781 a partir de (1047.7, 57); posições em % dessa caixa */
+  .colagem { position: relative; margin-top: 57px; aspect-ratio: 620.3 / 781; }
+  .colagem :global(img) { position: absolute; height: auto; }
+  .colagem :global(.colagem__foto-1) { left: 0; top: 0; width: 48.56%; }
+  .colagem :global(.colagem__circulo) { left: 51.38%; top: 18.08%; width: 48.62%; }
+  .colagem :global(.colagem__forma) { left: 0; top: 42.35%; width: 47.92%; }
+  .colagem :global(.colagem__foto-2) { left: 51.44%; top: 61.43%; width: 48.56%; }
+
+  /* 2. Relatórios (Figma 364:6797): layout da versão 1, com fundo mais claro e texto escuro
+     (ajuste intencional 15: contraste AA). Tudo na seção usa o azul escuro sobre o azul claro. */
+  /* Fundo no mesmo tom do fundo da animação (decisão da Comunicação, 08/12) */
+  .relatorios { background: var(--cor-azul); color: var(--cor-azul-escuro); }
+  .relatorios :focus-visible { outline-color: var(--cor-azul-escuro); }
+  .relatorios__grade { display: grid; grid-template-columns: 749px 829px; column-gap: 44px; align-items: start; min-height: 1138px; }
+  .relatorios :global(.relatorios__animacao) { order: -1; align-self: stretch; margin-left: calc(-1 * var(--margem-lateral)); overflow: hidden; }
+  /* Seletor mais forte que o do Animacao (".animacao video { height: auto }"), para o site final ficar igual ao de teste */
+  .relatorios :global(.animacao.relatorios__animacao video) { height: 100%; object-fit: cover; object-position: left center; }
+  .relatorios__texto { padding-top: 74px; padding-bottom: 40px; }
+  .relatorios h2 { font-size: var(--tamanho-extra-9); line-height: 1; }
+  .relatorios .texto { margin-top: 27px; max-width: 765px; line-height: 1.5; }
+  .relatorio-atual { background: var(--cor-azul-claro-fundo); border-radius: var(--canto-cartao); width: 524px; max-width: 100%; min-height: 257px; padding: 39px 28px 19px; margin-top: 37px; }
+  .relatorio-atual p { font-size: var(--tamanho-extra-6); line-height: 1; white-space: pre-line; }
+  .relatorio-atual :global(.botao) { width: 458px; max-width: 100%; height: 66px; margin-top: 45px; padding: 0 38px; font-size: var(--tamanho-extra-2); }
+  /* EN: título numa linha só (Figma 494:5485), por isso o bloco desce um pouco */
+  .relatorio-atual--en { padding-top: 54px; }
+  .relatorio-atual--en :global(.botao) { margin-top: 30px; }
+  /* Lista que abre e fecha (Figma 275:1890): só um item aberto por vez (atributo name) */
+  .lista-relatorios { width: 524px; max-width: 100%; margin-top: 77px; }
+  .lista-relatorios details { border-bottom: 1px solid currentColor; padding-bottom: 18px; }
+  .lista-relatorios details[open] { padding-bottom: 15px; }
+  .lista-relatorios details + details { margin-top: 16px; }
+  .lista-relatorios summary { display: flex; justify-content: space-between; gap: 16px; cursor: pointer; list-style: none; font-size: var(--tamanho-texto); font-weight: var(--peso-medio); line-height: 1; }
+  .lista-relatorios summary::-webkit-details-marker { display: none; }
+  .lista-relatorios summary::after { content: '+'; font-weight: var(--peso-normal); }
+  .lista-relatorios details[open] summary::after { content: '-'; }
+  .lista-relatorios summary:hover { text-decoration: underline; }
+  .idiomas { display: flex; gap: 16px; margin-top: 16px; font-size: var(--tamanho-texto); font-weight: var(--peso-medio); line-height: 1; }
+  .idiomas a { color: inherit; text-decoration: underline; }
+
+  /* 3. Demonstrações e documentos (Figma 364:3117): colunas de 272px a cada 355px */
+  .documentos { background: var(--cor-azul-claro-fundo); padding-top: 70px; padding-bottom: 48px; }
+  .documentos__grade { display: grid; grid-template-columns: repeat(4, 272px) minmax(0, 1fr); column-gap: 83px; row-gap: 40px; margin-top: 53px; }
+  .documento h3 { font-size: var(--tamanho-subtitulo); line-height: 1; min-height: 48px; }
+  .documento__acao { display: inline-block; margin-top: 29px; font: inherit; font-size: var(--tamanho-texto-menor); line-height: 1.54; text-decoration: underline; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button.documento__acao { margin-top: 23px; }
+  .documento ul { display: grid; gap: 16px; margin-top: 16px; font-size: var(--tamanho-documento-ano); line-height: 1; }
+  .documento ul:not([hidden]) + .documento__acao { margin-top: 16px; }
+  .documento ul a, .documento ul span { font-size: var(--tamanho-documento-ano); line-height: 1; }
+
+  /* 4. Quem já apoiou (Figma 364:2954) */
+  .apoiadores { background: var(--cor-azul-claro-fundo); text-align: center; padding-top: 66px; padding-bottom: 66px; }
+  .apoiadores .etiqueta { color: var(--cor-azul); }
+  .apoiadores h2 { margin: 37px auto 0; max-width: 1277px; font-size: var(--tamanho-extra-7); line-height: 1; }
+  .apoiadores__grade { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; margin-top: 71px; }
+  .apoiadores__grade li { background: var(--cor-branco); border-radius: var(--canto-cartao); aspect-ratio: 307 / 140; display: grid; place-items: center; padding: 24px 32px; }
+  .apoiadores__grade :global(img) { max-width: 100%; max-height: 92px; width: auto; height: auto; }
+  /* Logo no tamanho do Figma, centralizado no cartão (escala junto com o cartão); CBL recortado como no Figma */
+  .apoiadores__grade li.medido { position: relative; padding: 0; overflow: hidden; }
+  .apoiadores__grade li.medido :global(img) { position: absolute; inset: 0; margin: auto; width: var(--logo-l); max-width: none; max-height: none; aspect-ratio: var(--logo-p); height: auto; object-fit: cover; }
+
+  @media (max-width: 1199px) {
+    .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 48px; }
+    .hero__texto { padding-left: 0; }
+    .hero h1 { margin-top: 48px; white-space: normal; text-wrap: balance; } /* no celular as quebras do Figma não cabem: texto corre e equilibra as linhas */
+    .hero .texto { margin-top: 24px; }
+    .colagem { margin: 32px auto 0; width: 100%; max-width: 480px; }
+    .relatorios__grade { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .relatorios :global(.relatorios__animacao) { margin: 0 calc(-1 * var(--margem-lateral)); max-height: 520px; order: 0; } /* empilhado: animação depois do texto, para a ordem do Tab seguir a da tela */
+    .relatorios__texto { min-width: 0; padding-top: 40px; padding-bottom: 56px; }
+    .relatorios .texto { white-space: normal; }
+    .relatorio-atual, .relatorio-atual--en { width: 100%; min-height: 0; padding: 28px 24px 24px; }
+    .relatorio-atual :global(.botao), .relatorio-atual--en :global(.botao) { width: 100%; height: auto; min-height: 56px; margin-top: 28px; padding: 16px 24px; }
+    .lista-relatorios { width: 100%; margin-top: 48px; }
+    .documentos { padding-top: 56px; }
+    .documentos__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; margin-top: 40px; }
+    .apoiadores { padding-top: 56px; padding-bottom: var(--espaco-secao); }
+    .apoiadores h2 { margin-top: 24px; }
+    .apoiadores__grade { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 40px; }
+  }
+  /* Celular e telas de toque: áreas de toque com pelo menos 44px de altura */
+  @media (max-width: 1199px), (pointer: coarse) {
+    .lista-relatorios details, .lista-relatorios details[open] { padding-bottom: 4px; }
+    .lista-relatorios details + details { margin-top: 4px; }
+    .lista-relatorios summary { min-height: 44px; align-items: center; }
+    .idiomas { margin-top: 0; }
+    .idiomas a, .idiomas span { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+    .documento ul { gap: 0; margin-top: 8px; }
+    .documento ul a, .documento ul span:not(.pendente-nota) { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+    .documento__acao { display: inline-flex; align-items: center; min-height: 44px; }
+    .documento__acao, button.documento__acao, .documento ul:not([hidden]) + .documento__acao { margin-top: 8px; }
+  }
+  @media (max-width: 640px) {
+    .relatorios :global(.relatorios__animacao) { max-height: 360px; }
+    .documentos__grade { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+    .documento h3 { min-height: 0; }
+    .apoiadores__grade { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 32px; }
+    .apoiadores__grade li { padding: 6px; border-radius: var(--canto-botao); }
+    .apoiadores__grade li.medido { padding: 0; }
+  }
+</style>

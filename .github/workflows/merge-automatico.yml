@@ -1,0 +1,124 @@
+# Merge automático dos PRs da Comunicação.
+#
+# Aprova e liga o merge automático quando:
+#   - quem abriu o PR, quem disparou o evento, quem enviou cada push da branch e o autor de cada commit
+#     estão em AUTORAS (commits do Claude Code na web, autor "claude" com assinatura verificada, também valem);
+#   - o PR não é rascunho e vem de uma branch deste repositório (não de fork);
+#   - todos os arquivos alterados estão em PERMITIDOS (conteúdo, imagens, componentes, estilos, PDFs, vídeos);
+#   - nas linhas acrescentadas em componentes e estilos não há script, HTML cru, iframe, requisição
+#     nem endereço externo (isso vai para revisão técnica; layout e texto entram sozinhos).
+# O merge só acontece depois que os checks obrigatórios ("Testes e build" e "TruffleHog") passam.
+# Qualquer arquivo fora de PERMITIDOS (configuração, CI, dependências, testes, src/lib...) desliga o merge
+# automático e o PR volta a esperar a aprovação do time de tecnologia (code owners).
+#
+# Segurança: pull_request_target roda a versão deste arquivo que está na main, com token de escrita.
+# Por isso este job nunca faz checkout nem executa código do PR: só lê a lista de arquivos pela API.
+# A lista PERMITIDOS precisa bater com as linhas sem dono do .github/CODEOWNERS.
+
+name: Merge automático
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
+
+permissions: {}
+
+concurrency:
+  group: merge-automatico-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  avaliar:
+    name: Avaliar merge automático
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      AUTOR: ${{ github.event.pull_request.user.login }}
+      QUEM_ENVIOU: ${{ github.event.sender.login }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+      RASCUNHO: ${{ github.event.pull_request.draft }}
+      AUTORAS: raphaela-impulsogov
+      PERMITIDOS: src/content/ src/assets/ src/components/ src/styles/ public/documentos/ public/animacoes/
+    steps:
+      - name: Conferir autora, quem enviou, commits, rascunho, arquivos e código
+        id: avaliar
+        run: |
+          set -euo pipefail
+          motivo=""
+          na_lista() { case " $AUTORAS " in *" $1 "*) return 0 ;; esac; return 1; }
+          na_lista "$AUTOR" || motivo="autor(a) do PR $AUTOR fora da lista de merge automático"
+          # Quem disparou este evento (num push, quem enviou o commit): toda atualização precisa vir de alguém da lista.
+          if [ -z "$motivo" ] && ! na_lista "$QUEM_ENVIOU"; then motivo="atualização enviada por $QUEM_ENVIOU, fora da lista"; fi
+          if [ -z "$motivo" ] && [ "$RASCUNHO" = "true" ]; then motivo="PR em rascunho"; fi
+          if [ -z "$motivo" ]; then
+            # Commits: de alguém da lista ou do Claude Code na web (autor "claude", assinatura verificada).
+            # "web-flow" é o próprio GitHub (ex.: gh pr update-branch).
+            gh api --paginate "repos/$GH_REPO/pulls/$PR/commits" \
+              --jq '.[] | "\(.sha[0:7]) \(.author.login // "-") \(.committer.login // "-") \(.commit.verification.verified)"' > commits.txt
+            while read -r sha autor quem verificado; do
+              if [ "$autor" = "claude" ] && [ "$quem" = "claude" ] && [ "$verificado" = "true" ]; then continue; fi
+              na_lista "$autor" || { motivo="commit $sha de $autor, fora da lista"; break; }
+              [ "$quem" = "web-flow" ] || na_lista "$quem" || { motivo="commit $sha enviado por $quem, fora da lista"; break; }
+            done < commits.txt
+          fi
+          if [ -z "$motivo" ]; then
+            # Envios: cada push na branch dispara o CI; quem disparou cada execução precisa estar na lista.
+            # Pega um commit enviado por outra pessoa no meio do PR, mesmo que a autora envie outro depois.
+            gh api --paginate -X GET "repos/$GH_REPO/actions/runs" -f branch="$BRANCH" -f event=pull_request \
+              --jq '.workflow_runs[].actor.login' | sort -u > envios.txt
+            while read -r quem; do
+              na_lista "$quem" || { motivo="branch recebeu envio de $quem, fora da lista"; break; }
+            done < envios.txt
+          fi
+          if [ -z "$motivo" ]; then
+            # Nome atual e, em renomeações, o nome anterior: os dois precisam estar em PERMITIDOS.
+            gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' > arquivos.txt
+            fora=""
+            while IFS= read -r arquivo; do
+              ok=""
+              for pasta in $PERMITIDOS; do
+                case "$arquivo" in "$pasta"*) ok=1; break ;; esac
+              done
+              [ -n "$ok" ] || fora="$fora $arquivo"
+            done < arquivos.txt
+            if [ -n "$fora" ]; then motivo="arquivos que pedem revisão técnica:$fora"; fi
+          fi
+          if [ -z "$motivo" ]; then
+            # Componentes e estilos: só layout entra sozinho. Código que roda no navegador ou busca algo fora
+            # (script, HTML cru, iframe, URL externa, requisição) vai para revisão técnica.
+            gh api --paginate "repos/$GH_REPO/pulls/$PR/files" \
+              --jq '.[] | select(.filename | test("^src/(components|styles)/")) | {f: .filename, p: (.patch // null)} | @json' > codigo.jsonl
+            arriscado='<script|is:inline|set:html|<iframe|<object|<embed|<link|<meta|fetch\(|xmlhttprequest|sendbeacon|websocket|eventsource|import\(|eval\(|new function|document\.(write|cookie)|innerhtml|outerhtml|insertadjacenthtml|createelement|localstorage|sessionstorage|https?:|//[a-z0-9-]+\.[a-z]|@import|javascript:|[^a-z-]on[a-z]+='
+            while IFS= read -r item; do
+              f=$(jq -r .f <<< "$item")
+              case "$f" in *.astro|*.css) ;; *) motivo="arquivo de código novo em componentes/estilos: $f"; break ;; esac
+              if [ "$(jq -r '.p == null' <<< "$item")" = "true" ]; then motivo="diff de $f grande demais para conferir"; break; fi
+              if jq -r .p <<< "$item" | grep '^+' | grep -v '^+++' | grep -qiE "$arriscado"; then
+                motivo="$f acrescenta script, HTML cru, iframe ou endereço externo"; break
+              fi
+            done < codigo.jsonl
+          fi
+          echo "motivo=$motivo" >> "$GITHUB_OUTPUT"
+          if [ -n "$motivo" ]; then echo "Sem merge automático: $motivo" | tee -a "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Aprovar e ligar o merge automático
+        if: steps.avaliar.outputs.motivo == ''
+        run: |
+          set -euo pipefail
+          gh pr review "$PR" --approve --body "Aprovado automaticamente: PR da Comunicação só com conteúdo, componentes e estilos. O merge acontece quando os testes passarem."
+          gh pr merge "$PR" --auto --squash
+          echo "Aprovado; merge automático ligado (espera os checks obrigatórios)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Desligar o merge automático
+        if: steps.avaliar.outputs.motivo != ''
+        run: |
+          # Um PR que deixou de cumprir as condições (voltou a rascunho ou ganhou arquivo técnico) não pode seguir sozinho.
+          gh pr merge "$PR" --disable-auto 2>/dev/null || true

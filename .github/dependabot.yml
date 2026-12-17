@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      dependencias:
+        patterns: ["*"]
+    ignore:
+      # TypeScript 7 ainda não é aceito pelo @astrojs/check (peer ^5 || ^6).
+      # Remover quando o @astrojs/check aceitar a versão 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

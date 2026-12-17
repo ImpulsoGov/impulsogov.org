@@ -1,0 +1,58 @@
+# Confere cada PR antes do merge. A publicação (prévia e produção) é feita pela Vercel,
+# pela integração com o GitHub; este workflow só valida.
+# Actions fixadas por SHA; o Dependabot atualiza.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Testes e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Versão do pnpm vem do packageManager do package.json
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .tool-versions
+          cache: pnpm
+
+      - name: Versões iguais em todos os arquivos e bibliotecas com versão exata
+        run: node ferramentas/conferir-versoes.mjs
+
+      - run: pnpm install --frozen-lockfile
+
+      # Cache das imagens otimizadas pelo Astro (sem ele o build leva ~4 min)
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.astro
+          key: astro-assets-${{ hashFiles('src/assets/**', 'astro.config.mjs', 'pnpm-lock.yaml') }}
+          restore-keys: astro-assets-
+
+      - name: Testes (tamanho e nome de arquivos, conteúdo, PDFs, regra de indexação)
+        run: pnpm test
+
+      - name: Build (confere textos, tipos e gera o site)
+        run: pnpm run build
+
+      - name: Testes do site gerado (SEO, acessibilidade, sitemap, redirecionamentos, links)
+        run: pnpm run test:site

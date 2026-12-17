@@ -1,0 +1,72 @@
+/* =========================================================
+   ESTILOS GERAIS (valem para todas as páginas)
+   Cores, fontes e tamanhos vêm de identidade.css.
+   O desenho de cada seção fica junto do seu componente
+   (src/components/...), no bloco <style> do próprio arquivo.
+   ========================================================= */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 120px; } /* links para um ponto da página (#relatorios...) não ficam escondidos sob o cabeçalho fixo (100px + folga) */
+@media (max-width: 1199px) { html { scroll-padding-top: 89px; } } /* cabeçalho do celular: 73px + folga */
+body {
+  margin: 0;
+  font-family: var(--fonte);
+  font-weight: var(--peso-normal);
+  font-size: var(--tamanho-texto);
+  line-height: var(--linha-texto);
+  color: var(--cor-azul-escuro);
+  background: var(--cor-branco);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img, video, svg { display: block; max-width: 100%; }
+img, video { height: auto; }
+a { color: inherit; }
+h1, h2, h3, h4, p, ul, ol, figure, blockquote { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-weight: var(--peso-normal); line-height: var(--linha-titulo); white-space: pre-line; } /* mantém as quebras de linha do Figma */
+b, strong { font-weight: var(--peso-semi); }
+[hidden] { display: none !important; }
+.oculto-acessivel { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.quebra { white-space: pre-line; }
+
+/* Foco visível para quem navega pelo teclado */
+/* Anel em dois tons (cores em identidade.css): faixa branca colada no elemento + contorno azul-escuro por fora */
+:focus-visible { outline: var(--espessura-foco) solid var(--cor-foco); outline-offset: var(--espessura-foco); box-shadow: 0 0 0 var(--espessura-foco) var(--cor-foco-interno); border-radius: 4px; }
+.pular-conteudo { position: absolute; left: 16px; top: -100px; z-index: 100; background: var(--cor-azul-escuro); color: var(--cor-branco); padding: 12px 20px; border-radius: var(--canto-botao); font-weight: var(--peso-semi); text-decoration: none; }
+.pular-conteudo:focus { top: 16px; }
+
+.conteiner { width: 100%; max-width: var(--largura-maxima); margin: 0 auto; padding-inline: var(--margem-lateral); }
+.secao { padding-block: var(--espaco-secao); position: relative; overflow: hidden; }
+
+/* Textos comuns */
+.etiqueta { font-size: var(--tamanho-etiqueta); font-weight: var(--peso-medio); line-height: 0.91; text-transform: uppercase; }
+/* No celular, etiquetas que quebram em duas linhas não podem se sobrepor */
+@media (max-width: 1199px) { .etiqueta { line-height: 1.15; } }
+.etiqueta--forte { font-weight: var(--peso-semi); }
+.titulo-destaque { font-size: var(--tamanho-destaque); line-height: 0.92; }
+.titulo-grande { font-size: var(--tamanho-titulo-grande); line-height: 1; }
+.titulo { font-size: var(--tamanho-titulo); line-height: 1; }
+.texto { font-size: var(--tamanho-texto); line-height: var(--linha-texto); white-space: pre-line; }
+.texto-menor { font-size: var(--tamanho-texto-menor); line-height: 1.5; white-space: pre-line; }
+.citacao { font-size: var(--tamanho-citacao); font-weight: var(--peso-semi); line-height: 1.27; }
+.centro { text-align: center; }
+.destaque-azul { color: var(--cor-azul); }
+.destaque-verde { color: var(--cor-verde); }
+.destaque-laranja { color: var(--cor-laranja); }
+.destaque-azul-claro { color: var(--cor-azul-claro); }
+
+/* Marcação amarela: tudo o que ainda falta (links, fotos, valores...) */
+.pendente { background: var(--cor-pendente) !important; outline: 2px dashed var(--cor-pendente-borda); outline-offset: 2px; color: var(--cor-azul-escuro) !important; }
+.pendente-nota { display: inline-block; font-size: var(--tamanho-nota); font-weight: var(--peso-semi); background: var(--cor-pendente); color: var(--cor-pendente-texto); padding: 2px 8px; border-radius: 4px; margin-top: 6px; white-space: normal; }
+
+/* Quem pede "menos movimento" no sistema não vê animações */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+
+/* Abaixo de 1200px as quebras do Figma não valem: evita palavra curta sozinha na última linha dos títulos */
+@media (max-width: 1199px) {
+  h1, h2, h3 { text-wrap: pretty; }
+}

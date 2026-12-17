@@ -1,0 +1,66 @@
+---
+/* Depoimento com foto grande de fundo (Portal Impulso). */
+import Foto from '../comum/Foto.astro';
+import { Image } from 'astro:assets';
+import { imagem } from '../../lib/imagens';
+import { formatar } from '../../lib/texto';
+interface Props {
+  depoimento: {
+    etiqueta: string;
+    foto: { arquivo: string; descricao: string };
+    citacao: string;
+    autor: { nome: string; descricao: string };
+    resumo: string;
+  };
+  tema: 'laranja' | 'verde';
+}
+const { depoimento: d, tema } = Astro.props;
+---
+{/* sizes: no celular a foto tem 360px de altura e é recortada (cover), então aparece com ~821px de largura */}
+<div class:list={['depoimento', `depoimento--${tema}`]}>
+  <Foto class="depoimento__foto" arquivo={d.foto.arquivo} descricao={d.foto.descricao} sizes="(max-width: 820px) 821px, 100vw" />
+  <div class="depoimento__gradiente" aria-hidden="true"></div>
+  <div class="depoimento__conteudo">
+    <p class="etiqueta etiqueta--forte">{d.etiqueta}</p>
+    <figure class="depoimento__cartao">
+      <blockquote class="citacao" set:html={formatar(d.citacao)} />
+      <figcaption class="assinatura">
+        <Image src={imagem(tema === 'laranja' ? 'comum/aspas-laranja' : 'comum/aspas-verde')} alt="" />
+        <span><b>{d.autor.nome}</b> {d.autor.descricao}</span>
+      </figcaption>
+    </figure>
+    <p class="depoimento__resumo texto" set:html={formatar(d.resumo)} />
+  </div>
+</div>
+
+<style>
+  .depoimento { position: relative; min-height: 758px; margin-top: 60px; }
+  .depoimento :global(.depoimento__foto), .depoimento > :global(picture) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .depoimento :global(picture img), .depoimento :global(img.depoimento__foto) { width: 100%; height: 100%; object-fit: cover; }
+  .depoimento__gradiente { position: absolute; top: 0; right: 0; width: 49.4%; height: 100%; background: linear-gradient(90deg, transparent 0%, var(--cor-azul-claro-fundo) 100%); }
+  .depoimento__conteudo { position: relative; margin-left: auto; margin-right: var(--margem-lateral); width: 795px; max-width: 100%; padding: 100px 0 80px; }
+  .depoimento--verde .etiqueta { color: var(--cor-branco); }
+  .depoimento__conteudo .etiqueta { margin-bottom: 61px; }
+  .depoimento__cartao { background: var(--cor-branco); border-radius: var(--canto-cartao); padding: 44px 40px 44px 38px; position: relative; z-index: 2; }
+  .assinatura { display: flex; align-items: flex-end; gap: 33px; margin-top: 34px; font-size: var(--tamanho-assinatura); line-height: 1.39; }
+  .assinatura :global(img) { width: 80px; height: 84px; flex: none; }
+  .depoimento__resumo { background: var(--cor-azul-escuro); color: var(--cor-branco); border-radius: 0 0 var(--canto-cartao) var(--canto-cartao); padding: 37px 22px 42px 151px; margin-top: -2px; }
+  /* Figma: no segundo depoimento a etiqueta fica 82px abaixo do topo da foto */
+  .depoimento--verde .depoimento__conteudo { padding-top: 82px; }
+  @media (min-width: 1200px) { .depoimento__resumo { line-height: 30px; } }
+
+  @media (max-width: 1199px) {
+    .depoimento { min-height: 0; }
+    .depoimento :global(.depoimento__foto), .depoimento > :global(picture) { position: relative; display: block; height: 360px; }
+    .depoimento__gradiente { display: none; }
+    .depoimento__conteudo, .depoimento--verde .depoimento__conteudo { width: auto; margin: -60px var(--margem-lateral) 0; padding: 0 0 40px; }
+    .depoimento__conteudo .etiqueta { margin: 0 0 16px; background: var(--cor-branco); color: var(--cor-azul-escuro); display: inline-block; padding: 10px 14px; border-radius: 21px; position: relative; z-index: 2; }
+    .depoimento__cartao { padding: 28px; }
+    .assinatura { align-items: center; }
+    .depoimento__resumo { padding: 28px; }
+  }
+  @media (max-width: 640px) {
+    .assinatura { gap: 16px; }
+    .assinatura :global(img) { width: 48px; height: auto; }
+  }
+</style>

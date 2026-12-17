@@ -1,0 +1,107 @@
+---
+/* "Caso de sucesso" com 3 números e a marca do município (Portal Impulso). */
+import { Image } from 'astro:assets';
+import Foto from '../comum/Foto.astro';
+import { imagem } from '../../lib/imagens';
+import { formatar } from '../../lib/texto';
+interface Props {
+  caso: {
+    etiqueta: string; titulo: string; texto: string;
+    indicadores: { valor: string; texto: string }[];
+    marca: { arquivo: string; descricao: string };
+  };
+  /** desenho dos cartões, como no Figma: laranja (Palmeira das Missões) ou verde (Croatá) */
+  tema: 'laranja' | 'verde';
+}
+const { caso, tema } = Astro.props;
+const [a, b, c] = caso.indicadores;
+---
+<div class:list={['caso', `caso--${tema}`]}>
+  {/* Linha tracejada do Figma ("Divisória"): desce da animação, passa pelas formas, contorna o caso e entra no depoimento. */}
+  <span class="caso__linha caso__linha--sobe" aria-hidden="true"></span>
+  <span class="caso__linha caso__linha--contorno" aria-hidden="true"></span>
+  <span class="caso__linha caso__linha--desce" aria-hidden="true"></span>
+  <svg class="caso__formas" viewBox="0 0 201 20" width="201" height="20" aria-hidden="true" focusable="false"><path d="M1.727 0H2.389C2.504.064 2.956.079 3.115.111 4.221.336 5.281.601 6.347.998 10.621 2.571 14.22 5.698 16.497 9.817 16.614 10.026 16.736 10.231 16.853 10.439 16.941 10.602 17.006 10.781 17.089 10.946 17.565 11.89 17.914 12.886 18.249 13.893 18.378 14.343 18.48 14.8 18.61 15.249 18.625 15.301 18.635 15.363 18.645 15.417 18.722 15.812 18.795 16.226 18.878 16.618 18.911 16.777 18.951 17.395 19 17.488V18.18C18.951 18.301 18.945 18.452 18.895 18.587 18.677 19.172 18.234 19.584 17.701 19.847 17.6 19.899 17.28 19.972 17.241 20H1.903C1.861 19.974 1.82 19.966 1.776 19.955 1.047 19.769.44 19.225.145 18.498.081 18.342.054 18.135 0 17.961V1.921C.039 1.849.066 1.576.106 1.469.336.816.738.353 1.361.104 1.473.059 1.624.054 1.727 0Z"/><ellipse cx="69.5" cy="10" rx="9.5" ry="10"/><path transform="translate(120 0)" d="M.799.009C1.24-.023 1.973.038 2.424.108 5.218.546 7.415 1.954 9.082 4.201 9.06 3.769 9.081 3.26 9.076 2.821 9.085 2.233 9.063 1.64 9.076 1.053 9.097.131 9.6-.029 10.384.004 13.041.099 15.549 1.252 17.349 3.208 19.153 5.159 20.103 7.748 19.991 10.402 19.873 13.154 18.72 15.576 16.696 17.434 14.967 19.056 12.454 19.996 10.095 19.999 8.879 20 9.074 18.826 9.074 17.986L9.079 15.796C7.661 17.794 5.558 19.201 3.169 19.75 2.461 19.91 1.738 19.991 1.012 20 .804 20.003.587 19.955.411 19.841-.036 19.55.003 19.089.003 18.627L.003 17.624.003 13.711.003 5.219.003 2.476C.003 1.986-.004 1.496.004 1.006.014.449.238.109.799.009Z"/><path transform="translate(181 0)" d="M6.736.557C7.014.462 8.036.176 8.321.151 8.749.126 9.227.023 9.715.004 11.466-.046 13.202.364 14.756 1.196 17.063 2.446 18.797 4.581 19.584 7.136 19.986 8.44 19.997 9.38 19.997 10.711L19.992 16.047C19.988 16.845 20.086 17.693 19.694 18.433 18.692 20.322 16.702 19.967 14.954 19.97L4.884 19.973C3.802 19.969 2.478 20.151 1.497 19.622.823 19.26.4 18.701.177 17.954.108 17.732.065 17.502.048 17.269-.027 16.261.052 15.307.029 14.312-.024 13.526.061 12.69.029 11.91-.085 9.15.074 6.897 1.633 4.528 2.671 2.95 4.121 1.706 5.816.938 6.113.8 6.424.653 6.736.557Z"/></svg>
+  <p class="etiqueta etiqueta--forte">{caso.etiqueta}</p>
+  <h2 set:html={formatar(caso.titulo)} />
+  <p class="texto" set:html={formatar(caso.texto)} />
+  <ul class="indicadores">
+    {tema === 'laranja' ? (
+      <>
+        <li class="indicador indicador--branco"><Image class="indicador__forma" src={imagem('comum/portal-forma-laranja')} alt="" /><div><strong>{a.valor}</strong><span class="menor">{a.texto}</span></div></li>
+        <li class="indicador indicador--laranja"><div><strong>{b.valor}</strong><span>{b.texto}</span></div></li>
+        <li class="indicador indicador--escuro"><span class="circulo" aria-hidden="true"></span><div><strong>{c.valor}</strong><span class="menor">{c.texto}</span></div></li>
+      </>
+    ) : (
+      <>
+        <li class="indicador indicador--verde"><div><strong>{a.valor}</strong><span>{a.texto}</span></div></li>
+        <li class="indicador indicador--branco"><Image class="indicador__forma" src={imagem('comum/portal-forma-verde')} alt="" /><div><strong>{b.valor}</strong><span class="menor">{b.texto}</span></div></li>
+        <li class="indicador indicador--escuro-verde"><div><strong>{c.valor}</strong><span class="menor">{c.texto}</span></div></li>
+      </>
+    )}
+    <li class="indicador indicador--marca"><Foto arquivo={caso.marca.arquivo} descricao={caso.marca.descricao} sizes="292px" /></li>
+  </ul>
+  <svg class="caso__formas caso__formas--fim" viewBox="0 0 201 20" width="201" height="20" aria-hidden="true" focusable="false"><path d="M1.727 0H2.389C2.504.064 2.956.079 3.115.111 4.221.336 5.281.601 6.347.998 10.621 2.571 14.22 5.698 16.497 9.817 16.614 10.026 16.736 10.231 16.853 10.439 16.941 10.602 17.006 10.781 17.089 10.946 17.565 11.89 17.914 12.886 18.249 13.893 18.378 14.343 18.48 14.8 18.61 15.249 18.625 15.301 18.635 15.363 18.645 15.417 18.722 15.812 18.795 16.226 18.878 16.618 18.911 16.777 18.951 17.395 19 17.488V18.18C18.951 18.301 18.945 18.452 18.895 18.587 18.677 19.172 18.234 19.584 17.701 19.847 17.6 19.899 17.28 19.972 17.241 20H1.903C1.861 19.974 1.82 19.966 1.776 19.955 1.047 19.769.44 19.225.145 18.498.081 18.342.054 18.135 0 17.961V1.921C.039 1.849.066 1.576.106 1.469.336.816.738.353 1.361.104 1.473.059 1.624.054 1.727 0Z"/><ellipse cx="69.5" cy="10" rx="9.5" ry="10"/><path transform="translate(120 0)" d="M.799.009C1.24-.023 1.973.038 2.424.108 5.218.546 7.415 1.954 9.082 4.201 9.06 3.769 9.081 3.26 9.076 2.821 9.085 2.233 9.063 1.64 9.076 1.053 9.097.131 9.6-.029 10.384.004 13.041.099 15.549 1.252 17.349 3.208 19.153 5.159 20.103 7.748 19.991 10.402 19.873 13.154 18.72 15.576 16.696 17.434 14.967 19.056 12.454 19.996 10.095 19.999 8.879 20 9.074 18.826 9.074 17.986L9.079 15.796C7.661 17.794 5.558 19.201 3.169 19.75 2.461 19.91 1.738 19.991 1.012 20 .804 20.003.587 19.955.411 19.841-.036 19.55.003 19.089.003 18.627L.003 17.624.003 13.711.003 5.219.003 2.476C.003 1.986-.004 1.496.004 1.006.014.449.238.109.799.009Z"/><path transform="translate(181 0)" d="M6.736.557C7.014.462 8.036.176 8.321.151 8.749.126 9.227.023 9.715.004 11.466-.046 13.202.364 14.756 1.196 17.063 2.446 18.797 4.581 19.584 7.136 19.986 8.44 19.997 9.38 19.997 10.711L19.992 16.047C19.988 16.845 20.086 17.693 19.694 18.433 18.692 20.322 16.702 19.967 14.954 19.97L4.884 19.973C3.802 19.969 2.478 20.151 1.497 19.622.823 19.26.4 18.701.177 17.954.108 17.732.065 17.502.048 17.269-.027 16.261.052 15.307.029 14.312-.024 13.526.061 12.69.029 11.91-.085 9.15.074 6.897 1.633 4.528 2.671 2.95 4.121 1.706 5.816.938 6.113.8 6.424.653 6.736.557Z"/></svg>
+</div>
+
+<style>
+  /* Medidas do Figma (Portal Impulso · R02): a linha passa no topo do caso, 70px abaixo da seção;
+     as formas ficam em cima da linha; o caso termina 64px abaixo dos cartões. */
+  .caso { position: relative; margin-top: 70px; padding: 53px 0 64px; text-align: center; }
+  .caso--laranja { --cor-formas: var(--cor-laranja); }
+  .caso--verde { --cor-formas: var(--cor-verde); }
+  .caso__formas { display: block; position: absolute; top: -10px; left: 990px; width: 201px; height: 20px; fill: var(--cor-formas); z-index: 1; }
+  .caso__formas--fim { top: auto; bottom: -10px; left: 343px; }
+  .caso__linha { position: absolute; border: 0 dashed var(--cor-linha-conectora); pointer-events: none; z-index: 1; }
+  .caso__linha--sobe { left: 1311px; top: -79px; width: 68px; height: 80px; border-right-width: 1px; border-bottom-width: 1px; border-bottom-right-radius: 68px; }
+  .caso__linha--contorno { left: 183px; top: 0; bottom: 0; width: 1128px; border-width: 1px 0 1px 1px; border-radius: 68px 0 0 68px; z-index: 0; }
+  .caso__linha--desce { left: 1311px; top: calc(100% - 1px); width: 68px; height: 237px; border-top-width: 1px; border-right-width: 1px; border-top-right-radius: 68px; }
+  .caso h2 { margin: 52px auto 0; max-width: 1000px; font-size: var(--tamanho-titulo-menor); font-weight: var(--peso-medio); line-height: 1; }
+  .caso--verde h2 { max-width: 1165px; }
+  .caso .etiqueta { position: relative; }
+  .caso .texto { margin: 40px auto 0; max-width: 589px; }
+  @media (min-width: 1200px) { .caso .texto { line-height: 30px; } }
+  .indicadores { display: grid; grid-template-columns: 484px 349px 476px 237px; gap: 20px; justify-content: space-between; margin-top: 64px; text-align: left; position: relative; }
+  .caso--verde .indicadores { grid-template-columns: 349px 484px 348px 358px; }
+  /* Figma (Croatá): os 3 primeiros cartões ficam a 20px um do outro e a marca encosta na direita */
+  @media (min-width: 1200px) {
+    .caso--verde .indicadores { grid-template-columns: 349px 484px 348px 1fr; justify-content: stretch; }
+    .caso--verde .indicador--marca { justify-self: end; width: 358px; }
+  }
+  .indicador { border-radius: 20px; padding: 40px; min-height: 224px; display: flex; align-items: center; gap: 16px; }
+  .indicador strong { display: block; font-size: var(--tamanho-indicador); font-weight: var(--peso-negrito); line-height: 1; }
+  .indicador span { display: block; margin-top: 16px; font-size: var(--tamanho-subtitulo); line-height: 1.04; }
+  .indicador span.menor { font-size: var(--tamanho-indicador-menor); line-height: 1.09; }
+  .indicador--branco { background: var(--cor-branco); padding-inline: 30px; }
+  .indicador--laranja { background: var(--cor-laranja); }
+  .indicador--escuro, .indicador--escuro-verde { background: var(--cor-azul-escuro); color: var(--cor-branco); }
+  .indicador--escuro strong { color: var(--cor-laranja); }
+  .indicador--escuro-verde strong { color: var(--cor-verde); }
+  .indicador--verde { background: var(--cor-verde); }
+  .indicador--marca { background: var(--cor-branco); justify-content: center; }
+  .indicador :global(.indicador__forma) { width: 137px; height: auto; flex: none; }
+  .indicador .circulo { width: 144px; height: 144px; border-radius: 50%; background: var(--cor-laranja-claro); flex: none; margin: 0; }
+  .indicador--marca :global(img) { display: block; max-width: 100%; height: auto; }
+  /* Tamanho do brasão/marca no Figma (438:8241 e 438:8400); os arquivos novos têm mais pixels */
+  .caso--laranja .indicador--marca :global(img) { width: 121px; }
+  .caso--verde .indicador--marca :global(img) { width: 292px; }
+  .caso--verde .indicador--marca { padding-inline: 20px; } /* a marca de 292px cabe no cartão de 358px, como no Figma */
+
+  @media (max-width: 1199px) {
+    .caso { padding: 56px 0 56px; }
+    .caso__linha { display: none; }
+    .caso h2, .caso .texto { white-space: normal; }
+    .caso__formas, .caso__formas--fim { left: 50%; margin-left: -100px; }
+    /* minmax(0, 1fr): colunas sempre iguais e sem estourar a tela; palavras longas hifenizam (ou quebram, se preciso) */
+    .indicadores, .caso--verde .indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .indicador > div { min-width: 0; }
+    .indicador strong, .indicador span { overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
+  }
+  @media (max-width: 640px) {
+    .caso { margin-top: 48px; padding: 48px 0; }
+    .indicadores, .caso--verde .indicadores { grid-template-columns: minmax(0, 1fr); }
+    .indicador { min-height: 0; padding: 28px 24px; }
+    .indicador :global(.indicador__forma), .indicador .circulo { width: 88px; height: auto; }
+    .indicador .circulo { height: 88px; }
+  }
+</style>

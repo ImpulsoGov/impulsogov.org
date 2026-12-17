@@ -1,0 +1,455 @@
+---
+/* PÁGINA INICIAL. Os textos e imagens ficam em src/content/<idioma>/home.yaml. */
+import { getEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Botao from '../comum/Botao.astro';
+import Foto from '../comum/Foto.astro';
+import Animacao from '../comum/Animacao.astro';
+import CtaFinal from '../comum/CtaFinal.astro';
+import { imagem, existeImagem } from '../../lib/imagens';
+import { formatar } from '../../lib/texto';
+import { resolverLink, type Idioma } from '../../lib/idiomas';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const comum = (await getEntry('comum', `${idioma}/comum`))!.data;
+const d = (await getEntry('home', `${idioma}/home`))!.data;
+const a11y = comum.acessibilidade;
+const anim = { idioma, rotuloPausar: a11y.pausar_animacao, rotuloTocar: a11y.tocar_animacao };
+const href = (l?: string | null) => resolverLink(idioma, l);
+/* Letreiro de logos: tamanho, altura na faixa e espaço depois de cada logo, como no Figma (componente 273:1423).
+ * [largura, altura, distância do topo da faixa, espaço até o próximo logo]. Logo novo sem medida usa o padrão. */
+const LOGOS: Record<string, [number, number, number, number]> = {
+  'comum/logos/mulago': [193.72, 40.68, 44.55, 41.01],
+  'comum/logos/astrazeneca': [204.98, 55.48, 24.72, 47.74],
+  'comum/logos/100x-impact-accelerator': [151.85, 45.56, 42.12, 41.01],
+  'comum/logos/aiep': [132.11, 55.66, 27.38, 24.58],
+  'comum/logos/bndes': [202.88, 87.92, 20.94, -12.22],
+  'comum/logos/cbl': [242.14, 136.25, 0, 47.74],
+  'comum/logos/fundacao-lemann': [178.95, 55.69, 31.98, 63.27],
+  'comum/logos/idis': [154.06, 82.58, 23.61, 63.28],
+  'comum/logos/ieps': [176.1, 45.79, 42, 47.74],
+  'comum/logos/insper': [108.51, 42.1, 43.84, 47.74],
+  // logos novos (15/12), sem medida no Figma: altura parecida com a dos vizinhos, centralizados na faixa
+  'comum/logos/centro-para-mudancas-exponenciais': [190, 35.2, 46.4, 47.74],
+  'comum/logos/ubs-optimus-foundation': [176, 37.5, 45.2, 47.74],
+  'comum/logos/tan-salus': [176, 42, 43, 47.74],
+};
+/* Imagens em camadas (Figma): a foto recortada "<nome>-foto" fica sobre a forma "<nome>-forma"
+ * e, se existir, sob o símbolo "<nome>-simbolo". Basta trocar a foto no arquivo de conteúdo. */
+const camada = (arquivo: string, tipo: 'forma' | 'simbolo') => {
+  const nome = arquivo.replace(/-foto$/, `-${tipo}`);
+  return nome !== arquivo && existeImagem(nome) ? imagem(nome) : undefined;
+};
+const modificador = (arquivo: string) => arquivo.replace(/^.*\//, '').replace(/-foto$/, '');
+const estiloLogo = (arquivo: string) => {
+  const [l, a, y, g] = LOGOS[arquivo] ?? [180, 56, 40, 48];
+  return `--l:${l}px;--a:${a}px;--y:${y}px;--g:${g}px`;
+};
+---
+<Base idioma={idioma} pagina="home" titulo={d.seo.titulo} descricao={d.seo.descricao} imagemCompartilhamento={d.seo.imagem_compartilhamento}>
+  <section class="hero">
+    <div class="conteiner">
+      <div class="hero__texto">
+        <h1 set:html={formatar(d.hero.titulo)} />
+        <p class="texto" set:html={formatar(d.hero.texto)} />
+      </div>
+      <ul class="numeros">
+        {d.hero.numeros.map((n) => <li class="numero"><strong>{n.valor}</strong><span>{n.legenda}</span></li>)}
+      </ul>
+    </div>
+    <Animacao class="hero__animacao" nome="home-abertura" descricao={d.hero.animacao.descricao} largura={934} {...anim} />
+  </section>
+
+  <section class="secao desafio">
+    <div class="conteiner desafio__grade">
+      <div class="desafio__imagem">
+        <Foto arquivo={d.desafio.imagem.arquivo} descricao={d.desafio.imagem.descricao} sizes="(max-width: 1199px) 90vw, 455px" />
+        <p class="desafio__caixa"><strong set:html={formatar(d.desafio.numero)} /><span set:html={formatar(d.desafio.numero_legenda)} /></p>
+      </div>
+      <div class="desafio__texto">
+        <p class="etiqueta">{d.desafio.etiqueta}</p>
+        <h2 class="titulo" set:html={formatar(d.desafio.titulo)} />
+        <p class="texto" set:html={formatar(d.desafio.texto)} />
+        {/* Mesmo texto e destino do botão de apoiador do bloco final */}
+        <div class="desafio__botao"><Botao texto={comum.cta_final.apoiador.texto} href={href(comum.cta_final.apoiador.link)} cor="escuro" hover="azul" rotuloPendente={a11y.pendente} /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao transformamos">
+    <div class="conteiner">
+      <h2 class="titulo centro" set:html={formatar(d.transformamos.titulo)} />
+      <div class="grade-2x2">
+        <div class="bloco bloco--branco">
+          <p class="etiqueta">{d.transformamos.gestores.etiqueta}</p>
+          <h3 class="titulo" set:html={formatar(d.transformamos.gestores.titulo)} />
+          <p class="texto" set:html={formatar(d.transformamos.gestores.texto)} />
+        </div>
+        {d.transformamos.destaques.map((x) => (
+          <div class="bloco bloco--escuro">
+            <div class:list={['composto', `composto--${modificador(x.imagem.arquivo)}`]}>
+              {camada(x.imagem.arquivo, 'forma') && <Image class="composto__forma" src={camada(x.imagem.arquivo, 'forma')!} alt="" />}
+              <Foto class="composto__foto" arquivo={x.imagem.arquivo} descricao={x.imagem.descricao} sizes="(max-width: 640px) 60vw, (max-width: 1199px) 40vw, 264px" />
+            </div>
+            <p set:html={formatar(x.texto)} />
+          </div>
+        ))}
+        <div class="bloco bloco--branco bloco--sus">
+          <p class="etiqueta">{d.transformamos.sus.etiqueta}</p>
+          <h3 class="titulo" set:html={formatar(d.transformamos.sus.titulo)} />
+          <p class="texto" set:html={formatar(d.transformamos.sus.texto)} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-portal">
+    <div class="conteiner">
+      <div class="home-portal__texto produto">
+        <p class="produto__marca"><span class="produto__icone"><Image src={imagem('comum/icone-portal-impulso')} alt="" /></span>{d.portal.marca}</p>
+        <h2 set:html={formatar(d.portal.titulo)} />
+        <p class="texto" set:html={formatar(d.portal.texto)} />
+        <Botao texto={d.portal.botao.texto} href={href(d.portal.botao.link)} cor="azul-claro" hover="escuro" peso="medio" class="botao--cta botao--letra-preta" rotuloPendente={a11y.pendente} />
+      </div>
+      <Animacao class="home-portal__video" nome="home-portal" descricao={d.portal.animacao.descricao} largura={1170} {...anim} />
+    </div>
+  </section>
+  <Image class="divisoria divisoria--1" src={imagem('comum/home-divisoria-1')} alt="" />
+
+  <section class="home-apoie">
+    <div class="conteiner">
+      <Animacao class="home-apoie__video" nome="home-apoie" descricao={d.apoie.animacao.descricao} largura={926} {...anim} />
+      <div class="home-apoie__texto">
+        <h2 class="titulo" set:html={formatar(d.apoie.titulo)} />
+        <p class="texto" set:html={formatar(d.apoie.texto)} />
+        <Botao texto={d.apoie.botao.texto} href={href(d.apoie.botao.link)} cor="escuro" hover="laranja" rotuloPendente={a11y.pendente} />
+      </div>
+    </div>
+  </section>
+  <Image class="divisoria divisoria--2" src={imagem('comum/home-divisoria-2')} alt="" />
+
+  <section class="home-mensagem">
+    <div class="conteiner">
+      <div class="home-mensagem__texto">
+        <h2 class="titulo" set:html={formatar(d.mensagem.titulo)} />
+        <p class="texto" set:html={formatar(d.mensagem.texto)} />
+        <Botao texto={d.mensagem.botao.texto} href={href(d.mensagem.botao.link)} cor="escuro" hover="verde" peso="medio" class="botao--cta" rotuloPendente={a11y.pendente} />
+      </div>
+      <Animacao class="home-mensagem__video" nome="home-mensagem" descricao={d.mensagem.animacao.descricao} largura={1000} {...anim} />
+    </div>
+  </section>
+
+  <section class="saude">
+    <div class="saude__foto">
+      <Foto arquivo={d.saude_mental.imagem.arquivo} descricao={d.saude_mental.imagem.descricao} sizes="(max-width: 662px) 663px, (max-width: 1199px) 100vw, 1493px" /> {/* no celular a foto tem 420px de altura e é recortada: ~663px de largura */}
+    </div>
+    <div class="saude__painel">
+      <p class="etiqueta">{d.saude_mental.etiqueta}</p>
+      <h2 class="titulo" set:html={formatar(d.saude_mental.titulo)} />
+      <p class="texto" set:html={formatar(d.saude_mental.texto)} />
+      <Botao texto={d.saude_mental.botao.texto} href={href(d.saude_mental.botao.link)} cor="branco" hover="azul" rotuloPendente={a11y.pendente} />
+      <Image class="saude__formas" src={imagem('comum/formas-saude-mental')} alt="" />
+    </div>
+    <figure class="saude__depoimento">
+      <blockquote class="citacao" set:html={formatar(d.saude_mental.citacao)} />
+      <figcaption class="assinatura">
+        {d.saude_mental.autor.foto && <Foto arquivo={d.saude_mental.autor.foto.arquivo} descricao={d.saude_mental.autor.foto.descricao} sizes="84px" />}
+        <span><b>{d.saude_mental.autor.nome}</b> {d.saude_mental.autor.descricao}</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="secao parceiros">
+    <div class="conteiner">
+      <h2 class="titulo centro" set:html={formatar(d.parceiros.titulo)} />
+      <div class="parceiros__botao">
+        <Botao texto={d.parceiros.botao.texto} href={href(d.parceiros.botao.link)} cor="azul-claro" hover="escuro" rotuloPendente={a11y.pendente} />
+      </div>
+    </div>
+    <div class="letreiros" data-letreiros>
+    {[false, true].map((reverso) => (
+      <div class:list={['letreiro', reverso && 'letreiro--reverso']} role={reverso ? undefined : 'list'} aria-hidden={reverso ? 'true' : undefined}>
+        <div class="letreiro__faixa">
+          {[0, 1].map((copia) =>
+            d.parceiros.logos.map((logo) => (
+              <div style={estiloLogo(logo.arquivo)} role={!reverso && copia === 0 ? 'listitem' : undefined} aria-hidden={!reverso && copia === 1 ? 'true' : undefined}>
+                <Foto arquivo={logo.arquivo} descricao={reverso || copia === 1 ? '' : logo.descricao} sizes="220px" />
+              </div>
+            )),
+          )}
+        </div>
+      </div>
+    ))}
+      {/* Botão de pausa do letreiro (acessibilidade: movimento automático precisa poder ser parado), no mesmo estilo do botão das animações */}
+      <button type="button" class="letreiros__controle tocando" aria-label={a11y.pausar_animacao} data-rotulo-pausar={a11y.pausar_animacao} data-rotulo-tocar={a11y.tocar_animacao} data-letreiros-controle>
+        <svg class="icone-pausar" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" /><rect x="9.5" y="2" width="3.5" height="12" rx="1" /></svg>
+        <svg class="icone-tocar" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11a.5.5 0 0 0 .77.42l8.5-5.5a.5.5 0 0 0 0-.84l-8.5-5.5A.5.5 0 0 0 4 2.5z" /></svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="secao home-transparencia">
+    <div class="conteiner">
+      <div class="transparencia">
+        <div>
+          <h2 class="titulo" set:html={formatar(d.transparencia.titulo)} />
+          <Botao texto={d.transparencia.botao.texto} href={href(d.transparencia.botao.link)} cor="azul-claro" hover="escuro" rotuloPendente={a11y.pendente} />
+        </div>
+        <div class="composto composto--transparencia">
+          {camada(d.transparencia.imagem.arquivo, 'forma') && <Image class="composto__forma" src={camada(d.transparencia.imagem.arquivo, 'forma')!} alt="" />}
+          <Foto class="composto__foto" arquivo={d.transparencia.imagem.arquivo} descricao={d.transparencia.imagem.descricao} sizes="(max-width: 1199px) 72vw, 390px" />
+          {camada(d.transparencia.imagem.arquivo, 'simbolo') && <Image class="composto__simbolo" src={camada(d.transparencia.imagem.arquivo, 'simbolo')!} alt="" />}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaFinal idioma={idioma} comum={comum} />
+</Base>
+
+<script>
+  /* Pausar / continuar o letreiro de logos */
+  document.querySelectorAll<HTMLElement>('[data-letreiros]').forEach((caixa) => {
+    const botao = caixa.querySelector<HTMLButtonElement>('[data-letreiros-controle]');
+    botao?.addEventListener('click', () => {
+      const pausado = caixa.classList.toggle('letreiros--pausado');
+      botao.classList.toggle('tocando', !pausado);
+      botao.setAttribute('aria-label', (pausado ? botao.dataset.rotuloTocar : botao.dataset.rotuloPausar) ?? '');
+    });
+  });
+</script>
+
+<style>
+  /* 1. Abertura */
+  .hero { position: relative; min-height: 849px; overflow: hidden; }
+  .hero__texto { position: relative; z-index: 2; padding-top: 71px; max-width: 890px; }
+  .hero h1 { max-width: 890px; font-size: var(--tamanho-extra-12); line-height: 1.037; }
+  /* Inglês: o título tem 2 linhas ("Hypertargeting for / public healthcare", 12/2026) com o mesmo espaço entre linhas do PT;
+     os cartões continuam mais altos, como no Figma */
+  .numeros:lang(en) { margin-top: 45px; }
+  .hero__texto .texto { margin-top: 45px; max-width: 719px; line-height: 30px; }
+  /* Inglês no computador: no Figma o parágrafo fica 5px mais perto do título (cartões no mesmo lugar) */
+  @media (min-width: 1200px) {
+    .hero__texto .texto:lang(en) { margin-top: 40px; }
+    .numeros:lang(en) { margin-top: 50px; }
+  }
+  .hero :global(.hero__animacao) { position: absolute; right: 0; top: 0; width: 54.05%; max-width: 934px; }
+  .numeros { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, 349px); gap: 18px; margin-top: 103px; }
+  .numero { background: var(--cor-azul-escuro); border-radius: var(--canto-cartao); padding: 37px 25px 37px 35px; display: flex; flex-direction: column; gap: 38px; }
+  .numero strong { font-size: var(--tamanho-numero); font-weight: var(--peso-normal); line-height: 0.92; color: var(--cor-azul-claro); }
+  .numero span { font-size: var(--tamanho-extra-3); line-height: 1.18; color: var(--cor-azul-claro-fundo); }
+
+  /* 2. Desafio */
+  .desafio { background: var(--cor-azul-claro-fundo); margin-top: 43px; padding: 96px 0 0; min-height: 789px; }
+  .desafio__grade { display: grid; grid-template-columns: 455px 990px; justify-content: start; align-items: start; column-gap: 128px; padding-left: calc(var(--margem-lateral) + 29px); }
+  .desafio__texto { padding-top: 8px; }
+  /* Inglês: no Figma o texto do desafio fica 16px mais baixo e a caixa do número é mais larga (376px) */
+  .desafio__texto:lang(en) { padding-top: 24px; }
+  .desafio__caixa:lang(en) { width: 82.64%; }
+  /* Figma (364:3494, 455px de largura): foto recortada de 445×445; a caixa "170 milhões" (320×244) começa
+     em x=135 e y=355, passando da foto para baixo e para a direita. Medidas em % para o celular. */
+  .desafio__imagem { position: relative; }
+  .desafio__imagem :global(img) { display: block; width: 97.8%; height: auto; }
+  .desafio__caixa { position: relative; margin: -19.75% 0 0 29.67%; width: 70.33%; background: var(--cor-azul-escuro); border-radius: var(--canto-cartao); padding: 24px 29px 28px; }
+  .desafio__caixa strong { display: block; font-size: var(--tamanho-extra-11); font-weight: var(--peso-normal); line-height: 0.85; color: var(--cor-azul-claro); white-space: pre-line; }
+  .desafio__caixa span { display: block; margin-top: 21px; font-size: var(--tamanho-texto-menor); line-height: 1.3; color: var(--cor-branco); }
+  .desafio__texto .titulo { font-size: var(--tamanho-extra-9); line-height: 1.18; margin-top: 43px; max-width: 927px; }
+  .desafio__texto .texto { margin-top: 98px; line-height: 1.5; }
+  .desafio__botao { margin-top: 40px; }
+
+  /* 3. Transformamos */
+  /* fica por cima da animação do Portal, que começa 22px acima da seção dela: no Figma a seção corta a animação e a borda fica reta */
+  .transformamos { background: var(--cor-azul-claro-fundo); padding-top: 50px; padding-bottom: 153px; position: relative; z-index: 1; }
+  .transformamos > .conteiner > .titulo { max-width: 973px; margin: 0 auto; }
+  .grade-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 21px; margin-top: 102px; }
+  .bloco { border-radius: var(--canto-cartao-grande); height: 429px; padding: 64px 72px 0; display: flex; flex-direction: column; justify-content: flex-start; }
+  .bloco--branco { background: var(--cor-branco); }
+  .bloco--escuro { background: var(--cor-azul-escuro); flex-direction: row; align-items: center; gap: 38px; padding: 0 40px 0 62px; }
+  .bloco--escuro:nth-child(3) { gap: 43px; }
+  /* Camadas do Figma (364:3469 e 364:3481): forma colorida + foto recortada por cima */
+  .composto { position: relative; flex: none; }
+  .composto :global(.composto__forma) { display: block; width: 100%; height: auto; }
+  .composto :global(.composto__foto), .composto :global(.composto__simbolo) { position: absolute; height: auto; max-width: none; }
+  .composto--home-atendimento { width: 263px; }
+  .composto--home-atendimento :global(.composto__foto) { left: -0.15%; top: 0; width: 100.19%; }
+  .composto--home-vida-salva { width: 264.44px; }
+  .composto--home-vida-salva :global(.composto__foto) { left: 0.08%; top: 0.15%; width: 99.81%; }
+  .bloco--escuro p { font-size: var(--tamanho-extra-8); line-height: 1; color: var(--cor-azul-claro); white-space: pre-line; }
+  .bloco .etiqueta + .titulo { margin-top: 34px; }
+  .bloco .titulo + .texto { margin-top: 34px; line-height: 1.5; max-width: 631px; } /* largura da caixa de texto do Figma (quebras de linha iguais) */
+  .bloco--sus .titulo + .texto { max-width: 630px; }
+  .bloco--sus { padding-top: 48px; }
+  .bloco--sus .titulo, .bloco--sus .texto { margin-top: 38px !important; }
+
+  /* 4-6. Seções com animação (posições exatas do Figma no desktop — ajuste intencional) */
+  .home-portal, .home-apoie, .home-mensagem { position: relative; }
+  .home-portal .conteiner, .home-apoie .conteiner, .home-mensagem .conteiner { position: relative; }
+  .home-portal .conteiner { height: 902px; }
+  .home-portal__texto { position: absolute; left: 60px; top: 183px; width: 491px; }
+  .home-portal :global(.home-portal__video) { position: absolute; left: 558px; top: -22px; width: 1170px; }
+  .produto__marca { display: flex; align-items: center; gap: 16px; font-size: var(--tamanho-extra-4); font-weight: var(--peso-medio); }
+  /* Figma 364:4285: quadrado branco 64×64 com borda clara e o símbolo de 37×18 no centro */
+  .produto__icone { display: flex; align-items: center; justify-content: center; flex: none; width: 64px; height: 64px; background: var(--cor-branco); border: 1px solid var(--cor-borda-icone-portal); border-radius: var(--canto-icone-portal); }
+  .produto__icone :global(img) { display: block; width: 36.6px; height: auto; }
+  /* Inglês: "From data to action," é mais longo que a caixa do Figma; o título usa a largura das próprias linhas (quebras definidas no texto) */
+  @media (min-width: 1200px) { .home-portal__texto:lang(en) { z-index: 1; } .home-portal__texto h2:lang(en) { width: max-content; } }
+  .produto h2 { margin-top: 34px; font-size: var(--tamanho-titulo); line-height: 1.086; color: var(--cor-texto-produto); }
+  .produto .texto { margin-top: 38px; line-height: 1.5; color: var(--cor-texto-produto); }
+  .produto :global(.botao) { margin-top: 62px; }
+  /* Figma (componente BOTAO/CTA, 494:7021 e 494:6810): 197px de largura, letra de 19.27px com peso médio;
+     no Portal a letra é preta sobre o azul-claro */
+  .home-portal :global(.botao--cta), .home-mensagem :global(.botao--cta) { min-width: 197px; font-size: var(--tamanho-botao-cta); }
+  .produto :global(.botao--letra-preta) { --letra: var(--cor-texto-produto); }
+  .divisoria { display: block; margin: 0 auto 12px; height: auto; }
+  .divisoria--1 { width: 1196px; margin-left: 188px; }
+  .divisoria--2 { width: 894px; margin-left: 399px; margin-top: 12px; }
+
+  .home-apoie .conteiner { height: 726px; }
+  .home-apoie :global(.home-apoie__video) { position: absolute; left: 0; top: 0; width: 926px; }
+  .home-apoie__texto { position: absolute; left: 951px; top: 111px; width: 717px; min-height: 424px; display: flex; flex-direction: column; align-items: flex-start; }
+  .home-apoie__texto h2 { max-width: 690px; }
+  .home-apoie__texto .texto { margin-top: 38px; max-width: 656px; }
+  .home-apoie__texto :global(.botao) { margin-top: auto; } /* botão na mesma altura nos dois idiomas, como no Figma */
+  .home-apoie__texto .texto { margin-bottom: 58px; }
+
+  .home-mensagem .conteiner { height: 884px; }
+  .home-mensagem :global(.home-mensagem__video) { position: absolute; left: 728px; top: 0; width: 1000px; }
+  .home-mensagem__texto { position: absolute; left: 61px; top: 184px; width: 618px; color: var(--cor-texto-mensagem); }
+  .home-mensagem__texto .texto { margin-top: 38px; max-width: 462px; }
+  .home-mensagem__texto :global(.botao) { margin-top: 105px; }
+
+  /* 7. Saúde mental */
+  .saude { background: var(--cor-azul); position: relative; min-height: 946px; display: grid; grid-template-columns: 1fr 671px; }
+  .saude__foto { position: relative; overflow: hidden; }
+  .saude__foto :global(picture), .saude__foto :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left center; }
+  .saude__painel { background: var(--cor-azul-escuro); color: var(--cor-branco); padding: 85px 60px 79px 69px; display: flex; flex-direction: column; }
+  .saude__painel .etiqueta { color: var(--cor-azul-claro); }
+  .saude__painel h2 { margin-top: 49px; line-height: 1.02; max-width: 377px; }
+  /* Inglês: título mais largo para caber em 2 linhas, como no PT (com 3 linhas, o texto ficava encostado nele) */
+  .saude__painel h2:lang(en) { max-width: 542px; }
+  .saude__painel .texto { margin-top: 60px; max-width: 472px; line-height: 30px; }
+  .saude__painel :global(.botao) { margin-top: 69px; align-self: flex-start; }
+  .saude__painel :global(.saude__formas) { margin-top: auto; width: 542px; max-width: 100%; height: auto; }
+  .saude__depoimento { position: absolute; left: 124px; bottom: 77px; width: 840px; max-width: calc(100% - 40px); background: var(--cor-branco); border-radius: var(--canto-cartao); padding: 44px 40px; }
+  .assinatura { display: flex; align-items: flex-end; gap: 27px; margin-top: 34px; font-size: var(--tamanho-assinatura); line-height: 1.39; }
+  .assinatura span { max-width: 501px; font-size: var(--tamanho-assinatura-home); line-height: 25px; } /* caixa de 501px do Figma (364:3360) */
+  .assinatura :global(img) { width: 84px; height: 84px; flex: none; object-fit: cover; }
+  .assinatura :global(picture) { flex: none; }
+
+  /* 8. Parceiros (letreiro) */
+  .parceiros { padding-top: 110px; padding-bottom: 48px; }
+  .parceiros__botao { display: flex; justify-content: center; margin-top: 46px; }
+  .letreiro { --k: 1; overflow: hidden; margin-top: 41px; }
+  .letreiro__faixa { display: flex; align-items: flex-start; height: calc(136px * var(--k)); width: max-content; transform: translateX(calc(-192px * var(--k))); animation: letreiro 40s linear infinite; }
+  .letreiro__faixa > div { flex: none; width: calc(var(--l) * var(--k)); height: calc(var(--a) * var(--k)); margin: calc(var(--y) * var(--k)) calc(var(--g) * var(--k)) 0 0; }
+  .letreiro__faixa :global(picture), .letreiro__faixa :global(img) { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .letreiro--reverso .letreiro__faixa { transform: translateX(calc(-50% - 382px * var(--k))); animation-name: letreiro-reverso; }
+  .letreiro:hover .letreiro__faixa, .letreiros--pausado .letreiro__faixa { animation-play-state: paused; }
+  .letreiros { position: relative; }
+  /* mesmo estilo do botão de pausa das animações (Animacao.astro) */
+  .letreiros__controle {
+    position: absolute; right: 6px; bottom: -6px; z-index: 3;
+    width: 48px; height: 48px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+    display: grid; place-items: center;
+    background: none; color: var(--cor-azul-escuro);
+    opacity: 0.75; transition: opacity var(--tempo-transicao);
+  }
+  /* área de toque de 48×48px; o círculo visível (36px) fica no ::before, no mesmo lugar de antes */
+  .letreiros__controle::before { content: ''; position: absolute; inset: 6px; z-index: -1; border-radius: 50%; background: var(--cor-fundo-cabecalho); box-shadow: 0 2px 10px var(--cor-sombra); }
+  .letreiros__controle:hover, .letreiros__controle:focus-visible { opacity: 1; }
+  .letreiros__controle svg { width: 14px; height: 14px; fill: currentColor; }
+  .letreiros__controle .icone-pausar { display: none; }
+  .letreiros__controle.tocando .icone-pausar { display: block; }
+  .letreiros__controle.tocando .icone-tocar { display: none; }
+  /* quem pede "menos movimento" já vê o letreiro parado: o botão não é necessário */
+  @media (prefers-reduced-motion: reduce) { .letreiros__controle { display: none; } }
+  @keyframes letreiro { from { transform: translateX(calc(-192px * var(--k))); } to { transform: translateX(calc(-50% - 192px * var(--k))); } }
+  @keyframes letreiro-reverso { from { transform: translateX(calc(-50% - 382px * var(--k))); } to { transform: translateX(calc(-382px * var(--k))); } }
+
+  /* 9. Transparência */
+  .home-transparencia { padding: 94px 0 132px; }
+  .transparencia { background: var(--cor-azul-claro-fundo); border-radius: 20px; display: grid; grid-template-columns: 1fr 479px; align-items: start; gap: 40px; padding: 4px 100px 0 89px; min-height: 548px; }
+  .transparencia > div { padding-top: 109px; }
+  .transparencia :global(.botao) { margin-top: 87px; }
+  /* Figma 364:3328 (479×481): forma azul-escura em y=63, foto recortada no topo, símbolo em (313, 274) */
+  .composto--transparencia { width: 479px; aspect-ratio: 479 / 481.34; }
+  .composto--transparencia :global(.composto__forma) { position: absolute; left: 0; top: 13.15%; width: 81.25%; }
+  .composto--transparencia :global(.composto__foto) { left: 0; top: 0; width: 81.25%; }
+  .composto--transparencia :global(.composto__simbolo) { left: 65.34%; top: 56.92%; width: 34.66%; }
+
+  /* Computador: posições fixas do Figma (364:3351 / 494:6555) na seção de saúde mental, iguais nos dois idiomas:
+     texto a 330px do topo, botão a 549px, cartão do depoimento de 320px a 549px do topo.
+     Em inglês o título também fica em 2 linhas. */
+  @media (min-width: 1200px) {
+    .saude__painel h2 { min-height: 178px; }
+    .saude__painel .texto { margin-top: 0; min-height: 219px; }
+    .saude__painel :global(.botao) { margin-top: 0; }
+    .saude__depoimento { min-height: 320px; display: flex; flex-direction: column; }
+    .saude__depoimento .assinatura { margin-top: auto; padding-top: 34px; }
+  }
+
+  /* CELULAR E TABLET */
+  @media (max-width: 1199px) {
+    /* Celular e tablet: os títulos quebram naturalmente (as quebras do Figma deixariam palavras sozinhas) */
+    h1, h2, h3 { white-space: normal; }
+    .hero { min-height: 0; padding-bottom: 56px; }
+    .hero :global(.hero__animacao) { position: relative; width: 100%; max-width: 560px; margin: 32px auto 0; }
+    .numeros, .numeros:lang(en) { grid-template-columns: 1fr; margin-top: 48px; }
+    .numero { min-height: 0; }
+    .desafio__grade, .grade-2x2, .transparencia { grid-template-columns: 1fr; }
+    /* Uma coluna: intercala explicação e dado (gestores → 1 prevenção a cada 10 min → SUS → 1 vida salva por dia) */
+    .grade-2x2 > :nth-child(3) { order: 1; }
+    .desafio { margin-top: 0; padding: var(--espaco-secao) 0; min-height: 0; }
+    .desafio__grade { padding-left: var(--margem-lateral); row-gap: 40px; }
+    .desafio__texto, .desafio__texto:lang(en) { padding-top: 0; }
+    .desafio__caixa:lang(en) { width: 70.33%; }
+    .desafio__imagem { max-width: 455px; }
+    .desafio__texto .texto { margin-top: 40px; }
+    .transformamos { padding-bottom: var(--espaco-secao); }
+    .bloco, .bloco--escuro, .bloco--sus { padding: 40px 28px; height: auto; }
+    .bloco--escuro { justify-content: flex-start; }
+    .bloco--escuro .composto { width: 40%; }
+    .home-portal .conteiner, .home-apoie .conteiner, .home-mensagem .conteiner { height: auto; display: grid; gap: 32px; padding-block: 56px; }
+    .home-portal__texto, .home-apoie__texto, .home-mensagem__texto,
+    .home-portal :global(.home-portal__video), .home-apoie :global(.home-apoie__video), .home-mensagem :global(.home-mensagem__video) { position: static; width: auto; }
+    .home-apoie :global(.home-apoie__video) { order: 2; }
+    .home-apoie__texto { min-height: 0; }
+    .home-apoie__texto .texto { margin-bottom: 0; }
+    .produto :global(.botao), .home-mensagem__texto :global(.botao), .home-apoie__texto :global(.botao) { margin-top: 40px; }
+    .divisoria { width: 90% !important; margin-left: auto; margin-right: auto; }
+    .divisoria--2 { margin-top: 0; }
+    .saude { grid-template-columns: 1fr; min-height: 0; }
+    .saude__foto { min-height: 420px; }
+    .saude__depoimento { position: relative; left: auto; bottom: auto; width: auto; margin: -80px var(--margem-lateral) 30px; grid-row: 2; }
+    .saude__painel { padding: 60px var(--margem-lateral); grid-row: 3; }
+    .saude__painel :global(.saude__formas) { width: 100%; max-width: 542px; }
+    .saude__painel :global(.saude__formas) { margin-top: 60px; }
+    .letreiro { --k: 0.5; margin-top: 24px; }
+    /* botão de pausa abaixo dos logos (no celular ele cobriria os logos da segunda fila) */
+    .letreiros { padding-bottom: 52px; }
+    .letreiros__controle { bottom: 0; right: calc(var(--margem-lateral) - 6px); }
+    .parceiros { padding-top: var(--espaco-secao); }
+    .home-transparencia { padding: 0 0 var(--espaco-secao); }
+    .transparencia { padding: 40px 28px; }
+    .transparencia > div { padding-top: 0; }
+    .transparencia :global(.botao) { margin-top: 40px; }
+    .composto--transparencia { width: 100%; max-width: 479px; }
+  }
+  @media (min-width: 641px) and (max-width: 1199px) {
+    .numeros, .numeros:lang(en) { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  }
+  @media (max-width: 640px) {
+    /* Números da abertura no celular: cartões baixos, número à esquerda e legenda ao lado */
+    .numeros, .numeros:lang(en) { gap: 12px; }
+    .numero { flex-direction: row; align-items: center; gap: 16px; padding: 20px 24px; }
+    .numero strong { flex: 0 0 112px; font-size: var(--tamanho-numero-celular); }
+    .numero span { font-size: var(--tamanho-texto-menor); }
+    .grade-2x2 { margin-top: 48px; }
+    .bloco--escuro { flex-direction: column; align-items: flex-start; }
+    .bloco--escuro .composto { width: 60%; }
+    .assinatura { flex-direction: column; align-items: flex-start; gap: 16px; }
+    /* "Acesse nossos relatórios de impacto →" não cabe numa linha a 375px: quebra em duas linhas equilibradas e legíveis */
+    .transparencia :global(.botao) { line-height: 1.25; text-wrap: balance; }
+  }
+</style>

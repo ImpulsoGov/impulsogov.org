@@ -1,0 +1,206 @@
+---
+/* Faixa do topo + cabeçalho com logo, menu e seletor de idioma. Igual em todas as páginas. */
+import { Image } from 'astro:assets';
+import { imagem } from '../../lib/imagens';
+import { formatar } from '../../lib/texto';
+import { link, resolverLink, type Idioma, type Pagina } from '../../lib/idiomas';
+import { getEntry, type CollectionEntry } from 'astro:content';
+interface Props {
+  idioma: Idioma;
+  pagina?: Pagina;
+  comum: CollectionEntry<'comum'>['data'];
+}
+const { idioma, pagina, comum } = Astro.props;
+const { menu, faixa_topo: faixa } = comum;
+const outro: Idioma = idioma === 'pt' ? 'en' : 'pt';
+const linkOutro = link(outro, pagina ?? 'home');
+const atual = (p: Pagina) => (p === pagina ? 'page' : undefined);
+/* Faixa do topo: opcional (fora do site desde 14/12/2026). Para voltar, preencha "faixa_topo" em comum.yaml. */
+const hrefFaixa = faixa ? resolverLink(idioma, faixa.link) : undefined;
+/* Parte sublinhada da faixa: o trecho marcado com [sublinhado]...[/sublinhado] no texto (como no Figma em inglês);
+   sem marcação, o "destaque" é que fica sublinhado (como no Figma em português). */
+const marcaSublinhado = /\[sublinhado\](.+?)\[\/sublinhado\]/s;
+const textoFaixa = faixa && formatar(faixa.texto.replace(marcaSublinhado, '\u0001$1\u0002')).replace('\u0001', '<u>').replace('\u0002', '</u>');
+const destaqueSublinhado = faixa && !marcaSublinhado.test(faixa.texto);
+const solucaoAtual = pagina === 'portal-impulso' || pagina === 'saude-mental';
+/* Nomes dos produtos (Portal Impulso, Saúde Mental): na versão em inglês, quando o nome é o mesmo do português,
+   ele é marcado como português (lang="pt-BR") para o leitor de tela pronunciar certo. */
+const nomesPt = idioma === 'en' ? (await getEntry('comum', 'pt/comum'))!.data.menu : undefined;
+const langProduto = (texto: string) => (nomesPt && [nomesPt.portal, nomesPt.saude_mental].includes(texto) ? 'pt-BR' : undefined);
+---
+{faixa && (
+  <a class:list={['faixa-topo', !hrefFaixa && 'pendente']} href={hrefFaixa}>
+    {destaqueSublinhado ? <u>{faixa.destaque}</u> : faixa.destaque} <span set:html={textoFaixa} />
+  </a>
+)}
+<header class="cabecalho">
+  <div class="cabecalho__barra">
+    <a class="cabecalho__logo" href={link(idioma, 'home')} aria-label={menu.inicio}>
+      <Image src={imagem('comum/logo-impulsogov')} alt="" loading="eager" />
+    </a>
+    <button class="menu-celular" type="button" aria-controls="menu" aria-expanded="false" data-menu-celular>
+      <span class="menu-celular__linhas" aria-hidden="true"><span></span><span></span><span></span></span><span class="oculto-acessivel">{menu.abrir_menu}</span>
+    </button>
+    <nav class="menu" id="menu" aria-label={menu.rotulo}>
+      <ul class="menu__principal">
+        <li class="submenu" data-submenu>
+          <button type="button" aria-expanded="false" aria-controls="submenu-solucoes" class:list={[solucaoAtual && 'atual']}>
+            {menu.solucoes}
+          </button>
+          {/* No celular "Soluções" é só um título (os dois itens ficam sempre à mostra), não um botão de abrir/fechar */}
+          <span class:list={['submenu__titulo', solucaoAtual && 'atual']} id="titulo-solucoes">{menu.solucoes}</span>
+          <ul class="submenu__lista" id="submenu-solucoes" aria-labelledby="titulo-solucoes">
+            <li><a href={link(idioma, 'portal-impulso')} aria-current={atual('portal-impulso')} lang={langProduto(menu.portal)}>{menu.portal}</a></li>
+            <li><a href={link(idioma, 'saude-mental')} aria-current={atual('saude-mental')} lang={langProduto(menu.saude_mental)}>{menu.saude_mental}</a></li>
+          </ul>
+        </li>
+        <li><a href={link(idioma, 'sobre-nos')} aria-current={atual('sobre-nos')}>{menu.sobre}</a></li>
+        <li><a href={link(idioma, 'apoie')} aria-current={atual('apoie')}>{menu.apoie}</a></li>
+        <li><a href={link(idioma, 'transparencia')} aria-current={atual('transparencia')}>{menu.transparencia}</a></li>
+      </ul>
+      <ul class="menu__direita">
+        <li><a href="#contato">{menu.contato}</a></li>
+        <li class="idioma submenu" data-submenu>
+          <button type="button" aria-expanded="false" aria-controls="submenu-idioma" aria-label={`${comum.idioma.rotulo}: ${comum.idioma.este}`}>
+            {comum.idioma.este}
+            <svg viewBox="0 0 15 9" aria-hidden="true"><path d="M1.2 1.2l6.3 6 6.3-6" fill="none" stroke="currentColor" stroke-width="2.1"></path></svg>
+          </button>
+          <ul class="submenu__lista submenu__lista--idioma" id="submenu-idioma">
+            <li><a href={linkOutro} hreflang={outro === 'pt' ? 'pt-BR' : 'en'} lang={outro === 'pt' ? 'pt-BR' : 'en'}>{comum.idioma.outro}</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const botaoMenu = document.querySelector<HTMLButtonElement>('[data-menu-celular]');
+  const menu = document.getElementById('menu');
+  const celular = window.matchMedia('(max-width: 1199px)');
+  /* Menu do celular: abre/fecha pelo botão; fecha com Esc, com toque fora dele, ao escolher um link
+     (inclusive "Contato", que leva ao rodapé da mesma página) ou ao alargar a tela.
+     Enquanto aberto, a página por trás não rola (o cabeçalho continua fixo no topo). */
+  const mostrarMenu = (aberto: boolean) => {
+    menu?.classList.toggle('aberto', aberto);
+    botaoMenu?.setAttribute('aria-expanded', String(aberto));
+    document.documentElement.classList.toggle('menu-aberto', aberto);
+    /* altura que sobra abaixo do cabeçalho (a faixa do topo pode estar visível acima dele) */
+    if (aberto && menu) menu.style.maxHeight = `${Math.max(200, window.innerHeight - menu.getBoundingClientRect().top)}px`;
+  };
+  botaoMenu?.addEventListener('click', () => mostrarMenu(!menu!.classList.contains('aberto')));
+  celular.addEventListener('change', (e) => { if (!e.matches) mostrarMenu(false); });
+  /* fecha antes de o navegador seguir o link, para a página voltar a rolar até o ponto certo */
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a') && menu.classList.contains('aberto')) mostrarMenu(false);
+  });
+  const submenus = document.querySelectorAll<HTMLElement>('[data-submenu]');
+  const fechar = (exceto?: HTMLElement) =>
+    submenus.forEach((s) => {
+      if (s === exceto) return;
+      s.classList.remove('aberto');
+      s.querySelector('button')?.setAttribute('aria-expanded', 'false');
+    });
+  submenus.forEach((submenu) => {
+    const botao = submenu.querySelector('button')!;
+    botao.addEventListener('click', () => {
+      const aberto = submenu.classList.toggle('aberto');
+      botao.setAttribute('aria-expanded', String(aberto));
+      fechar(submenu);
+    });
+    submenu.addEventListener('focusout', (e) => {
+      if (!submenu.contains(e.relatedTarget as Node)) {
+        submenu.classList.remove('aberto');
+        botao.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+  /* Submenus abertos só com o mouse por cima também fecham com Esc (WCAG 1.4.13):
+     ficam escondidos até o mouse sair deles. */
+  submenus.forEach((s) => s.addEventListener('mouseleave', () => s.removeAttribute('data-esc')));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const aberto = document.querySelector<HTMLElement>('[data-submenu].aberto');
+    const sobMouse = [...submenus].filter((s) => s.matches(':hover'));
+    sobMouse.forEach((s) => s.setAttribute('data-esc', ''));
+    if (aberto) { fechar(); aberto.querySelector('button')?.focus(); }
+    else if (menu?.classList.contains('aberto')) { mostrarMenu(false); botaoMenu?.focus(); }
+  });
+  document.addEventListener('click', (e) => {
+    const alvo = e.target as HTMLElement;
+    if (!alvo.closest('[data-submenu]')) fechar();
+    if (menu?.classList.contains('aberto') && !alvo.closest('#menu') && !alvo.closest('[data-menu-celular]')) mostrarMenu(false);
+  });
+</script>
+
+<style>
+  .faixa-topo { display: block; background: var(--cor-azul-claro); color: var(--cor-azul-escuro); font-size: var(--tamanho-pequeno); line-height: 24px; text-align: center; padding: 10px var(--margem-lateral) 9px; text-decoration: none; }
+  .faixa-topo :global(u) { text-decoration: underline; }
+  /* foco desenhado por dentro: a faixa ocupa a largura toda e encosta no topo da tela */
+  .faixa-topo:focus-visible { outline-offset: -6px; box-shadow: inset 0 0 0 6px var(--cor-foco-interno); }
+  /* No Figma o texto da faixa fica centralizado 44px à esquerda do centro da página */
+  @media (min-width: 1200px) { .faixa-topo { padding-right: calc(var(--margem-lateral) + 88px); } }
+
+  .cabecalho { position: sticky; top: 0; z-index: 50; background: var(--cor-fundo-cabecalho); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--cor-azul-escuro); }
+  .cabecalho__barra { position: relative; display: flex; align-items: center; justify-content: space-between; height: 99px; max-width: var(--largura-maxima); margin: 0 auto; padding: 0 86px 0 49px; }
+  .cabecalho__logo { display: block; }
+  .cabecalho__logo img { width: 183px; height: auto; }
+
+  .menu { display: flex; align-items: center; }
+  .menu ul { display: flex; align-items: center; gap: 26px; }
+  .menu a, .menu button { font: var(--peso-medio) var(--tamanho-menu)/1.2 var(--fonte); color: var(--cor-preto); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
+  .menu a:hover, .menu a[aria-current='page'], .menu button:hover, .menu button.atual { text-decoration: underline; text-underline-offset: 3px; }
+  .menu__principal { position: absolute; left: 616px; top: 50%; transform: translateY(-50%); }
+  /* Figma (Menu_nav, Frame 2): "Contato" em x = 1396, idioma em x = 1512 e a seta em x = 1627, nos dois idiomas */
+  .menu__direita { position: absolute; left: 1396px; top: 50%; transform: translateY(-50%); gap: 0 !important; }
+  .menu__direita > li:first-child { width: 116px; }
+  /* Os botões (Soluções, idioma) ficam 2px acima dos links por causa da altura da linha; alinhados ao Figma */
+  .submenu > button { position: relative; top: 2.2px; }
+
+  .submenu { position: relative; display: flex; align-items: center; }
+  .submenu__lista { display: none !important; position: absolute; top: 34px; left: -16px; background: var(--cor-branco); border-radius: var(--canto-botao); box-shadow: 0 8px 30px var(--cor-sombra); padding: 14px 16px; min-width: 200px; flex-direction: column; align-items: flex-start !important; gap: 0 !important; }
+  .submenu__lista--idioma { min-width: 140px; left: auto; right: -16px; }
+  .submenu__lista a { display: block; padding: 8px 0; }
+  .submenu:hover .submenu__lista, .submenu.aberto .submenu__lista { display: flex !important; }
+  /* ponte invisível para o mouse não "cair" entre o botão e a lista */
+  .submenu::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 16px; }
+
+  .submenu__titulo { display: none; }
+  .idioma button { display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; width: 130px; }
+  .idioma svg { width: 15px; height: 9px; flex: none; }
+  @media (min-width: 1200px) { .submenu[data-esc]:not(.aberto) .submenu__lista { display: none !important; } }
+
+  /* Botão do menu no celular: 48×48px de área de toque; as três linhas viram um X quando o menu está aberto */
+  .menu-celular { display: none; flex: none; place-items: center; width: 48px; height: 48px; margin-right: -3px; background: none; border: 0; padding: 0; cursor: pointer; }
+  .menu-celular__linhas { display: block; width: 26px; }
+  .menu-celular__linhas span { display: block; width: 26px; height: 2px; background: var(--cor-azul-escuro); margin: 6px 0; transition: transform var(--tempo-transicao), opacity var(--tempo-transicao); }
+  .menu-celular[aria-expanded='true'] .menu-celular__linhas span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .menu-celular[aria-expanded='true'] .menu-celular__linhas span:nth-child(2) { opacity: 0; }
+  .menu-celular[aria-expanded='true'] .menu-celular__linhas span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+  @media (max-width: 1199px) {
+    .cabecalho__barra { height: 72px; padding: 0 var(--margem-lateral); }
+    .cabecalho__logo img { width: 150px; }
+    .menu-celular { display: grid; }
+    /* trava só o <html>: travar também o <body> o transformaria na caixa que rola e o cabeçalho deixaria de ficar fixo */
+    :global(html.menu-aberto) { overflow: hidden; }
+    .menu { display: none; position: absolute; top: 72px; left: 0; right: 0; background: var(--cor-branco); flex-direction: column; align-items: stretch; padding: 12px var(--margem-lateral) 24px; border-bottom: 1px solid var(--cor-azul-escuro); max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }
+    .menu.aberto { display: flex; }
+    .menu ul { flex-direction: column; align-items: flex-start; gap: 0 !important; width: 100%; }
+    .menu__principal, .menu__direita { position: static; transform: none; }
+    .menu__direita > li:first-child { width: auto; }
+    .submenu > button { top: 0; }
+    .menu a, .menu button, .submenu__titulo { display: block; padding: 14px 0; font-size: var(--tamanho-menu-celular); }
+    /* "Soluções" vira título: o botão de abrir/fechar só existe no computador */
+    .submenu:not(.idioma) > button { display: none; }
+    .submenu__titulo { font: var(--peso-medio) var(--tamanho-menu-celular)/1.2 var(--fonte); color: var(--cor-preto); }
+    .submenu__titulo.atual { text-decoration: underline; text-underline-offset: 3px; }
+    .submenu__lista a { padding: 11px 0; }
+    /* seta do idioma na mesma linha do texto */
+    .menu .idioma button { display: inline-flex; width: auto; gap: 12px; }
+    .submenu { flex-direction: column; align-items: flex-start; }
+    .submenu::after { display: none; }
+    .submenu__lista, .submenu__lista--idioma { position: static; display: flex !important; box-shadow: none; padding: 0 0 0 16px; min-width: 0; }
+    .submenu:not(.aberto) .submenu__lista--idioma { display: none !important; }
+  }
+</style>

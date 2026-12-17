@@ -1,0 +1,39 @@
+# Procura senhas, tokens e chaves esquecidos no repositório.
+# Em PR e push: só o que mudou. Diariamente e sob demanda: o histórico inteiro.
+# Limite: não lê texto de dentro de PDFs e imagens; para esses, a revisão do PR continua valendo.
+name: Varredura de segredos
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Diariamente 06:00 UTC (≈ 03:00 BRT)
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: segredos-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  trufflehog:
+    name: TruffleHog
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Histórico completo: necessário para o diff do PR e para a varredura diária
+          fetch-depth: 0
+
+      - name: TruffleHog
+        uses: trufflesecurity/trufflehog@31ce31ee1abbcc7dc8eee5764c17121c3044c8b2 # v3.99.7
+        with:
+          # Manter igual ao .tool-versions (conferido por ferramentas/conferir-versoes.mjs)
+          version: "3.96.0"
+          # Segredos verificados online + detectores sem verificador (ex.: chaves privadas)
+          extra_args: --results=verified,unknown

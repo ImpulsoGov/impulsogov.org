@@ -1,0 +1,15 @@
+# Quem precisa aprovar cada PR (a proteção da main exige aprovação de code owner).
+#
+# Por padrão, tudo é do time de tecnologia.
+*                       @impulsogov/portal-maintainers
+
+# Conteúdo, imagens, componentes, estilos, PDFs e vídeos: sem dono.
+# Os PRs da Comunicação que só mexem aqui são aprovados e mergeados pelo workflow
+# .github/workflows/merge-automatico.yml depois que os testes passam.
+# Esta lista precisa bater com PERMITIDOS naquele workflow.
+/src/content/
+/src/assets/
+/src/components/
+/src/styles/
+/public/documentos/
+/public/animacoes/

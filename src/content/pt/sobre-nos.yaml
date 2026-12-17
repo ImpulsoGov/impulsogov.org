@@ -1,0 +1,160 @@
+# ==========================================================
+# PÁGINA SOBRE NÓS — versão em português
+# Endereço: /sobre-nos
+# Instruções de preenchimento: veja o topo de home.yaml e de comum.yaml.
+# Pessoas: para incluir alguém, copie um bloco "- nome:" inteiro e troque os dados.
+#          Fotos do time ficam em src/assets/imagens/comum/time/ (quadradas).
+# ==========================================================
+
+seo:
+  titulo: Sobre nós | ImpulsoGov
+  descricao: Conheça a história, os valores, o conselho e o time da ImpulsoGov.
+
+# 1. Abertura
+hero:
+  titulo: Existimos para que o SUS salve mais vidas
+  texto: Milhões de pessoas contam com a saúde pública, mas o cuidado nem sempre chega na hora certa. Unimos dados, tecnologia e equipes de saúde bem preparadas para que cada pessoa seja encontrada a tempo e ninguém fique de fora.
+  botoes:
+    - { texto: Veja as vagas abertas →, link: "#vagas" }
+    - { texto: Conheça nosso time →, link: "#time" }
+  imagem: { arquivo: comum/sobre-hero, descricao: "Profissional de saúde e uma senhora abraçadas, sentadas lado a lado" } # descrição provisória
+
+# 2. Nossa história (linha do tempo, em ordem de ano)
+historia:
+  titulo: Da resposta à pandemia a mais de 430 municípios apoiados
+  anos:
+    - { ano: "2019", texto: Fundação da ImpulsoGov · Parceria com Aracaju (SE) }
+    - { ano: "2020", texto: Apoio à gestão pública na pandemia de Covid-19 }
+    - { ano: "2021", texto: Primeiras soluções digitais para a Atenção Primária · Início da frente de Saúde Mental }
+    - { ano: "2022", texto: Parceria com o Conasems · Matchfunding BNDES }
+    - { ano: "2023", texto: Parceria com Recife (PE) }
+    - { ano: "2024", texto: Primeiros lembretes de saúde à população via WhatsApp }
+    - { ano: "2025", texto: "Parceria com o Ministério da Saúde · Parceria com Santos (SP) · R$ 45,7 mi em doações desde 2020" }
+    - { ano: "2026", texto: "+430 municípios já apoiados · Lançamento do novo Portal Impulso" }
+
+# 3. Prêmios
+premios:
+  etiqueta: Prêmios e reconhecimentos
+  titulo: Destaque entre quem entende de impacto
+  texto: Nossa atuação lado a lado com municípios brasileiros teve repercussão dentro e fora do país.
+  selos:
+    - { arquivo: comum/premios/premio-2, descricao: Mulago }
+    - { arquivo: comum/premios/premio-1, descricao: doebem }
+    - { arquivo: comum/premios/premio-3, descricao: WSA Winner 2025 }
+    - { arquivo: comum/premios/premio-4, descricao: Health Seal 2025 / MIT Solve }
+    - { arquivo: comum/premios/premio-5, descricao: 100x Impact Accelerator }
+    - { arquivo: comum/premios/premio-6, descricao: Melhores ONGs 2025 }
+
+# 4. Valores (o texto aparece ao passar o mouse no cartão)
+valores:
+  etiqueta: nossos valores
+  titulo: A forma como escolhemos estar aqui
+  itens:
+    - { titulo: Impactamos primeiro, texto: "Tomamos decisões orientadas por evidências e propósito público, priorizando o que gera a melhor saúde para os usuários do SUS." }
+    - { titulo: Crescemos juntos, texto: "O desenvolvimento é coletivo: crescemos como pessoas, profissionais e organização e aprendemos uns com os outros, com transparência, respeito e diversidade." }
+    - { titulo: Inovamos com excelência, texto: "Buscamos sempre formas melhores de realizar nosso propósito, com barra alta de qualidade nas nossas apostas." }
+    - { titulo: Cuidamos uns dos outros, texto: "Cultivamos relações humanas baseadas em compaixão, segurança psicológica e apoio." }
+
+# 5. Conselho ("linkedin": endereço do perfil; vazio = pendente)
+conselho:
+  etiqueta: NOSSO CONSELHO
+  titulo: |-
+    Um conselho que conecta experiência, inovação
+    e saúde pública
+  pessoas:
+    - nome: "Giovanni Salum"
+      cargo: "Diretor sênior de programas globais do Child Mind Institute"
+      foto: { arquivo: comum/conselho-giovanni, descricao: "Giovanni Salum" }
+      linkedin: https://www.linkedin.com/in/giovanni-salum-45b53421/
+    - nome: "Luana Araújo"
+      cargo: "Gerente de tecnologias avançadas para equidade em saúde no Hospital Israelita Albert Einstein"
+      foto: { arquivo: comum/conselho-luana, descricao: "Luana Araújo" }
+      linkedin: https://www.linkedin.com/in/drluanaaraujo/
+    - nome: "Moisés Nascimento"
+      cargo: "Fundador da Stealth Startup e conselheiro do Insper e da ImpulsoGov"
+      foto: { arquivo: comum/conselho-moises, descricao: "Moisés Nascimento" }
+      linkedin: https://www.linkedin.com/in/monascimento/
+    - nome: "Márcia Castro"
+      cargo: "Chefe do Departamento de Saúde Global e População da Escola de Saúde Pública de Harvard"
+      foto: { arquivo: comum/conselho-marcia, descricao: "Márcia Castro" }
+      linkedin: https://www.linkedin.com/in/marcia-castro-7b908016/
+    - nome: "Paulo Chapchap"
+      cargo: "Diretor médico do Instituto de Estudos para Políticas de Saúde (IEPS)"
+      foto: { arquivo: comum/conselho-paulo, descricao: "Paulo Chapchap" }
+      linkedin: https://www.linkedin.com/in/paulo-chapchap/
+
+# 6. Time
+time:
+  etiqueta: NOSSO TIME
+  titulo: Saúde, tecnologia e gestão pública no mesmo time, pelo SUS
+  texto: "Trabalhamos de forma remota, de todo o Brasil e do mundo, com um foco: fazer o cuidado chegar a quem mais precisa."
+  linkedin_rotulo: LinkedIn de
+  diretoria_titulo: Diretoria
+  diretoria:
+    - nome: "João Abreu"
+      cargo: "Cofundador e diretor executivo"
+      foto: { arquivo: comum/diretoria-joao, descricao: "João Abreu" }
+      linkedin: https://www.linkedin.com/in/joao-moraes-abreu/
+    - nome: "Isabel Opice"
+      cargo: "Cofundadora e diretora de operações"
+      foto: { arquivo: comum/diretoria-isabel, descricao: "Isabel Opice" }
+      linkedin: https://www.linkedin.com/in/isabel-opice-126b037a/
+    - nome: "Victor Souza"
+      cargo: "Diretor de tecnologia"
+      foto: { arquivo: comum/diretoria-victor, descricao: "Victor Souza" }
+      linkedin: https://www.linkedin.com/in/vhbsouza/
+    - nome: "Araceli Correa"
+      cargo: "Diretora de produto"
+      foto: { arquivo: comum/diretoria-araceli, descricao: "Araceli Correa" }
+      linkedin: https://www.linkedin.com/in/araceli-correa-perez/
+  time_titulo: Nosso time
+  membros:
+    - { nome: "Alexsandro Santos", cargo: "Data Engineering", foto: comum/time/alexsandro-santos }
+    - { nome: "Ana Paula Sales", cargo: "Comunicação", foto: comum/time/ana-paula-sales }
+    - { nome: "Ari Cunha", cargo: "Software Engineering", foto: comum/time/ari-cunha }
+    - { nome: "Beatriz Patrício", cargo: "Operações", foto: comum/time/beatriz-patricio }
+    - { nome: "Bruna Quintino", cargo: "Gestão Interna", foto: comum/time/bruna-quintino }
+    - { nome: "Carol Braga", cargo: "Operações", foto: comum/time/carol-braga }
+    - { nome: "Danilo Lopes", cargo: "Software Engineering", foto: comum/time/danilo-lopes }
+    - { nome: "Denise Magalhães", cargo: "Operações", foto: comum/time/denise-magalhaes }
+    - { nome: "Diego Silva", cargo: "Business Analytics", foto: comum/time/diego-silva }
+    - { nome: "Elicelli Alves", cargo: "Operações", foto: comum/time/elicelli-alves }
+    - { nome: "Fabio Santos", cargo: "Estratégias Complementares", foto: comum/time/fabio-santos }
+    - { nome: "Fernanda Soares", cargo: "Saúde", foto: comum/time/fernanda-soares }
+    - { nome: "Gabriela Veiga", cargo: "Operações", foto: comum/time/gabriela-veiga }
+    - { nome: "Gabrielle Akemi", cargo: "Pessoas e Cultura", foto: comum/time/gabrielle-akemi }
+    - { nome: "Gessika Cavalcante", cargo: "Operações", foto: comum/time/gessika-cavalcante }
+    - { nome: "Glória Ribeiro", cargo: "Saúde Mental", foto: comum/time/gloria-ribeiro }
+    - { nome: "Helena Alves", cargo: "Technical Product Management", foto: comum/time/helena-alves }
+    - { nome: "Iara Batista", cargo: "Gestão Interna", foto: comum/time/iara-batista }
+    - { nome: "Isabela dos Santos", cargo: "Product Management", foto: comum/time/isabela-dos-santos }
+    - { nome: "João Cavalcante", cargo: "Pesquisa & Impacto", foto: comum/time/joao-cavalcante }
+    - { nome: "João Nascimento", cargo: "Software Engineering", foto: comum/time/joao-nascimento }
+    - { nome: "Letícia Aparecida", cargo: "Pessoas e Cultura", foto: comum/time/leticia-aparecida }
+    - { nome: "Lorrayne Magalhães", cargo: "Software Engineering", foto: comum/time/lorrayne-magalhaes }
+    - { nome: "Lucas Sena", cargo: "Software Engineering", foto: comum/time/lucas-sena }
+    - { nome: "Ludmylla Reis", cargo: "Operações", foto: comum/time/ludmylla-reis }
+    - { nome: "Lumi Shine", cargo: "Saúde Mental", foto: comum/time/lumi-shine }
+    - { nome: "Mairla Protazio", cargo: "Saúde Mental", foto: comum/time/mairla-protazio }
+    - { nome: "Mariana Macedo", cargo: "Business Analytics", foto: comum/time/mariana-macedo }
+    - { nome: "Maurício Itagaki", cargo: "Data Engineering", foto: comum/time/mauricio-itagaki }
+    - { nome: "Mayara Matos", cargo: "Relações Institucionais", foto: comum/time/mayara-matos }
+    - { nome: "Murilo Celli", cargo: "Product Management", foto: comum/time/murilo-celli }
+    - { nome: "Nathalia Ribeiro", cargo: "Desenvolvimento Institucional", foto: comum/time/nathalia-ribeiro }
+    - { nome: "Nina Palermo", cargo: "Relações Institucionais e Gestão Interna", foto: comum/time/nina-palermo }
+    - { nome: "Odemar Dal Pizzol", cargo: "Platform & Security Engineering", foto: comum/time/odemar-dal-pizzol }
+    - { nome: "Pedro Carvalho", cargo: "Software Engineering", foto: comum/time/pedro-carvalho }
+    - { nome: "Rachel Bedatt", cargo: "Saúde Mental", foto: comum/time/rachel-bedatt }
+    - { nome: "Raphaela Ramos", cargo: "Comunicação Institucional", foto: comum/time/raphaela-ramos }
+    - { nome: "Richard Roberts", cargo: "Business Analytics", foto: comum/time/richard-roberts }
+    - { nome: "Samara Izidoro", cargo: "Comunicação Institucional", foto: comum/time/samara-izidoro }
+    - { nome: "Tainá Santana", cargo: "Software Engineering", foto: comum/time/taina-santana }
+    - { nome: "Walter Damaceno", cargo: "Data Engineering", foto: comum/time/walter-damaceno }
+    - { nome: "Yan Cantuaria", cargo: "Operações", foto: comum/time/yan-cantuaria }
+
+# 7. Vagas
+vagas:
+  titulo: O que nos conecta é o impacto que buscamos gerar
+  texto: Buscamos pessoas que combinam competência técnica com compromisso real em salvar vidas.
+  botao: { texto: Veja as vagas abertas →, link: "https://impulsogov.inhire.app/vagas/" }
+  imagem: { arquivo: comum/sobre-vagas, descricao: Time da ImpulsoGov reunido }

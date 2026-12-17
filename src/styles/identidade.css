@@ -1,0 +1,221 @@
+/* =========================================================
+   IDENTIDADE VISUAL DA IMPULSOGOV
+   ---------------------------------------------------------
+   Este é o ÚNICO lugar onde ficam cores, fontes, tamanhos
+   de letra, cantos arredondados e espaçamentos do site.
+   Para trocar a identidade visual (ex.: nova marca em 2027),
+   mude os valores abaixo. Todas as páginas se atualizam.
+   Valores tirados do Figma do site (Site - Versão PT).
+   As páginas e componentes só usam estas variáveis (var(--...)).
+   ========================================================= */
+
+
+/* ---------- Fonte: Inter 3.19 (mesma versão usada no Figma; arquivos em public/fontes) ---------- */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fontes/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fontes/inter-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fontes/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fontes/inter-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  /* ---------- Cores da marca (nomes iguais aos do Figma) ---------- */
+  --cor-azul-escuro: #114355;      /* "Azul Dark" */
+  --cor-azul: #2ea6bc;             /* "Azul" */
+  --cor-azul-claro: #90d4da;       /* "Azul Claro" */
+  --cor-azul-claro-fundo: #eff5f9; /* "Azul Claro Fundo" */
+  --cor-laranja: #ef8264;          /* "Laranja" */
+  --cor-laranja-claro: #f5d1c6;
+  --cor-verde: #62af98;
+  --cor-bege: #f8f7f4;             /* "Beige" */
+  --cor-cinza: #f4f4f5;            /* "Cinza" */
+  --cor-cinza-quente: #f0f0ee;
+  --cor-branco: #ffffff;           /* "Branco" */
+  --cor-preto: #000000;
+  --cor-azul-assinatura: #00a2ba;  /* frase "Do dado ao cuidado..." no rodapé */
+  --cor-pendente: #fff176;         /* amarelo que marca o que falta preencher */
+  --cor-pendente-borda: #c9a800;
+  --cor-pendente-texto: #5c4a00;
+  --cor-texto-produto: var(--cor-azul-escuro);    /* seção do Portal Impulso na Home ("Do dado à ação", "Identifique e apoie"): no Figma era preto; trocado pelo azul-escuro da marca a pedido da Comunicação (15/12) */
+  --cor-texto-mensagem: var(--cor-azul-escuro);   /* seção "Uma mensagem no momento certo" (Home). No Figma era #092226, quase preto; trocado pelo azul-escuro da marca a pedido da Comunicação (15/12) */
+  --cor-linha-tracejada: #c3d3da;  /* linha pontilhada dos "Casos de sucesso" */
+  --cor-branco-60: rgba(255, 255, 255, 0.6);
+  --cor-fundo-cabecalho: rgba(255, 255, 255, 0.92);
+  --cor-sombra: rgba(17, 67, 85, 0.15);
+  /* Cartões de Valores (Sobre nós): ao passar o mouse, o fundo clareia para um tom
+     da própria identidade, e o texto azul-escuro fica bem legível (decisão da Comunicação, 08/12) */
+  --cor-azul-hover-valor: var(--cor-azul-claro);
+  --cor-laranja-hover-valor: var(--cor-laranja-claro);
+  /* Portal Impulso */
+  --cor-linha-conectora: rgba(17, 67, 85, 0.5); /* linha tracejada que liga as seções aos "Casos de sucesso" */
+  /* Home + Portal Impulso: quadrado branco do ícone "Portal Impulso" (Figma 364:4285) */
+  --cor-borda-icone-portal: #eeeef0;
+  --canto-icone-portal: 13.5px;
+
+  /* ---------- Fonte ---------- */
+  --fonte: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-semi: 600;
+  --peso-negrito: 700;
+
+  /* ---------- Tamanhos de letra ----------
+     clamp(mínimo no celular, tamanho que acompanha a tela, máximo no computador) */
+  --tamanho-gigante: clamp(64px, 6.5vw, 112px);      /* números grandes (ex.: 50%) */
+  --tamanho-destaque: clamp(44px, 5.2vw, 90px);      /* títulos de abertura */
+  --tamanho-numero: clamp(52px, 5.25vw, 90.8px);     /* +420, 4M, 4x */
+  --tamanho-ano: clamp(44px, 4.17vw, 72px);          /* anos da linha do tempo */
+  --tamanho-ano-celular: 48px;                        /* anos da linha do tempo no celular */
+  --tamanho-numero-celular: 44px;                     /* +430, 4M, 4x no celular */
+  --tamanho-nome-celular: 18px;                       /* nomes da diretoria e do conselho no celular */
+  --tamanho-titulo-grande: clamp(38px, 3.82vw, 66px);
+  --tamanho-titulo: clamp(32px, 3.36vw, 58px);       /* títulos de seção */
+  --tamanho-titulo-menor: clamp(28px, 2.9vw, 50px);
+  --tamanho-indicador: clamp(36px, 3.24vw, 56px);    /* +25%, +31%... */
+  --tamanho-nome: clamp(22px, 1.62vw, 28px);
+  --tamanho-citacao: clamp(22px, 1.74vw, 30px);
+  --tamanho-subtitulo: clamp(20px, 1.39vw, 24px);
+  --tamanho-texto: clamp(17px, 1.27vw, 22px);        /* texto corrido */
+  --tamanho-texto-menor: clamp(16px, 1.16vw, 20px);
+  --tamanho-botao: clamp(16px, 1.16vw, 20px);
+  --tamanho-etiqueta: clamp(13px, 1.12vw, 19.27px);  /* textos em CAIXA ALTA acima dos títulos */
+  --tamanho-assinatura: clamp(16px, 1.04vw, 18px);
+  --tamanho-menu: 16px;
+  --tamanho-menu-celular: 18px;                       /* menu aberto no celular */
+  --tamanho-documento-ano: 16px;                      /* anos dos documentos (Transparência) */
+  --tamanho-pequeno: 14px;
+  --tamanho-rodape-links: clamp(17px, 1.27vw, 21.9px);
+  --tamanho-rodape-frase: clamp(30px, 2.84vw, 49px);
+  --tamanho-rodape-legal: 12.45px;
+
+  /* Outros tamanhos usados em pontos específicos das páginas */
+  --tamanho-extra-1: clamp(16px, 1.27vw, 21.95px);
+  --tamanho-extra-2: clamp(18px, 1.33vw, 22.9px);
+  --tamanho-extra-3: clamp(20px, 1.49vw, 25.7px);
+  --tamanho-extra-4: clamp(24px, 1.84vw, 31.7px);
+  --tamanho-extra-5: clamp(24px, 1.85vw, 32px);
+  --tamanho-extra-6: clamp(32px, 2.55vw, 44px);
+  --tamanho-extra-7: clamp(32px, 3.24vw, 56px);
+  --tamanho-extra-8: clamp(34px, 3.18vw, 55px);
+  --tamanho-extra-9: clamp(34px, 3.47vw, 60px);
+  --tamanho-extra-10: clamp(36px, 3.7vw, 64px);
+  --tamanho-extra-11: clamp(44px, 4.05vw, 70px);
+  --tamanho-extra-12: clamp(44px, 4.84vw, 83.6px);
+
+  /* ---------- Altura das linhas ---------- */
+  --linha-justa: 1;
+  --linha-titulo: 1.1;
+  --linha-texto: 1.4;
+
+  /* ---------- Cantos arredondados ---------- */
+  --canto-botao: 12px;
+  --canto-cartao: 18px;
+  --canto-cartao-grande: 24px;
+  --canto-pilula: 999px;
+
+  /* ---------- Espaçamentos ---------- */
+  --largura-maxima: 1728px;
+  --margem-lateral: clamp(20px, 3.47vw, 60px);
+  --espaco-secao: clamp(64px, 6.5vw, 112px);
+  --espaco-grande: clamp(40px, 4vw, 70px);
+  --espaco-medio: clamp(24px, 2.3vw, 40px);
+  --espaco-pequeno: clamp(12px, 1.1vw, 20px);
+
+  /* ---------- Cores de texto sobre fundo escuro ---------- */
+  --cor-texto-sobre-escuro: var(--cor-azul-claro-fundo);
+
+  /* ---------- Foco do teclado (contorno que aparece ao navegar com Tab) ----------
+     Anel em dois tons: contorno azul-escuro por fora e faixa branca por dentro. Assim sempre há contraste
+     de pelo menos 3:1 com o fundo (branco, azul-claro, laranja → azul-escuro; azul-escuro → branco). */
+  --cor-foco: var(--cor-azul-escuro);
+  --cor-foco-interno: var(--cor-branco);
+  --espessura-foco: 3px;
+
+  /* ---------- Outros tamanhos fixos ---------- */
+  --tamanho-nota: 13px;
+  --tamanho-membro-nome: 18px;
+  --tamanho-membro-cargo: 12px;
+  --tamanho-pessoa-cargo: 16px;
+  --tamanho-carrossel-assinatura: 18px;
+  --tamanho-pix: 18px;
+  --tamanho-redes: 22.1px;
+  --tamanho-indicador-menor: 22px;
+  --tamanho-seta: 19px;
+
+  /* ---------- Movimento ---------- */
+  --tempo-transicao: 0.3s;
+}
+
+/* No computador (telas a partir de 1200px), usamos os tamanhos exatos do Figma.
+   Entre 1200px e 1728px a página inteira é reduzida na mesma proporção
+   (script "escala" em src/layouts/Base.astro), para manter o desenho igual ao do Figma. */
+@media (min-width: 1200px) {
+  :root {
+    --tamanho-extra-1: 21.95px;
+    --tamanho-extra-2: 22.9px;
+    --tamanho-extra-3: 25.7px;
+    --tamanho-extra-4: 31.7px;
+    --tamanho-extra-5: 32px;
+    --tamanho-extra-6: 44px;
+    --tamanho-extra-7: 56px;
+    --tamanho-extra-8: 55px;
+    --tamanho-extra-9: 60px;
+    --tamanho-extra-10: 64px;
+    --tamanho-extra-11: 70px;
+    --tamanho-extra-12: 83.6px;
+    --tamanho-gigante: 112px;
+    --tamanho-destaque: 90px;
+    --tamanho-numero: 90.8px;
+    --tamanho-ano: 72px;
+    --tamanho-titulo-grande: 66px;
+    --tamanho-titulo: 58px;
+    --tamanho-titulo-menor: 50px;
+    --tamanho-indicador: 56px;
+    --tamanho-nome: 28px;
+    --tamanho-citacao: 30px;
+    --tamanho-subtitulo: 24px;
+    --tamanho-texto: 22px;
+    --tamanho-texto-menor: 20px;
+    --tamanho-botao: 20px;
+    --tamanho-etiqueta: 19.27px;
+    --tamanho-assinatura: 18px;
+    --tamanho-rodape-links: 21.9px;
+    --tamanho-rodape-frase: 49px;
+    --margem-lateral: 60px;
+    --espaco-secao: 112px;
+    --espaco-grande: 70px;
+    --espaco-medio: 40px;
+    --espaco-pequeno: 20px;
+  }
+}
+
+/* ---------- [Peças comuns] Letras pequenas legíveis na escala proporcional (1200–1727px) ----------
+   Com a página reduzida (ajuste 11), alguns textos pequenos ficariam com menos de 12px na tela
+   (faixa do topo, © e links legais do rodapé, cargos da equipe, notas de pendência, menu principal).
+   --escala é definida pelo script "escala" de Base.astro (1 fora dessa faixa). O tamanho do Figma
+   continua valendo sempre que já der 12px ou mais na tela. */
+@media (min-width: 1200px) and (max-width: 1727.98px) {
+  :root {
+    --tamanho-pequeno: max(14px, calc(12px / var(--escala, 1)));
+    --tamanho-rodape-legal: max(12.45px, calc(12px / var(--escala, 1)));
+    --tamanho-membro-cargo: max(12px, calc(12px / var(--escala, 1)));
+    --tamanho-membro-nome: max(18px, calc(14px / var(--escala, 1))); /* nomes da equipe: no mínimo 14px na tela, acima dos cargos (12px) */
+    --tamanho-pessoa-cargo: max(16px, calc(12px / var(--escala, 1)));
+    --tamanho-nota: max(13px, calc(12px / var(--escala, 1)));
+    --tamanho-menu: max(16px, calc(12px / var(--escala, 1))); /* menu principal: no mínimo 12px na tela */
+    --tamanho-documento-ano: max(16px, calc(12px / var(--escala, 1)));
+  }
+}
+
+/* ---------- [Home e Portal Impulso] ----------
+   Assinatura do depoimento da Home (Larissa): no Figma a fonte é Google Sans Flex 18px, mais estreita que a Inter;
+   17.2px na Inter ocupa a mesma largura e quebra as linhas como no Figma.
+   Botões "Saiba mais" da Home (Portal e Mensagem, componente BOTAO/CTA do Figma): 19.27px, peso médio. */
+:root {
+  --tamanho-assinatura-home: clamp(16px, 0.99vw, 17.2px);
+  --tamanho-botao-cta: clamp(16px, 1.12vw, 19.27px);
+}
+@media (min-width: 1200px) {
+  :root {
+    --tamanho-assinatura-home: 17.2px;
+    --tamanho-botao-cta: 19.27px;
+  }
+}

@@ -1,0 +1,38 @@
+---
+/* Vídeo do YouTube que toca dentro da página.
+ * Uso: coloque <VideoYoutube /> na página e o atributo data-youtube no link da capa do vídeo.
+ * - Antes do clique, só aparece a capa (nada do YouTube é carregado: página mais leve e sem cookies).
+ * - Ao clicar, a capa dá lugar ao vídeo do YouTube (versão "sem cookies", youtube-nocookie.com), já tocando.
+ * - Sem JavaScript, o link continua abrindo o vídeo no YouTube, em nova aba. */
+---
+<script>
+  const idDoVideo = (url: string) => {
+    try {
+      const u = new URL(url);
+      if (u.hostname === 'youtu.be') return u.pathname.slice(1);
+      return u.searchParams.get('v') ?? u.pathname.split('/').pop() ?? '';
+    } catch { return ''; }
+  };
+  document.querySelectorAll<HTMLAnchorElement>('a[data-youtube]').forEach((capa) => {
+    const id = idDoVideo(capa.href);
+    if (!/^[\w-]{6,20}$/.test(id)) return;
+    capa.addEventListener('click', (evento) => {
+      evento.preventDefault();
+      const player = document.createElement('div');
+      player.className = `${capa.className} video-youtube`;
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
+      iframe.title = capa.querySelector('img')?.alt || 'YouTube';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      player.append(iframe);
+      capa.replaceWith(player);
+      iframe.focus();
+    });
+  });
+</script>
+
+<style is:global>
+  .video-youtube { aspect-ratio: 16 / 9 !important; background: var(--cor-azul-escuro); overflow: hidden; }
+  .video-youtube iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
