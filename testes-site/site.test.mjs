@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { caminho, listar, rel, vercel } from '../testes/util.mjs';
 import { siteIndexavel } from '../src/config.ts';
+import { PAGINAS } from '../src/lib/idiomas.ts';
 
 const DIST = caminho('dist');
 if (!existsSync(DIST)) {
@@ -20,8 +21,8 @@ const normais = paginas.filter((p) => !p.e404);
 const meta = (html, nome) =>
   new RegExp(`<meta (?:name|property)="${nome}" content="([^"]*)"`).exec(html)?.[1];
 
-test('site gerado tem as 12 páginas (6 em português + 6 em inglês) e as duas 404', () => {
-  assert.equal(normais.length, 12, `Páginas encontradas: ${normais.map((p) => p.endereco).join(', ')}`);
+test('site gerado tem todas as páginas de PAGINAS nos dois idiomas e as duas 404', () => {
+  assert.equal(normais.length, Object.keys(PAGINAS).length * 2, `Páginas encontradas: ${normais.map((p) => p.endereco).join(', ')}`);
   assert.equal(paginas.filter((p) => p.e404).length, 2);
 });
 

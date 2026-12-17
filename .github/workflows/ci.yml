@@ -48,11 +48,25 @@ jobs:
           key: astro-assets-${{ hashFiles('src/assets/**', 'astro.config.mjs', 'pnpm-lock.yaml') }}
           restore-keys: astro-assets-
 
+      # shell: bash liga o pipefail: o tee não esconde a falha dos testes
       - name: Testes (tamanho e nome de arquivos, conteúdo, PDFs, regra de indexação)
-        run: pnpm test
+        shell: bash
+        run: pnpm test | tee testes.log
 
       - name: Build (confere textos, tipos e gera o site)
         run: pnpm run build
 
       - name: Testes do site gerado (SEO, acessibilidade, sitemap, redirecionamentos, links)
-        run: pnpm run test:site
+        shell: bash
+        run: pnpm run test:site | tee -a testes.log
+
+      # Avisos (título longo, tradução esquecida...) não barram o PR: ficam no resumo da execução
+      - name: Resumo dos avisos
+        if: always()
+        shell: bash
+        run: |
+          avisos=$(grep -ho 'AVISO .*' testes.log 2>/dev/null | sort -u || true)
+          {
+            echo "### Avisos dos testes"
+            if [ -z "$avisos" ]; then echo "Nenhum."; else echo "$avisos" | sed 's/^/- /'; fi
+          } >> "$GITHUB_STEP_SUMMARY"
