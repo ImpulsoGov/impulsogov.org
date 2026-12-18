@@ -153,14 +153,14 @@ const langProduto = (texto: string) => (nomesPt && [nomesPt.portal, nomesPt.saud
 
   .menu { display: flex; align-items: center; }
   .menu ul { display: flex; align-items: center; gap: 26px; }
-  .menu a, .menu button { font: var(--peso-medio) var(--tamanho-menu)/1.2 var(--fonte); color: var(--cor-preto); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
+  /* li em flex: links e botões (Soluções, idioma) ficam na mesma linha, sem depender da altura da linha do texto ao redor */
+  @media (min-width: 1200px) { .menu li { display: flex; align-items: center; } }
+  .menu a, .menu button { font: var(--peso-medio) var(--tamanho-menu)/1.2 var(--fonte); color: var(--cor-azul-escuro); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
   .menu a:hover, .menu a[aria-current='page'], .menu button:hover, .menu button.atual { text-decoration: underline; text-underline-offset: 3px; }
   .menu__principal { position: absolute; left: 616px; top: 50%; transform: translateY(-50%); }
   /* Figma (Menu_nav, Frame 2): "Contato" em x = 1396, idioma em x = 1512 e a seta em x = 1627, nos dois idiomas */
   .menu__direita { position: absolute; left: 1396px; top: 50%; transform: translateY(-50%); gap: 0 !important; }
   .menu__direita > li:first-child { width: 116px; }
-  /* Os botões (Soluções, idioma) ficam 2px acima dos links por causa da altura da linha; alinhados ao Figma */
-  .submenu > button { position: relative; top: 2.2px; }
 
   .submenu { position: relative; display: flex; align-items: center; }
   .submenu__lista { display: none !important; position: absolute; top: 34px; left: -16px; background: var(--cor-branco); border-radius: var(--canto-botao); box-shadow: 0 8px 30px var(--cor-sombra); padding: 14px 16px; min-width: 200px; flex-direction: column; align-items: flex-start !important; gap: 0 !important; }
@@ -194,11 +194,10 @@ const langProduto = (texto: string) => (nomesPt && [nomesPt.portal, nomesPt.saud
     .menu ul { flex-direction: column; align-items: flex-start; gap: 0 !important; width: 100%; }
     .menu__principal, .menu__direita { position: static; transform: none; }
     .menu__direita > li:first-child { width: auto; }
-    .submenu > button { top: 0; }
     .menu a, .menu button, .submenu__titulo { display: block; padding: 14px 0; font-size: var(--tamanho-menu-celular); }
     /* "Soluções" vira título: o botão de abrir/fechar só existe no computador */
     .submenu:not(.idioma) > button { display: none; }
-    .submenu__titulo { font: var(--peso-medio) var(--tamanho-menu-celular)/1.2 var(--fonte); color: var(--cor-preto); }
+    .submenu__titulo { font: var(--peso-medio) var(--tamanho-menu-celular)/1.2 var(--fonte); color: var(--cor-azul-escuro); }
     .submenu__titulo.atual { text-decoration: underline; text-underline-offset: 3px; }
     .submenu__lista a { padding: 11px 0; }
     /* seta do idioma na mesma linha do texto */
