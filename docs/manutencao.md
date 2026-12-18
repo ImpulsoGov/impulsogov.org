@@ -10,6 +10,7 @@ Guia para os mantenedores do repositório: dependências, proteção da `main`, 
 - **Troca de versão de Node, pnpm ou TruffleHog:** mude `.tool-versions`, `package.json` (`engines`, `packageManager`) e os workflows juntos. O `pnpm versions:check` reprova se divergirem.
 - **Exceção do Node:** o `engines.node` fica `24.x`, porque a Vercel só aceita a versão principal ali.
 - **Limites de tamanho** (`testes/limites.mjs`): imagem 5 MB, vídeo 8 MB, PDF 15 MB por arquivo e 120 MB somando todos os PDFs.
+- **Segurança dos PDFs** (`testes/seguranca.test.mjs`, `testes/pdf.mjs`): PDF com script, anexo embutido ou comando reprova. O teste lê também os objetos comprimidos do arquivo. PDF protegido (com senha ou restrição de edição) reprova, porque o conteúdo fica cifrado e o teste não consegue conferir. As exceções do acervo antigo estão nas listas `PDFS_PENDENTES` e `PDFS_PROTEGIDOS`: cada arquivo sai da lista quando for exportado de novo.
 
 ## Acesso e aprovação
 
