@@ -1,0 +1,21 @@
+---
+/* Telemetria (Mixpanel). Só entra na página no build de produção com PUBLIC_MIXPANEL_TOKEN (Base.astro).
+ * Sem cookie, sem localStorage, sem IP: veja docs/telemetria.md. */
+interface Props {
+  token: string;
+  /** chave da página (PAGINAS) ou "404" */
+  pagina: string;
+  idioma: string;
+}
+const { token, pagina, idioma } = Astro.props;
+---
+<div hidden data-telemetria data-token={token} data-pagina={pagina} data-idioma={idioma}></div>
+
+<script>
+  import { iniciarTelemetria } from '../../lib/telemetria-navegador';
+
+  const config = document.querySelector<HTMLElement>('[data-telemetria]')?.dataset;
+  if (config?.token && config.pagina && config.idioma) {
+    iniciarTelemetria({ token: config.token, pagina: config.pagina, idioma: config.idioma });
+  }
+</script>

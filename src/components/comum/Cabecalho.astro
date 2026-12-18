@@ -59,14 +59,14 @@ const langProduto = (texto: string) => (nomesPt && [nomesPt.portal, nomesPt.saud
         <li><a href={link(idioma, 'transparencia')} aria-current={atual('transparencia')}>{menu.transparencia}</a></li>
       </ul>
       <ul class="menu__direita">
-        <li><a href="#contato">{menu.contato}</a></li>
+        <li><a href="#contato" data-evento="contact_clicked" data-evento-canal="menu">{menu.contato}</a></li>
         <li class="idioma submenu" data-submenu>
           <button type="button" aria-expanded="false" aria-controls="submenu-idioma" aria-label={`${comum.idioma.rotulo}: ${comum.idioma.este}`}>
             {comum.idioma.este}
             <svg viewBox="0 0 15 9" aria-hidden="true"><path d="M1.2 1.2l6.3 6 6.3-6" fill="none" stroke="currentColor" stroke-width="2.1"></path></svg>
           </button>
           <ul class="submenu__lista submenu__lista--idioma" id="submenu-idioma">
-            <li><a href={linkOutro} hreflang={outro === 'pt' ? 'pt-BR' : 'en'} lang={outro === 'pt' ? 'pt-BR' : 'en'}>{comum.idioma.outro}</a></li>
+            <li><a href={linkOutro} data-evento="language_switched" data-evento-de={idioma} data-evento-para={outro} hreflang={outro === 'pt' ? 'pt-BR' : 'en'} lang={outro === 'pt' ? 'pt-BR' : 'en'}>{comum.idioma.outro}</a></li>
           </ul>
         </li>
       </ul>

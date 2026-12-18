@@ -6,9 +6,11 @@ import { getEntry } from 'astro:content';
 import { getImage } from 'astro:assets';
 import Cabecalho from '../components/comum/Cabecalho.astro';
 import Rodape from '../components/comum/Rodape.astro';
+import Telemetria from '../components/comum/Telemetria.astro';
 import { SITE_INDEXAVEL } from '../config';
 import { CODIGO_HTML, CODIGO_OG, IDIOMAS, link, type Idioma, type Pagina } from '../lib/idiomas';
 import { imagem, existeImagem } from '../lib/imagens';
+import { tokenTelemetria } from '../lib/telemetria';
 
 interface Props {
   idioma: Idioma;
@@ -22,6 +24,8 @@ const { idioma, pagina, titulo, descricao, imagemCompartilhamento } = Astro.prop
 const comum = (await getEntry('comum', `${idioma}/comum`))!.data;
 const site = Astro.site!;
 const urlAtual = new URL(Astro.url.pathname, site).href;
+/* Telemetria (Mixpanel): só no build de produção com PUBLIC_MIXPANEL_TOKEN (docs/telemetria.md). */
+const tokenMixpanel = tokenTelemetria({ PUBLIC_MIXPANEL_TOKEN: import.meta.env.PUBLIC_MIXPANEL_TOKEN, VERCEL_ENV: process.env.VERCEL_ENV });
 const alternativas = pagina ? IDIOMAS.map((l) => ({ idioma: l, href: new URL(link(l, pagina), site).href })) : [];
 
 const nomeOg = [imagemCompartilhamento, `${idioma}/compartilhamento`, 'comum/compartilhamento'].find((n) => n && existeImagem(n));
@@ -115,5 +119,6 @@ const dadosEstruturados = pagina === 'home' && {
       <slot />
     </main>
     <Rodape idioma={idioma} comum={comum} />
+    {tokenMixpanel && <Telemetria token={tokenMixpanel} pagina={pagina ?? '404'} idioma={idioma} />}
   </body>
 </html>
