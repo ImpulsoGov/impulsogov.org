@@ -81,6 +81,7 @@ Tudo o que está em `public/` vai para o repositório e fica no histórico do Gi
 - **Lighthouse** (`.github/workflows/lighthouse.yml`): mede o site gerado (`dist/`) no modo celular, em desempenho, acessibilidade, boas práticas e SEO.
   - Roda em PR que mexe no código do site (componentes, layouts, estilos, páginas, `src/lib/`, dependências), toda quarta na `main` e sob demanda. PR que só mexe em conteúdo não espera por ele.
   - As páginas e as metas ficam em `.lighthouserc.json` (`testes/lighthouse.test.mjs` confere a lista de páginas). Nota abaixo da meta vira aviso e não bloqueia.
+  - Cada página é medida três vezes e vale a mediana: a primeira medição da execução sai mais lenta que as seguintes, e com uma medição só a primeira página da lista ficava com nota de desempenho abaixo da real.
   - As notas aparecem no resumo da execução; os relatórios completos ficam no artefato `lighthouse`.
   - A medição é feita num servidor do GitHub, não na Vercel: a nota de desempenho serve para comparar um PR com a `main`, não como a nota da produção.
 - **Título do PR** (`titulo-pr.yml`, `ferramentas/conferir-titulo.mjs`): no squash, o título vira a mensagem do commit na `main`. Formatos aceitos: `tipo: descrição` (Conventional Commits) e `Página: o que mudou` (conteúdo). Não é check obrigatório; para passar a bloquear, inclua "Título do PR" nos checks do ruleset.
