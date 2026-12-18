@@ -64,7 +64,6 @@ documentos:
     - titulo: Financial Statements
       anos_abertos: false
       anos:
-        - { texto: "2025", link: /documentos/demonstracao-financeira-2025.pdf }
         - { texto: "2024", link: /documentos/demonstracao-financeira-2024.pdf }
         - { texto: "2023", link: /documentos/demonstracao-financeira-2023.pdf }
         - { texto: "2022", link: /documentos/demonstracao-financeira-2022.pdf }
