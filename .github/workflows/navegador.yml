@@ -1,24 +1,14 @@
 # Abre o site gerado (dist/) num navegador de verdade (Chromium), em tela de computador e de celular:
 # acessibilidade (axe, WCAG 2.2 A e AA) em todas as páginas, menu, troca de idioma, Pix, animações e vídeo.
 # Os testes ficam em testes-navegador/ e a configuração em playwright.config.mjs.
-# Não é check obrigatório. PR que só mexe em conteúdo não espera por ele; a execução semanal cobre a main.
+# É check obrigatório da main. Por isso roda em todo PR: check obrigatório que não roda deixa o PR esperando para sempre.
+# PR que não mexe no código do site (ex.: só conteúdo) passa em segundos, sem gerar o site nem abrir o navegador.
 name: Testes de navegador
 
 on:
+  # Sem filtro de paths aqui: quem decide se os testes rodam é o passo "O PR mexe no código do site?".
   pull_request:
     branches: [main]
-    paths:
-      - 'src/components/**'
-      - 'src/layouts/**'
-      - 'src/lib/**'
-      - 'src/pages/**'
-      - 'src/styles/**'
-      - 'testes-navegador/**'
-      - astro.config.mjs
-      - package.json
-      - pnpm-lock.yaml
-      - playwright.config.mjs
-      - .github/workflows/navegador.yml
   schedule:
     # Semanalmente, quarta 09:00 UTC
     - cron: '0 9 * * 3'
@@ -40,35 +30,61 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # 2 commits: o commit de merge do PR e a main, para listar o que o PR muda.
+          fetch-depth: 2
+
+      # Na dúvida (execução semanal, sob demanda ou commit que não é o de merge do PR), os testes rodam.
+      - name: O PR mexe no código do site?
+        id: mudou
+        shell: bash
+        env:
+          EVENTO: ${{ github.event_name }}
+          CODIGO: '^(src/(components|layouts|lib|pages|styles)/|testes-navegador/|(astro\.config\.mjs|package\.json|pnpm-lock\.yaml|playwright\.config\.mjs|\.github/workflows/navegador\.yml)$)'
+        run: |
+          rodar=true
+          if [ "$EVENTO" = pull_request ] && git rev-parse --verify --quiet HEAD^2 > /dev/null; then
+            # --no-renames: arquivo renomeado aparece com o nome antigo e com o novo.
+            arquivos=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            if ! grep -qE "$CODIGO" <<< "$arquivos"; then rodar=false; fi
+          fi
+          echo "rodar=$rodar" >> "$GITHUB_OUTPUT"
+          if [ "$rodar" = false ]; then echo "Este PR não mexe no código do site: os testes de navegador não precisaram rodar." >> "$GITHUB_STEP_SUMMARY"; fi
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.mudou.outputs.rodar == 'true'
         with:
           run_install: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.mudou.outputs.rodar == 'true'
         with:
           node-version-file: .tool-versions
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+        if: steps.mudou.outputs.rodar == 'true'
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.mudou.outputs.rodar == 'true'
         with:
           path: node_modules/.astro
           key: astro-assets-${{ hashFiles('src/assets/**', 'astro.config.mjs', 'pnpm-lock.yaml') }}
           restore-keys: astro-assets-
 
       - run: pnpm run build
+        if: steps.mudou.outputs.rodar == 'true'
 
       # O navegador vem na versão que o Playwright do pnpm-lock.yaml pede.
       - name: Instalar o Chromium
+        if: steps.mudou.outputs.rodar == 'true'
         run: pnpm exec playwright install --with-deps chromium
 
       - run: pnpm run test:navegador
+        if: steps.mudou.outputs.rodar == 'true'
 
       # Relatório com o passo a passo e a tela de cada teste que falhou.
       - name: Guardar o relatório
-        if: failure()
+        if: failure() && steps.mudou.outputs.rodar == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: testes-de-navegador
