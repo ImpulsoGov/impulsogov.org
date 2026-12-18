@@ -8,7 +8,7 @@ import { appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 /** Pastas que entram sozinhas e as extensões aceitas em cada uma.
- *  Precisa bater com as linhas sem dono do .github/CODEOWNERS (testes/merge.test.mjs confere).
+ *  Precisa bater com as linhas sem dono do .github/CODEOWNERS, uma por pasta e extensão (testes/merge.test.mjs confere).
  *  Componentes e estilos ficam de fora: têm código que roda no build e no navegador. */
 export const PERMITIDOS = {
   'src/content/': ['.yaml'],
@@ -20,14 +20,17 @@ export const PERMITIDOS = {
 /** O robô do GitHub Actions, que aprova e liga o merge. */
 export const ROBO = 'github-actions[bot]';
 
-const extensao = (arquivo) => (arquivo.includes('.') ? arquivo.slice(arquivo.lastIndexOf('.')).toLowerCase() : '');
+const extensao = (arquivo) => (arquivo.includes('.') ? arquivo.slice(arquivo.lastIndexOf('.')) : '');
 
 /** Por que um arquivo não pode entrar sozinho (null = pode). */
 export function erroArquivo(arquivo) {
   if (arquivo.includes('..') || arquivo.startsWith('/')) return `caminho estranho: ${arquivo}`;
   const pasta = Object.keys(PERMITIDOS).find((p) => arquivo.startsWith(p));
   if (!pasta) return `${arquivo} pede revisão técnica`;
-  if (!PERMITIDOS[pasta].includes(extensao(arquivo))) return `${arquivo}: tipo de arquivo não aceito em ${pasta}`;
+  const ext = extensao(arquivo);
+  // O CODEOWNERS diferencia maiúsculas de minúsculas: "X.PDF" teria dono e o PR ficaria esperando os mantenedores.
+  if (ext !== ext.toLowerCase() && PERMITIDOS[pasta].includes(ext.toLowerCase())) return `${arquivo}: a extensão precisa estar em minúsculas (${ext.toLowerCase()})`;
+  if (!PERMITIDOS[pasta].includes(ext)) return `${arquivo}: tipo de arquivo não aceito em ${pasta}`;
   return null;
 }
 

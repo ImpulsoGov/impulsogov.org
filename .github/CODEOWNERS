@@ -4,11 +4,19 @@
 # que têm código que roda no build e no navegador de quem visita o site.
 *                       @impulsogov/portal-maintainers
 
-# Conteúdo, imagens, PDFs e vídeos: sem dono.
+# Conteúdo, imagens, PDFs e vídeos: sem dono, um padrão por tipo de arquivo aceito.
+# Qualquer outro tipo de arquivo nessas pastas (ex.: .html, .js) cai na regra de cima e espera os mantenedores.
 # Os PRs de quem está na lista de merge automático que só mexem aqui são aprovados e mergeados pelo workflow
 # .github/workflows/merge-automatico.yml depois que os testes passam.
 # Esta lista precisa bater com PERMITIDOS em ferramentas/avaliar-merge.mjs (testes/merge.test.mjs confere).
-/src/content/
-/src/assets/
-/public/documentos/
-/public/animacoes/
+# O GitHub diferencia maiúsculas de minúsculas aqui: a extensão precisa estar em minúsculas.
+/src/content/**/*.yaml
+/src/assets/**/*.jpg
+/src/assets/**/*.jpeg
+/src/assets/**/*.png
+/src/assets/**/*.webp
+/src/assets/**/*.avif
+/src/assets/**/*.svg
+/public/documentos/**/*.pdf
+/public/animacoes/**/*.mp4
+/public/animacoes/**/*.webm
