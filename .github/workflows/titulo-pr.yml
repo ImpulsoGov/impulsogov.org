@@ -1,0 +1,42 @@
+# Confere o título do PR. No squash, o título vira a mensagem do commit na main.
+# Formatos aceitos (CONTRIBUTING.md): "tipo: descrição" (Conventional Commits) ou "Página: o que mudou".
+# As regras estão em ferramentas/conferir-titulo.mjs, com testes em testes/titulo.test.mjs.
+# Não é check obrigatório: título fora do formato aparece em vermelho no PR, mas não impede o merge.
+name: Título do PR
+
+on:
+  pull_request:
+    branches: [main]
+    # edited: o check roda de novo quando o título é corrigido.
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: titulo-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  conferir:
+    name: Título do PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ferramentas
+            .tool-versions
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .tool-versions
+
+      # O título vai por variável de ambiente: é texto de quem abre o PR e não pode entrar no comando.
+      - name: Conferir o título
+        env:
+          TITULO: ${{ github.event.pull_request.title }}
+        run: node ferramentas/conferir-titulo.mjs

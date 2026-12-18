@@ -23,6 +23,7 @@ Precisa de Node 24 e pnpm (as versões exatas estão em `.tool-versions`; o [mis
 ```sh
 pnpm install --frozen-lockfile
 pnpm run dev        # site em http://localhost:4321
+pnpm lint           # erros de código (oxlint)
 pnpm test           # testes rápidos (conteúdo, arquivos, Pix, regras de segurança)
 pnpm run build      # gera o site em dist/ e confere os tipos e o conteúdo
 pnpm run test:site  # testes do site gerado e links internos
@@ -32,8 +33,8 @@ pnpm run test:site  # testes do site gerado e links internos
 
 1. Abra uma issue antes, se a mudança for grande.
 2. Crie uma branch a partir da `main` e faça uma mudança por PR.
-3. Rode os quatro comandos acima. O CI roda os mesmos e o PR só entra com tudo verde.
-4. Escreva a mensagem de commit em português, no formato [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`fix: ...`, `feat: ...`, `docs: ...`). PRs de conteúdo usam "Página: o que mudou".
+3. Rode os comandos acima. O CI roda os mesmos e o PR só entra com tudo verde.
+4. Escreva a mensagem de commit em português, no formato [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`fix: ...`, `feat: ...`, `docs: ...`). PRs de conteúdo usam "Página: o que mudou". O título do PR segue o mesmo formato (o check "Título do PR" confere).
 5. Mudanças de layout: confira em 1728px, 1440px e 375px de largura, em português e em inglês.
 
 Contribuições de fora passam pela revisão dos mantenedores (`.github/CODEOWNERS`). PRs de primeira contribuição precisam de aprovação para rodar o CI.

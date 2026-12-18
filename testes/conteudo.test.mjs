@@ -35,7 +35,7 @@ test('toda imagem citada existe em src/assets/imagens', () => {
   );
 });
 
-const linksDeDocumento = todos.filter((t) => t.chave === 'link' && /^\/documentos\//.test(t.valor));
+const linksDeDocumento = todos.filter((t) => t.chave === 'link' && t.valor.startsWith('/documentos/'));
 
 test('todo link /documentos/... aponta para um PDF que existe em public/documentos', () => {
   const faltando = linksDeDocumento
