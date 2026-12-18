@@ -76,3 +76,4 @@ Tudo o que está em `public/` vai para o repositório e fica no histórico do Gi
 
 - Sem frameworks de interface: só Astro, TypeScript e CSS. O JavaScript é mínimo (menu, carrossel, acordeão, copiar Pix, pausar animações).
 - O layout do computador foi desenhado em 1728px e é escalado proporcionalmente entre 1200 e 1727px (script no `Base.astro`). Abaixo de 1200px, o layout é o de tablet e celular.
+- O `/llms.txt` (`src/pages/llms.txt.ts`) é um resumo do site para assistentes de IA, gerado do título e da descrição (`seo`) de cada página. Página nova em `PAGINAS` precisa entrar em `COLECAO`, no mesmo arquivo (`testes-site/llms.test.mjs` avisa).
