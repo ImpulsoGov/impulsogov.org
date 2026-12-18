@@ -24,12 +24,12 @@ export default defineConfig({
     sitemap({
       i18n: { defaultLocale: 'pt', locales: { pt: 'pt-BR', en: 'en' } },
       filter: (pagina) => !pagina.includes('/404'),
-      // Acrescenta o "x-default" (versão em português) às alternativas de idioma de cada página
-      // e a data da publicação (lastmod), que o Google usa para decidir quando voltar a ler a página
+      // Acrescenta o "x-default" (versão em português) às alternativas de idioma de cada página.
+      // Sem lastmod: o build não sabe quando cada página mudou, e o Google passa a ignorar a data de um
+      // sitemap em que todas as páginas "mudam" a cada publicação.
       serialize: (item) => {
         const pt = item.links?.find((l) => l.lang === 'pt-BR');
-        const comData = { ...item, lastmod: new Date().toISOString() };
-        return pt ? { ...comData, links: [...item.links, { lang: 'x-default', url: pt.url }] } : comData;
+        return pt ? { ...item, links: [...item.links, { lang: 'x-default', url: pt.url }] } : item;
       },
     }),
   ],
