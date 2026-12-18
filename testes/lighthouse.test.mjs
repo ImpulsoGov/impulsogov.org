@@ -15,10 +15,10 @@ test('Lighthouse mede todas as páginas em português e a página inicial em ing
   assert.deepEqual(medidas, esperadas, 'Página nova ou removida? Atualize a lista "url" em .lighthouserc.json.');
 });
 
-test('Lighthouse: metas das quatro categorias são avisos, não bloqueiam o PR', () => {
+test('Lighthouse: nota abaixo da meta, em qualquer das quatro categorias, reprova o check', () => {
   for (const categoria of ['performance', 'accessibility', 'best-practices', 'seo']) {
     const [nivel, opcoes] = ci.assert.assertions[`categories:${categoria}`] ?? [];
-    assert.equal(nivel, 'warn', `${categoria}: nível`);
+    assert.equal(nivel, 'error', `${categoria}: nível`);
     assert.ok(opcoes?.minScore > 0 && opcoes.minScore <= 1, `${categoria}: meta entre 0 e 1`);
     assert.equal(opcoes.aggregationMethod, 'median', `${categoria}: a meta vale para a mediana das medições`);
   }

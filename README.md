@@ -69,7 +69,7 @@ Todo PR passa por:
 - **Testes e build** (`ci.yml`): `pnpm lint`, `pnpm test`, `pnpm run build` e `pnpm run test:site`. Avisos (`AVISO`) não bloqueiam e aparecem no resumo da execução.
 - **TruffleHog** (`varredura-segredos.yml`): segredos no diff; no histórico inteiro, uma vez por dia.
 - **CodeQL**, **revisão de dependências** e **OpenSSF Scorecard**.
-- **Lighthouse** (`lighthouse.yml`) e **título do PR** (`titulo-pr.yml`): avisam, mas não bloqueiam. O Lighthouse roda só em PR que mexe no código do site.
+- **Lighthouse** (`lighthouse.yml`) e **título do PR** (`titulo-pr.yml`): ficam em vermelho no PR quando reprovam, mas não são checks obrigatórios. O Lighthouse roda só em PR que mexe no código do site e reprova nota abaixo da meta.
 
 A Vercel roda os mesmos testes antes de publicar: se algum falhar, a versão anterior continua no ar.
 
