@@ -68,3 +68,10 @@ jobs:
           elif [ "$ACAO" = "fechar" ] && [ -n "$numero" ]; then
             gh issue close "$numero" --comment "$(cat corpo.md)"
           fi
+
+      # O time acompanha os alertas no Sentry. Sem o secret SENTRY_DSN, o passo não envia nada.
+      - name: Avisar no Sentry
+        if: always() && steps.decisao.outputs.acao == 'abrir'
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: node ferramentas/avisar-sentry.mjs publicacao "Publicação do site falhou" corpo.md

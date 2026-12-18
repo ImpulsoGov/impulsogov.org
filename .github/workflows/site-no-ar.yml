@@ -72,3 +72,12 @@ jobs:
           elif [ -n "$numero" ]; then
             gh issue close "$numero" --comment "A conferência voltou a passar: $execucao"
           fi
+
+      # O time acompanha os alertas no Sentry. Sem o secret SENTRY_DSN, o passo não envia nada.
+      - name: Avisar no Sentry
+        if: always() && steps.conferencia.outcome == 'failure'
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        # Em bloco (|): o título tem ": ", que numa linha só quebraria o YAML e desligaria o workflow inteiro.
+        run: |
+          node ferramentas/avisar-sentry.mjs site-no-ar "Site no ar: conferência falhou" relatorio.txt

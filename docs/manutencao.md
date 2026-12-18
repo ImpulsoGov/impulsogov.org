@@ -81,6 +81,18 @@ Detalhes:
 - **Endereço conferido:** variável do repositório `URL_SITE_NO_AR` (Settings → Secrets and variables → Actions → Variables). Sem ela, vale o endereço da Vercel. **Depois da troca do domínio, crie a variável com `https://www.impulsogov.org`.**
 - **Limites:** o agendador do GitHub pode atrasar alguns minutos e desliga workflows agendados depois de 60 dias sem nenhum commit no repositório (o GitHub avisa por e-mail antes; basta reativar em Actions). A conferência diz se o site responde certo, não mede velocidade.
 
+## Alertas no Sentry
+
+Os alertas "Site no ar: conferência falhou" e "Publicação do site falhou" também vão para o Sentry, além da issue: passo "Avisar no Sentry" dos dois workflows, que chama `ferramentas/avisar-sentry.mjs`.
+
+- **Como ligar:** crie o secret do repositório `SENTRY_DSN` (Settings → Secrets and variables → Actions → Secrets) com o DSN do projeto no Sentry. Sem o secret, nada é enviado.
+- **O que vai:** o título do alerta, o texto do alerta (a lista do que falhou), o link da execução e o commit. O envio sai do GitHub Actions, não do navegador: nenhum dado de quem visita o site.
+- **Agrupamento:** cada alerta tem uma origem fixa (`site-no-ar` ou `publicacao`), e as ocorrências da mesma origem caem no mesmo problema no Sentry. Enquanto o site segue com falha, cada conferência soma uma ocorrência a esse problema. Quando tudo volta ao normal, a issue do GitHub fecha sozinha; no Sentry, o problema é resolvido à mão ou pela resolução automática do projeto.
+- **Se o envio falhar,** a execução mostra um aviso e segue: a issue do GitHub continua sendo o registro do alerta.
+- **O DSN** é só um endereço de envio, não dá acesso de leitura ao Sentry. Fica em secret para ninguém de fora mandar alerta falso. O token de autenticação do Sentry não é usado aqui.
+- **O site não carrega o Sentry.** Pôr o Sentry no navegador de quem visita mudaria a decisão de privacidade descrita em [telemetria](telemetria.md).
+- **Testes:** `testes/sentry.test.mjs`.
+
 ## Voltar atrás uma publicação
 
 1. **Na Vercel (imediato):** no projeto, aba Deployments, escolha a última publicação boa e use "Instant Rollback" (ou "Promote to Production"). O site volta na hora, mas a `main` continua com a mudança: a próxima publicação traz o problema de volta se o passo 2 não for feito.

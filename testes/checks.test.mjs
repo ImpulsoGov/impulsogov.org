@@ -2,8 +2,8 @@
  * Roda sem gerar o site:  pnpm test */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { parse } from 'yaml';
+import { readdirSync, readFileSync } from 'node:fs';
+import { parse, parseDocument } from 'yaml';
 import { caminho } from './util.mjs';
 
 /** Workflow e nome do job (o nome do check no PR) de cada check obrigatório. */
@@ -29,3 +29,11 @@ for (const [arquivo, check] of Object.entries(OBRIGATORIOS)) {
     for (const job of Object.values(workflow.jobs)) assert.equal(job.if, undefined, 'condição "if" no job');
   });
 }
+
+test('todos os workflows são YAML válido', () => {
+  // Workflow com YAML inválido não roda: o GitHub só mostra uma execução "failure" sem nenhum job.
+  for (const arquivo of readdirSync(caminho('.github/workflows')).filter((a) => /\.ya?ml$/.test(a))) {
+    const { errors } = parseDocument(readFileSync(caminho('.github/workflows', arquivo), 'utf8'));
+    assert.deepEqual(errors.map((e) => e.message), [], arquivo);
+  }
+});
