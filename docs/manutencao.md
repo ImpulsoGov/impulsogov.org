@@ -72,6 +72,16 @@ Tudo o que está em `public/` vai para o repositório e fica no histórico do Gi
   2. trocar os links no YAML;
   3. acrescentar no `vercel.json` um redirecionamento de `/documentos/<arquivo>.pdf` para o novo endereço, porque há links antigos divulgados.
 
+## Lint, Lighthouse e título do PR
+
+- **Lint** (`pnpm lint`, oxlint): erros de código nos scripts dos componentes, em `src/lib/`, `ferramentas/` e nos testes. Roda no check "Testes e build" e bloqueia o PR. As regras ficam em `.oxlintrc.json`.
+- **Lighthouse** (`.github/workflows/lighthouse.yml`): mede o site gerado (`dist/`) no modo celular, em desempenho, acessibilidade, boas práticas e SEO.
+  - Roda em PR que mexe no código do site (componentes, layouts, estilos, páginas, `src/lib/`, dependências), toda quarta na `main` e sob demanda. PR que só mexe em conteúdo não espera por ele.
+  - As páginas e as metas ficam em `.lighthouserc.json` (`testes/lighthouse.test.mjs` confere a lista de páginas). Nota abaixo da meta vira aviso e não bloqueia.
+  - As notas aparecem no resumo da execução; os relatórios completos ficam no artefato `lighthouse`.
+  - A medição é feita num servidor do GitHub, não na Vercel: a nota de desempenho serve para comparar um PR com a `main`, não como a nota da produção.
+- **Título do PR** (`titulo-pr.yml`, `ferramentas/conferir-titulo.mjs`): no squash, o título vira a mensagem do commit na `main`. Formatos aceitos: `tipo: descrição` (Conventional Commits) e `Página: o que mudou` (conteúdo). Não é check obrigatório; para passar a bloquear, inclua "Título do PR" nos checks do ruleset.
+
 ## Notas de arquitetura
 
 - Sem frameworks de interface: só Astro, TypeScript e CSS. O JavaScript é mínimo (menu, carrossel, acordeão, copiar Pix, pausar animações).

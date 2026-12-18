@@ -43,7 +43,7 @@ Se a tarefa pedir uma ferramenta que não existe na máquina (Python, ffmpeg, um
 Nunca: `git push` para a `main`, `git push --force`, `git reset --hard`, `git rebase` (nem `gh pr update-branch --rebase`), apagar branches de outras pessoas, ou aprovar/fazer merge de PR.
 
 ## Arquivos fora do fluxo de conteúdo
-Se o pedido exigir mudar um destes, explique que precisa dos mantenedores e pare: `.github/`, `vercel.json`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.tool-versions`, `astro.config.mjs`, `src/config.ts`, `src/content.config.ts`, `src/layouts/`, `src/lib/`, `src/pages/`, `tsconfig.json`, `.claude/`, `CLAUDE.md`, `testes/`, `testes-site/`. Se um teste falhar, corrija o conteúdo, nunca o teste.
+Se o pedido exigir mudar um destes, explique que precisa dos mantenedores e pare: `.github/`, `vercel.json`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.tool-versions`, `astro.config.mjs`, `src/config.ts`, `src/content.config.ts`, `src/layouts/`, `src/lib/`, `src/pages/`, `tsconfig.json`, `.oxlintrc.json`, `.lighthouserc.json`, `.claude/`, `CLAUDE.md`, `testes/`, `testes-site/`. Se um teste falhar, corrija o conteúdo, nunca o teste.
 Mudanças de layout (`src/components/`) e de identidade visual (`src/styles/`) podem ser pedidas por aqui, mas o PR espera a aprovação dos mantenedores: avise a pessoa disso antes de começar. Nelas, mantenha sempre:
 - um só título principal (`<h1>`) por página;
 - contraste de cor suficiente entre texto e fundo (WCAG AA): texto sobre azul, laranja ou verde usa `var(--cor-texto-sobre-cor)`; texto em azul sobre fundo claro usa `var(--cor-azul-texto)`. O teste `testes/contraste.test.mjs` confere as combinações;
@@ -95,6 +95,7 @@ Formulário (de contato, de inscrição ou qualquer outro) precisa de servidor e
 O CI roda estes comandos em todo PR (check "Testes e build"). Localmente são opcionais e só funcionam onde o pnpm está instalado (mantenedores): se `pnpm --version` falhar, não instale nada, deixe a conferência para o CI.
 ```
 pnpm install --frozen-lockfile  # instala as dependências (só se node_modules não existir)
+pnpm lint                       # erros de código nos scripts dos componentes
 pnpm test                       # testes rápidos: arquivos, conteúdo, PDFs, Pix
 pnpm run build                  # gera o site final em dist/ (valida os arquivos de conteúdo)
 pnpm run test:site              # testes do site gerado + links internos

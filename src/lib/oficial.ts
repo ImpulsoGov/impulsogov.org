@@ -31,6 +31,7 @@ const REDIRECIONADOR = /^\/(redirect|redir|safety\/go|linkshim)(\/|$)/i;
  *  ou começo com // ou \); o resto passa. O que vira link de verdade passa ainda por erroLink, mais rígida. */
 export function erroDestino(valor: string): string | null {
   // O navegador ignora espaço e caractere de controle nas pontas, e tabulação e quebra de linha em qualquer lugar.
+  // oxlint-disable-next-line no-control-regex -- os caracteres de controle são justamente o que esta linha tira
   const v = valor.replace(/[\t\n\r]/g, '').replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, '');
   // "//site.com" e "/\site.com" parecem caminho do próprio site, mas o navegador abre outro site.
   if (/^[/\\]{2}|^\\/.test(v)) return 'endereço que começa com // ou \\ abre outro site';
