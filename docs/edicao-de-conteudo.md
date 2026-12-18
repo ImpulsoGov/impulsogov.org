@@ -51,7 +51,7 @@ Abra o Claude Code na pasta do site e peça em português, do seu jeito ("troque
   - nada de print de tela: mande o arquivo original, com pelo menos 2 vezes a largura em que aparece na tela (menor que isso fica borrado);
   - toda foto tem uma **descrição** (`descricao:`) no idioma da página, lida por pessoas cegas e pelo Google: escreva o que a foto mostra. Só forma, ícone ou desenho de fundo fica sem descrição.
 - **Dados pessoais:** o site e o repositório são públicos. Nada de CPF, telefone ou e-mail pessoal; contato é sempre institucional. Foto e nome de pessoas só com autorização delas.
-- **Documentos (PDF):** até 15 MB. PDFs já publicados não são apagados nem renomeados (há links externos para eles).
+- **Documentos (PDF):** até 15 MB, sem proteção por senha, formulário ou anexo dentro do arquivo (os testes recusam). PDFs já publicados não são apagados nem renomeados (há links externos para eles).
 - **Animações** (vídeos em `public/animacoes/`): mande o vídeo para o time de tecnologia, que converte para os formatos do site. Nada de GIF.
 
 ## O que precisa do time de tecnologia
