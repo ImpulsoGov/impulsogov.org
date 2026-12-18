@@ -1,6 +1,6 @@
 # Telemetria (Mixpanel)
 
-O site em produção conta visitas e cliques com o [Mixpanel](https://mixpanel.com), sem guardar nada no navegador de quem visita e sem dado pessoal. Este guia explica como funciona, a decisão de privacidade, os eventos e como configurar.
+O site em produção conta visitas e cliques, mede a velocidade das páginas e registra erros de script com o [Mixpanel](https://mixpanel.com), sem guardar nada no navegador de quem visita e sem dado pessoal. Este guia explica como funciona, a decisão de privacidade, os eventos e como configurar.
 
 ## Como funciona
 
@@ -8,6 +8,8 @@ O site em produção conta visitas e cliques com o [Mixpanel](https://mixpanel.c
 |---|---|
 | `src/lib/telemetria.ts` | Regras sem navegador: quando liga, configuração do SDK, limpeza da URL, lista de propriedades permitidas e catálogo tipado de eventos. Coberto por `testes/telemetria.test.mjs`. |
 | `src/lib/telemetria-navegador.ts` | Parte que roda no navegador. **Único arquivo que importa o SDK** (`mixpanel-browser`); o teste reprova import em qualquer outro lugar. |
+| `src/lib/medidas.ts` | Contas das medidas de velocidade (LCP, CLS, INP, TTFB) e o evento de erro de script, sem navegador. Coberto por `testes/medidas.test.mjs`. |
+| `src/lib/medidas-navegador.ts` | Observa o navegador para as medidas e os erros. Só é chamado por `telemetria-navegador.ts`. |
 | `src/components/comum/Telemetria.astro` | Leva o token e o script para a página. Só entra no HTML quando a telemetria está ligada. |
 | `src/layouts/Base.astro` | Decide, no build, se a página leva o componente. |
 
@@ -16,6 +18,8 @@ O site em produção conta visitas e cliques com o [Mixpanel](https://mixpanel.c
 - **Nada de terceiros no HTML:** nenhum `<script src>` aponta para fora do site; o teste "sem recursos de terceiros" continua valendo. O SDK core nunca baixa módulos extras da CDN do Mixpanel.
 - **Um listener só:** um único `click` na página inteira. Os componentes marcam o elemento com `data-evento` (e `data-evento-*` para as propriedades); e-mail, WhatsApp, PDF, link externo e vídeo são deduzidos do próprio link.
 - **Envio:** cada evento sai na hora por `navigator.sendBeacon`, que chega mesmo quando o clique leva para outra página.
+- **Velocidade das páginas:** o navegador de quem visita mede o LCP (quando o maior elemento da primeira tela aparece), o CLS (quanto a página "pula" enquanto carrega), o INP (demora para responder a um clique ou toque) e o TTFB (tempo até o primeiro byte). O resultado sai num evento só, quando a página sai da tela (troca de aba, fechamento ou navegação). São as mesmas medidas do Lighthouse, mas de visitas reais, em vez de uma máquina de teste.
+- **Erros de script:** erro num script do próprio site, ou promessa rejeitada sem tratamento, vira um evento, com no máximo três por página aberta.
 - **"Não rastrear":** com Do Not Track ou Global Privacy Control ligados no navegador, o SDK nem é baixado. O SDK também respeita o Do Not Track (`ignore_dnt: false`).
 
 O build sempre gera o arquivo do SDK em `/_astro/`, com ou sem a variável. Sem a telemetria ligada, nenhuma página aponta para ele.
@@ -31,6 +35,7 @@ O site é aberto a qualquer pessoa e não tem banner de consentimento. Por isso 
 - **URL limpa:** a URL enviada (`$current_url`) vai sem query string e sem fragmento; só os parâmetros `utm_*` ficam. Na página 404, vai o endereço da 404, nunca o que a pessoa digitou.
 - **Lista de permissão:** um filtro (`on_track`) descarta, logo antes do envio, toda propriedade fora de `PROPRIEDADES_PERMITIDAS`. Saem: sistema, navegador, tamanho da tela, URL limpa, domínio de origem (`$referring_domain`), `utm_*` e as propriedades do catálogo. Não saem: referência completa, palavra de busca, IDs de clique de anúncio (`gclid`, `fbclid`...).
 - **Eventos sem dado pessoal:** e-mail e WhatsApp viram só o canal; link externo vira só o domínio; PDF vira o nome do arquivo, que é público.
+- **Medidas e erros sem conteúdo da página:** as medidas de velocidade são só números. Do erro de script saem a classe do erro (ex.: `TypeError`), o arquivo do site e a linha; **a mensagem e a pilha do erro nunca saem**, porque podem trazer um valor que estava na página. Erro vindo de extensão do navegador ou de outro site é descartado.
 
 **Consequência aceita:** o Mixpanel não distingue visitantes. Cada página aberta conta como uma "pessoa" nova; não há contagem de visitantes únicos nem de quem volta. Os relatórios devem usar **total de eventos**, não usuários únicos.
 
@@ -50,6 +55,10 @@ Nomes em `snake_case`, verbo no passado. Todo evento leva também os `utm_*` da 
 | `external_link_clicked` | `domain` | Clique em link para outro site (exceto vídeo, e-mail e WhatsApp). |
 | `video_opened` | `video` (ID do vídeo no YouTube) | Clique na capa de um vídeo que abre na página. |
 | `language_switched` | `from`, `to` | Troca de idioma pelo seletor do cabeçalho. |
+| `web_vitals_measured` | `page`, `language`, `lcp`, `inp` e `ttfb` (milissegundos), `cls` (sem unidade). Medida que o navegador não oferece fica de fora; `inp` só existe se a pessoa clicou, tocou ou digitou. | Uma vez por página aberta, quando ela sai da tela. |
+| `script_failed` | `page`, `kind` (`error` ou `promise`), `error` (classe do erro), `file` (caminho do script no site; vazio em `promise`), `line` | Erro num script do site ou promessa rejeitada sem tratamento. No máximo três por página aberta. |
+
+**Como ler as medidas:** o Google considera boa a página com LCP até 2.500 ms, INP até 200 ms e CLS até 0,1, olhando o percentil 75 das visitas (não a média). Quem fecha a página antes de o SDK chegar (primeiros segundos) não entra na conta, e o Safari não mede o CLS. Os valores seguem as definições de [web.dev/vitals](https://web.dev/articles/vitals), calculados em `src/lib/medidas.ts`, sem a biblioteca `web-vitals`: casos raros que ela trata (página restaurada do cache de voltar/avançar, página pré-carregada) não são tratados aqui.
 
 Um mesmo clique pode gerar dois eventos: botão que aponta para PDF gera `cta_clicked` e `document_downloaded`; botão de WhatsApp gera `cta_clicked` e `contact_clicked`.
 

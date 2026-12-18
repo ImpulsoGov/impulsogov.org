@@ -4,7 +4,8 @@
 
 // ── Catálogo de eventos ─────────────────────────────────────────────────
 // Nomes em snake_case, verbo no passado (ação concluída). Nenhum dado pessoal nas propriedades:
-// só endereço da página (sem query string), idioma, textos e destinos públicos do próprio site.
+// só endereço da página (sem query string), idioma, textos e destinos públicos do próprio site,
+// tempos de carregamento e, nos erros de script, a classe do erro, o arquivo e a linha (nunca a mensagem).
 export type EventoTelemetria =
   | { nome: 'page_viewed'; propriedades: { page: string; language: string } }
   | { nome: 'cta_clicked'; propriedades: { label: string; destination: string } }
@@ -13,7 +14,9 @@ export type EventoTelemetria =
   | { nome: 'document_downloaded'; propriedades: { file: string } }
   | { nome: 'external_link_clicked'; propriedades: { domain: string } }
   | { nome: 'video_opened'; propriedades: { video: string } }
-  | { nome: 'language_switched'; propriedades: { from: string; to: string } };
+  | { nome: 'language_switched'; propriedades: { from: string; to: string } }
+  | { nome: 'web_vitals_measured'; propriedades: { page: string; language: string; lcp?: number; cls?: number; inp?: number; ttfb?: number } }
+  | { nome: 'script_failed'; propriedades: { page: string; kind: 'error' | 'promise'; error: string; file: string; line: number } };
 
 export type NomeEvento = EventoTelemetria['nome'];
 export type CanalContato = 'email' | 'whatsapp' | 'menu';
@@ -27,6 +30,8 @@ export const NOMES_EVENTOS: readonly NomeEvento[] = [
   'external_link_clicked',
   'video_opened',
   'language_switched',
+  'web_vitals_measured',
+  'script_failed',
 ];
 
 /** Eventos que um componente pode pedir pelo atributo data-evento (os outros o código deduz do link). */
@@ -124,6 +129,7 @@ const PROPRIEDADES_DO_SDK = [
 /** Propriedades dos eventos do catálogo. */
 const PROPRIEDADES_DOS_EVENTOS = [
   'page', 'language', 'label', 'destination', 'channel', 'file', 'domain', 'video', 'from', 'to',
+  'lcp', 'cls', 'inp', 'ttfb', 'kind', 'error', 'line',
 ] as const;
 export const PROPRIEDADES_PERMITIDAS: ReadonlySet<string> = new Set([
   ...PROPRIEDADES_DO_SDK,
