@@ -14,6 +14,7 @@ Guia para os mantenedores do repositório: dependências, proteção da `main`, 
 ## Acesso e aprovação
 
 - **Repositório público**, com secret scanning, push protection e alertas do Dependabot ligados.
+- **PR só de colaboradores:** a opção fica em Settings → General → Pull requests. Quem é de fora sugere por issue.
 - **Proteção da `main`** (ruleset "Proteção da main"):
   - só entra por PR, com 1 aprovação de code owner (`.github/CODEOWNERS`);
   - os checks "Testes e build" e "TruffleHog" precisam estar verdes;

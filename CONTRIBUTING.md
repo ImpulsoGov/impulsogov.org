@@ -6,11 +6,13 @@ Este é o código do site institucional da [ImpulsoGov](https://www.impulsogov.o
 
 ## O que aceitamos
 
+Sugestões de quem é de fora chegam por issue: só colaboradores do repositório abrem PR (veja "Como abrir um PR").
+
 - Correção de erro no site (algo quebrado, link errado, comportamento inesperado).
 - Acessibilidade: qualquer barreira para quem usa teclado, leitor de tela, zoom ou tem baixa visão.
 - Desempenho, segurança, testes e documentação.
 
-## O que não aceitamos por PR externo
+## O que não aceitamos de fora
 
 - **Textos, fotos, logos e identidade visual:** são decididos pela equipe da ImpulsoGov. Viu um erro de conteúdo? Abra uma issue "Erro no site".
 - **Novas bibliotecas** sem conversa prévia numa issue: o site é estático e tem poucas dependências de propósito.
@@ -30,13 +32,15 @@ pnpm run test:site  # testes do site gerado e links internos
 
 ## Como abrir um PR
 
+O GitHub só deixa colaboradores deste repositório abrirem PR. Se você é de fora, abra uma issue "Erro no site" ou "Sugestão técnica"; se a mudança fizer sentido, os mantenedores a fazem ou combinam o acesso com você. Para colaboradores:
+
 1. Abra uma issue antes, se a mudança for grande.
 2. Crie uma branch a partir da `main` e faça uma mudança por PR.
 3. Rode os quatro comandos acima. O CI roda os mesmos e o PR só entra com tudo verde.
 4. Escreva a mensagem de commit em português, no formato [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`fix: ...`, `feat: ...`, `docs: ...`). PRs de conteúdo usam "Página: o que mudou".
 5. Mudanças de layout: confira em 1728px, 1440px e 375px de largura, em português e em inglês.
 
-Contribuições de fora passam pela revisão dos mantenedores (`.github/CODEOWNERS`). PRs de primeira contribuição precisam de aprovação para rodar o CI.
+Todo PR passa pela revisão dos mantenedores (`.github/CODEOWNERS`), menos os de conteúdo que entram pelo merge automático (veja [docs/manutencao.md](docs/manutencao.md)).
 
 ## Regras do projeto
 
@@ -48,7 +52,7 @@ As regras de código, acessibilidade e conteúdo estão em [docs/](docs/) e no [
 
 ## Licença das contribuições
 
-O repositório não tem licença aberta: todos os direitos são da ImpulsoGov (veja [LICENSE](LICENSE)). Ao abrir um PR, você concorda com os termos de contribuição descritos lá.
+O repositório não tem licença aberta: todos os direitos são da ImpulsoGov (veja [LICENSE](LICENSE)). Ao enviar uma contribuição (PR ou issue com código), você concorda com os termos de contribuição descritos lá.
 
 ## Segurança
 
@@ -62,4 +66,4 @@ Este projeto segue o [Código de Conduta](CODE_OF_CONDUCT.md).
 
 ## English summary
 
-This is the source of the ImpulsoGov website, a Brazilian nonprofit working with public primary health care data. We welcome bug fixes, accessibility, performance, security, test and documentation improvements. Content, photos and brand are decided by ImpulsoGov's team and are not accepted from outside contributors; please open an issue instead. To run it locally: `pnpm install --frozen-lockfile && pnpm run dev`. Run `pnpm test`, `pnpm run build` and `pnpm run test:site` before opening a PR. Report security issues privately as described in [SECURITY.md](SECURITY.md). The repository is not open source: all rights are reserved (see [LICENSE](LICENSE)); by opening a pull request you agree to the contribution terms described there.
+This is the source of the ImpulsoGov website, a Brazilian nonprofit working with public primary health care data. We welcome suggestions for bug fixes, accessibility, performance, security, test and documentation improvements. Only repository collaborators can open pull requests: if you are an outside contributor, please open an issue. Content, photos and brand are decided by ImpulsoGov's team. To run it locally: `pnpm install --frozen-lockfile && pnpm run dev`. Collaborators run `pnpm test`, `pnpm run build` and `pnpm run test:site` before opening a PR. Report security issues privately as described in [SECURITY.md](SECURITY.md). The repository is not open source: all rights are reserved (see [LICENSE](LICENSE)); by submitting a contribution (a pull request or an issue with code) you agree to the contribution terms described there.
