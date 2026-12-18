@@ -50,6 +50,7 @@ Detalhes:
 - **Projeto:** ligado a este repositório. Cada PR ganha uma prévia aberta, sem login, com `noindex`; cada merge na `main` publica em produção.
 - **Build:** framework Astro, saída `dist` (`vercel.json`). O comando roda os testes rápidos, gera o site e roda os testes do site gerado: se um teste falhar, a Vercel não publica e a versão anterior continua no ar. O `vercel.json` também guarda os redirecionamentos dos endereços do site antigo e os cabeçalhos de segurança.
 - **Domínio:** `src/config.ts` (`URL_DO_SITE`). Ele é usado no sitemap, no canonical, no hreflang e nos links de compartilhamento.
+- **Telemetria (Mixpanel):** variável `PUBLIC_MIXPANEL_TOKEN`, só no ambiente Production. Sem ela, o site funciona igual e não envia nada. Passo a passo e decisão de privacidade em [telemetria](telemetria.md).
 - **Indexação:** só a produção é indexável; prévias (`VERCEL_ENV=preview`) e a 404 pedem para não indexar (`siteIndexavel`, coberta por teste). A variável `SITE_INDEXAVEL=true|false` força o valor, se precisar.
 
 ## Voltar atrás uma publicação

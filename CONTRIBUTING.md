@@ -14,7 +14,7 @@ Este é o código do site institucional da [ImpulsoGov](https://www.impulsogov.o
 
 - **Textos, fotos, logos e identidade visual:** são decididos pela equipe da ImpulsoGov. Viu um erro de conteúdo? Abra uma issue "Erro no site".
 - **Novas bibliotecas** sem conversa prévia numa issue: o site é estático e tem poucas dependências de propósito.
-- **Formulários, rastreadores ou scripts de terceiros:** o site não coleta dados de quem o visita.
+- **Formulários, rastreadores ou scripts de terceiros:** o site não coleta dados pessoais de quem o visita. A única medição é a contagem anônima de visitas e cliques descrita em [docs/telemetria.md](docs/telemetria.md), sem cookie e sem IP.
 
 ## Como rodar no seu computador
 
