@@ -24,10 +24,12 @@ Guia para os mantenedores do repositório: dependências, proteção da `main`, 
 - **Valores oficiais** (`src/lib/oficial.ts`): chave e nome do recebedor do Pix, número do WhatsApp, domínio dos e-mails e lista de sites para onde o conteúdo pode apontar. O build e os testes reprovam conteúdo que fuja deles. Mudar a conta do Pix ou apontar para um site novo é uma mudança neste arquivo, com revisão.
 - **Quem edita o conteúdo** entra como colaborador externo, com permissão Write só neste repositório: `gh api -X PUT repos/ImpulsoGov/impulsogov.org/collaborators/<usuario> -f permission=push`.
 - **Fluxo do Claude para conteúdo:** `CLAUDE.md` (edição de conteúdo), `.claude/rules/layout.md` (desenho das páginas), `.claude/tecnologia.md` (mudanças técnicas, lido só para quem está no time `portal-maintainers`), `.claude/commands/` e as permissões em `.claude/settings.json`. Nesse fluxo ficam bloqueados:
-  - push na `main`, force push, rebase e merge;
-  - adicionar ou atualizar bibliotecas.
+  - push na `main`, force push, rebase, merge e aprovação de PR;
+  - `npm` e `npx` (o projeto usa só o pnpm).
 
-  Esses bloqueios de comando valem para qualquer pessoa que abra o Claude na pasta do repositório, também para o time de tecnologia. A edição de arquivos técnicos não é bloqueada em `.claude/settings.json`: para quem não está no time `portal-maintainers`, o `CLAUDE.md` manda o Claude não mexer neles; e todo PR com arquivo técnico espera a aprovação do time (CODEOWNERS e proteção da `main`), seja quem for que o abriu.
+  Esses bloqueios de comando valem para qualquer pessoa que abra o Claude na pasta do repositório, também para o time de tecnologia.
+
+  Adicionar, atualizar ou remover biblioteca (`pnpm add`, `pnpm update`, `pnpm remove`) não é bloqueado: o Claude Code pede a confirmação da pessoa antes de cada comando (lista `ask`). Só o time de tecnologia pede isso ao Claude, porque `package.json` e `pnpm-lock.yaml` são arquivos técnicos. As travas de instalação do `pnpm-workspace.yaml` continuam valendo. A edição de arquivos técnicos não é bloqueada em `.claude/settings.json`: para quem não está no time `portal-maintainers`, o `CLAUDE.md` manda o Claude não mexer neles; e todo PR com arquivo técnico espera a aprovação do time (CODEOWNERS e proteção da `main`), seja quem for que o abriu.
 
 ## Merge automático
 
