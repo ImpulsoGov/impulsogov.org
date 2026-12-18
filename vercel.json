@@ -24,7 +24,7 @@
     { "source": "/s/:arquivo*", "destination": "/transparencia/", "permanent": false }
   ],
   "rewrites": [
-    { "source": "/en/:caminho*", "destination": "/en/404/" }
+    { "source": "/en/:caminho*/", "destination": "/en/404/" }
   ],
   "headers": [
     {
