@@ -56,4 +56,4 @@ Abra o Claude Code na pasta do site e peça em português, do seu jeito ("troque
 
 ## O que precisa dos mantenedores
 
-Cores, fontes e tamanhos (`src/styles/identidade.css`), desenho das páginas, endereços das páginas, PDFs acima de 15 MB, conversão de vídeos e GIFs, formulários e outros elementos com interação, e qualquer configuração. O Claude avisa quando um pedido cai aqui.
+Cores, fontes e tamanhos (`src/styles/identidade.css`), desenho das páginas, endereços das páginas, PDFs acima de 15 MB, conversão de vídeos e GIFs, formulários e outros elementos com interação, e qualquer configuração. O Claude avisa quando um pedido cai aqui e, se você quiser, escreve o texto do pedido para você enviar.
