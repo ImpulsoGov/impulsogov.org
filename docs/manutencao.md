@@ -57,6 +57,15 @@ Detalhes:
 - **Content-Security-Policy:** fica em `src/csp.ts` e vai num `<meta>` de cada página. O Astro calcula o hash de cada script e `<style>` do build, e um script que não veio do build não roda. Para usar um site externo novo (vídeo, analytics), acrescente a origem em `ORIGENS_EXTERNAS`. Script com `is:inline` precisa do hash à mão em `scriptDirective.hashes` (exemplo: `src/lib/escala.ts`). O `testes-site` confere se cada script inline tem hash. O Astro põe o `<meta>` no fim do `<head>`; o que vem antes dele (título, descrição, JSON-LD) não é protegido pela política, mas é texto escapado pelo Astro. `frame-ancestors` não funciona em `<meta>`: o `X-Frame-Options: DENY` do `vercel.json` cobre isso. A CSP não vale no `pnpm run dev`; confira com `pnpm run build && pnpm run preview`.
 - **Indexação:** só a produção é indexável; prévias (`VERCEL_ENV=preview`) e a 404 pedem para não indexar (`siteIndexavel`, coberta por teste). A variável `SITE_INDEXAVEL=true|false` força o valor, se precisar.
 
+## Site no ar
+
+`.github/workflows/site-no-ar.yml` e `ferramentas/conferir-no-ar.mjs` acessam o site publicado a cada 30 minutos (e sob demanda, em Actions → Site no ar → Run workflow). Os testes do repositório olham o site gerado (`dist/`); cabeçalhos, redirecionamentos e status só existem depois de publicado.
+
+- **O que confere:** todas as páginas nos dois idiomas (status 200, idioma, Content-Security-Policy e cabeçalhos de segurança), as duas páginas de erro (status e idioma), cada redirecionamento de endereço fixo do `vercel.json`, `robots.txt`, sitemap, `llms.txt`, `security.txt`, um PDF e a regra de indexação (o domínio oficial sem `noindex`; qualquer outro endereço com).
+- **Quando falha:** abre a issue "Site no ar: conferência falhou" com a lista do que falhou, e o GitHub avisa por e-mail quem acompanha o repositório. Enquanto o problema continua, a mesma issue é atualizada; quando a conferência volta a passar, a issue é fechada sozinha. Erro passageiro do servidor é tentado três vezes antes de contar como falha.
+- **Endereço conferido:** variável do repositório `URL_SITE_NO_AR` (Settings → Secrets and variables → Actions → Variables). Sem ela, vale o endereço da Vercel. **Depois da troca do domínio, crie a variável com `https://www.impulsogov.org`.**
+- **Limites:** o agendador do GitHub pode atrasar alguns minutos e desliga workflows agendados depois de 60 dias sem nenhum commit no repositório (o GitHub avisa por e-mail antes; basta reativar em Actions). A conferência diz se o site responde certo, não mede velocidade.
+
 ## Voltar atrás uma publicação
 
 1. **Na Vercel (imediato):** no projeto, aba Deployments, escolha a última publicação boa e use "Instant Rollback" (ou "Promote to Production"). O site volta na hora, mas a `main` continua com a mudança: a próxima publicação traz o problema de volta se o passo 2 não for feito.

@@ -73,10 +73,12 @@ Todo PR passa por:
 
 A Vercel roda os mesmos testes antes de publicar: se algum falhar, a versão anterior continua no ar.
 
+Depois de publicado, o workflow **Site no ar** (`site-no-ar.yml`) acessa o site a cada 30 minutos e confere páginas, redirecionamentos e cabeçalhos de segurança. Se falhar, abre uma issue.
+
 ## Documentação
 
 - [Edição de conteúdo](docs/edicao-de-conteudo.md): como pedir e publicar mudanças de texto, imagem, PDF e vídeo.
-- [Manutenção](docs/manutencao.md): dependências, proteção da `main`, merge automático, publicação, rollback e arquivos grandes.
+- [Manutenção](docs/manutencao.md): dependências, proteção da `main`, merge automático, publicação, conferência do site no ar, rollback e arquivos grandes.
 - [Telemetria](docs/telemetria.md): o que o site mede com o Mixpanel, a decisão de privacidade, o catálogo de eventos e como configurar na Vercel.
 - [CLAUDE.md](CLAUDE.md): regras que o Claude Code segue neste repositório.
 
