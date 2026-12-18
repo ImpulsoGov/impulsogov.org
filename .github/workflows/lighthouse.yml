@@ -1,5 +1,5 @@
 # Mede o site gerado (dist/) com o Lighthouse: desempenho, acessibilidade, boas práticas e SEO, no modo celular.
-# As páginas e as metas estão em .lighthouserc.json. Nota abaixo da meta vira aviso, não falha:
+# As páginas e as metas estão em .lighthouserc.json. Nota abaixo da meta reprova este check:
 # o resultado fica no resumo da execução e os relatórios completos, no artefato "lighthouse".
 # Não é check obrigatório. PR que só mexe em conteúdo não espera por ele; a medição semanal cobre a main.
 name: Lighthouse
