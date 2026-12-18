@@ -134,7 +134,7 @@ Todo commit precisa de assinatura verificada pelo GitHub. Sem ela, o PR de conte
    - `git config --global gpg.format ssh`
    - `git config --global user.signingkey "$HOME/.ssh/id_ed25519.pub"`
    - `git config --global commit.gpgsign true`
-5. **E-mail:** o `git config user.email` precisa ser um e-mail confirmado na conta do GitHub da pessoa. Confira com `gh api user/emails --jq '.[] | select(.verified) | .email'`. Se não estiver na lista, peça para ela adicionar e confirmar o e-mail em github.com/settings/emails.
+5. **E-mail:** o `git config user.email` precisa ser um e-mail confirmado na conta do GitHub da pessoa. Peça para a pessoa abrir github.com/settings/emails e conferir se esse e-mail aparece ali sem o aviso "Unverified"; se não aparecer, ela adiciona e confirma pelo link que chega por e-mail. Depois do primeiro envio, confirme pelo GitHub: `gh api repos/ImpulsoGov/impulsogov.org/commits/<sha> --jq .commit.verification.verified` precisa responder `true`.
 
 **Se o PR já tem commits sem assinatura** (o `/abrir-pr` avisa): não reescreva a branch (nada de rebase nem envio forçado). Faça a configuração acima e refaça o pedido numa branch nova:
 1. `git switch main`, `git pull` e `git switch -c <nome-da-branch-antiga>-assinada`;
