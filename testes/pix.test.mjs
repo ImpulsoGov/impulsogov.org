@@ -63,7 +63,7 @@ test('recebedor: recusa código com a chave oficial e mais uma conta escondida',
     const codigo = montar(PIX_OFICIAL.chave, PIX_OFICIAL.nome, opcoes);
     assert.notDeepEqual(errosRecebedorPix(codigo), [], caso);
   }
-  // A descrição (subcampo 02) faz parte do Pix comum e continua aceita.
+  // A descrição (subcampo 02) faz parte do Pix comum e é aceita.
   assert.deepEqual(errosRecebedorPix(montar(PIX_OFICIAL.chave, PIX_OFICIAL.nome, { conta: oficial + campo('02', 'Doacao') })), []);
 });
 
