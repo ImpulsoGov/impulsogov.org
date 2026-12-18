@@ -64,7 +64,7 @@ const tamanhoLogo = (arquivo: string) => LOGOS[arquivo.split('/').pop()!.replace
         <p class="texto" set:html={formatar(r.texto)} />
         <div class:list={['relatorio-atual', idioma === 'en' && 'relatorio-atual--en']}>
           <p>{r.atual.titulo}</p>
-          <Botao texto={r.atual.botao.texto} href={href(r.atual.botao.link)} cor="escuro" hover="azul" peso="medio" rotulo={textoSimples(r.atual.titulo)} rotuloPendente={pend} />
+          <Botao texto={r.atual.botao.texto} href={href(r.atual.botao.link)} cor="escuro" hover="azul" rotulo={textoSimples(r.atual.titulo)} rotuloPendente={pend} />
         </div>
         <div class="lista-relatorios">
           {r.anteriores.map((rel, i) => (

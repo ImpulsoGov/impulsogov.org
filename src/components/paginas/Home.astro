@@ -110,7 +110,7 @@ const estiloLogo = (arquivo: string) => {
         <p class="produto__marca"><span class="produto__icone"><Image src={imagem('comum/icone-portal-impulso')} alt="" /></span>{d.portal.marca}</p>
         <h2 set:html={formatar(d.portal.titulo)} />
         <p class="texto" set:html={formatar(d.portal.texto)} />
-        <Botao texto={d.portal.botao.texto} href={href(d.portal.botao.link)} cor="azul-claro" hover="escuro" peso="medio" class="botao--cta botao--letra-preta" rotulo={textoSimples(d.portal.titulo)} rotuloPendente={a11y.pendente} />
+        <Botao texto={d.portal.botao.texto} href={href(d.portal.botao.link)} cor="azul-claro" hover="escuro" class="botao--cta botao--letra-preta" rotulo={textoSimples(d.portal.titulo)} rotuloPendente={a11y.pendente} />
       </div>
       <Animacao class="home-portal__video" nome="home-portal" descricao={d.portal.animacao.descricao} largura={1170} {...anim} />
     </div>
@@ -134,7 +134,7 @@ const estiloLogo = (arquivo: string) => {
       <div class="home-mensagem__texto">
         <h2 class="titulo" set:html={formatar(d.mensagem.titulo)} />
         <p class="texto" set:html={formatar(d.mensagem.texto)} />
-        <Botao texto={d.mensagem.botao.texto} href={href(d.mensagem.botao.link)} cor="escuro" hover="verde" peso="medio" class="botao--cta" rotulo={textoSimples(d.mensagem.titulo)} rotuloPendente={a11y.pendente} />
+        <Botao texto={d.mensagem.botao.texto} href={href(d.mensagem.botao.link)} cor="escuro" hover="verde" class="botao--cta" rotulo={textoSimples(d.mensagem.titulo)} rotuloPendente={a11y.pendente} />
       </div>
       <Animacao class="home-mensagem__video" nome="home-mensagem" descricao={d.mensagem.animacao.descricao} largura={1000} {...anim} />
     </div>
