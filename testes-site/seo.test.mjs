@@ -58,3 +58,8 @@ test('sitemap traz cada página uma vez, com as versões nos dois idiomas e o x-
     }
   }
 });
+
+test('sitemap não informa data de alteração (lastmod) que o build não conhece', () => {
+  // A hora do build em todas as páginas diria ao Google que o site inteiro muda a cada publicação.
+  assert.doesNotMatch(readFileSync(caminho('dist/sitemap-0.xml'), 'utf8'), /<lastmod>/);
+});
