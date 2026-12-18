@@ -41,6 +41,7 @@ pnpm run dev            # http://localhost:4321
 | `pnpm run dev` | Servidor local com recarga automática |
 | `pnpm run build` | `astro check` e site estático em `dist/` |
 | `pnpm run preview` | Serve o `dist/`, igual à produção |
+| `pnpm lint` | Erros de código (oxlint) nos scripts, ferramentas e testes |
 | `pnpm test` | Testes rápidos, sem gerar o site (conteúdo, arquivos, Pix, segurança, configuração) |
 | `pnpm run test:site` | Testes do site gerado (SEO, acessibilidade, sitemap, redirecionamentos, links internos) |
 | `pnpm versions:check` | Versões iguais em `.tool-versions`, `package.json` e workflows |
@@ -65,9 +66,10 @@ docs/                   guias de edição de conteúdo e de manutenção
 
 Todo PR passa por:
 
-- **Testes e build** (`ci.yml`): `pnpm test`, `pnpm run build` e `pnpm run test:site`. Avisos (`AVISO`) não bloqueiam e aparecem no resumo da execução.
+- **Testes e build** (`ci.yml`): `pnpm lint`, `pnpm test`, `pnpm run build` e `pnpm run test:site`. Avisos (`AVISO`) não bloqueiam e aparecem no resumo da execução.
 - **TruffleHog** (`varredura-segredos.yml`): segredos no diff; no histórico inteiro, uma vez por dia.
 - **CodeQL**, **revisão de dependências** e **OpenSSF Scorecard**.
+- **Lighthouse** (`lighthouse.yml`) e **título do PR** (`titulo-pr.yml`): avisam, mas não bloqueiam. O Lighthouse roda só em PR que mexe no código do site.
 
 A Vercel roda os mesmos testes antes de publicar: se algum falhar, a versão anterior continua no ar.
 
@@ -80,7 +82,7 @@ A Vercel roda os mesmos testes antes de publicar: se algum falhar, a versão ant
 
 ## Contribuindo
 
-Correções de erro, acessibilidade, desempenho, segurança e testes são bem-vindas. Leia o [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de Conduta](CODE_OF_CONDUCT.md) antes de abrir um PR.
+Sugestões de correção de erro, acessibilidade, desempenho, segurança e testes são bem-vindas, por issue: só colaboradores do repositório abrem PR. Leia o [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de Conduta](CODE_OF_CONDUCT.md) antes.
 
 ## Segurança
 

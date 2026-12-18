@@ -5,8 +5,9 @@
  * - Só começa a tocar quando aparece na tela (economiza internet).
  * - A imagem parada (poster) só é baixada quando o vídeo está perto de aparecer,
  *   e abaixo de 1200px vem numa versão menor (deixa a página abrir mais rápido).
- * - Com "prioridade" (vídeo no topo da página), o poster é pedido junto com o HTML: é o maior elemento
- *   da primeira tela e define quando a página parece carregada (LCP).
+ * - Com "prioridade" (vídeo no topo da página), o poster vem no próprio HTML, como imagem atrás do vídeo:
+ *   é o maior elemento da primeira tela e define quando a página parece carregada (LCP), então não espera o script.
+ * - O vídeo só começa a baixar depois que a página terminou de carregar, para não disputar a internet com ela.
  * - Dos dois formatos, o navegador baixa o primeiro que sabe tocar: vai primeiro o arquivo menor.
  * - Quem ativou "reduzir movimento" no sistema vê só a imagem parada (poster).
  * - Tem um botão para pausar (exigência de acessibilidade). */
@@ -29,7 +30,7 @@ interface Props {
   class?: string;
   /** mostrar o botão de pausa (padrão: sim) */
   controle?: boolean;
-  /** vídeo no topo da página: o poster é pedido junto com o HTML */
+  /** vídeo no topo da página: o poster vem no HTML, sem esperar o script */
   prioridade?: boolean;
 }
 const { nome, idioma, descricao, rotuloPausar, rotuloTocar, poster, largura = 1200, class: classe, controle = true, prioridade = false } = Astro.props;
@@ -59,9 +60,13 @@ const posterPequeno = imagemPoster && imagemPoster.width > 900
 const w = imagemPoster?.width;
 const h = imagemPoster?.height;
 ---
-{prioridade && posterPequeno && <link rel="preload" as="image" href={posterPequeno.src} media="(max-width: 1199.98px)" fetchpriority="high" />}
-{prioridade && posterOtimizado && <link rel="preload" as="image" href={posterOtimizado.src} media="(min-width: 1200px)" fetchpriority="high" />}
 <div class:list={['animacao', classe]} data-animacao data-prioridade={prioridade ? '' : undefined}>
+  {prioridade && posterOtimizado && posterPequeno && (
+    <picture class="animacao__poster">
+      <source media="(min-width: 1200px)" srcset={posterOtimizado.src} />
+      <img src={posterPequeno.src} alt="" width={w} height={h} fetchpriority="high" decoding="sync" />
+    </picture>
+  )}
   <video
     muted
     loop
@@ -113,9 +118,10 @@ const h = imagemPoster?.height;
       if (entradas[0].isIntersecting) { carregarPoster(); obs.disconnect(); }
     }, { rootMargin: '800px 0px' }).observe(video);
     const tocar = () => {
-      if (pausadoPeloUsuario || !visivel) return;
+      if (pausadoPeloUsuario || !visivel || document.readyState !== 'complete') return;
       video.play().catch(() => {}).finally(atualizarBotao);
     };
+    if (document.readyState !== 'complete') window.addEventListener('load', tocar, { once: true });
     new IntersectionObserver((entradas) => {
       visivel = entradas[0].isIntersecting;
       if (visivel) tocar();
@@ -144,6 +150,10 @@ const h = imagemPoster?.height;
 <style>
   .animacao { position: relative; }
   .animacao video { width: 100%; height: auto; }
+  /* Poster no HTML: ocupa a mesma área do vídeo e fica atrás dele (o vídeo é transparente até ter o que mostrar) */
+  .animacao__poster { position: absolute; inset: 0; }
+  .animacao__poster img { width: 100%; height: 100%; }
+  .animacao__poster + video { position: relative; }
   /* O botão é uma área de toque de 48×48px; o círculo visível (36px) é desenhado no ::before, no mesmo lugar de antes
      (12px da borda do vídeo) */
   .animacao__controle {

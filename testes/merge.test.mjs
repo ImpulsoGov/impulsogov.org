@@ -61,7 +61,13 @@ test('espera revisão: tipo de arquivo errado dentro de uma pasta permitida', ()
     assert.match(erroArquivo(arquivo), /tipo de arquivo não aceito/, arquivo);
   }
   assert.match(erroArquivo('src/content/../lib/pix.ts'), /caminho estranho/);
-  assert.equal(erroArquivo('public/documentos/RELATORIO.PDF'), null);
+  assert.equal(erroArquivo('public/documentos/RELATORIO.pdf'), null);
+});
+
+test('espera revisão: extensão em maiúsculas (no CODEOWNERS o arquivo teria dono)', () => {
+  assert.match(erroArquivo('public/documentos/relatorio.PDF'), /extensão precisa estar em minúsculas \(\.pdf\)/);
+  assert.match(erroArquivo('src/assets/imagens/comum/foto.JPG'), /minúsculas/);
+  assert.match(erroArquivo('public/documentos/pagina.HTML'), /tipo de arquivo não aceito/);
 });
 
 test('renomear um arquivo técnico para dentro de uma pasta permitida não passa', () => {
@@ -74,14 +80,17 @@ test('PR vazio não é aprovado', () => {
   assert.match(avaliar(pr({ commits: [] }), AUTORAS), /sem commits/);
 });
 
-test('as pastas sem dono do CODEOWNERS são exatamente as do merge automático', () => {
+test('os padrões sem dono do CODEOWNERS são exatamente as pastas e extensões do merge automático', () => {
   const semDono = readFileSync(caminho('.github/CODEOWNERS'), 'utf8')
     .split('\n')
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith('#') && l.split(/\s+/).length === 1)
-    .map((l) => l.replace(/^\//, ''))
     .sort();
-  assert.deepEqual(semDono, Object.keys(PERMITIDOS).sort());
+  // Um padrão por pasta e extensão: pasta inteira sem dono liberaria qualquer tipo de arquivo (ex.: .html em public/).
+  const esperado = Object.entries(PERMITIDOS)
+    .flatMap(([pasta, extensoes]) => extensoes.map((ext) => `/${pasta}**/*${ext}`))
+    .sort();
+  assert.deepEqual(semDono, esperado);
 });
 
 test('o workflow de merge não roda código do PR', () => {

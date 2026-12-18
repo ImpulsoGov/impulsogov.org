@@ -14,6 +14,7 @@ Guia para os mantenedores do repositório: dependências, proteção da `main`, 
 ## Acesso e aprovação
 
 - **Repositório público**, com secret scanning, push protection e alertas do Dependabot ligados.
+- **PR só de colaboradores:** a opção fica em Settings → General → Pull requests. Quem é de fora sugere por issue.
 - **Proteção da `main`** (ruleset "Proteção da main"):
   - só entra por PR, com 1 aprovação de code owner (`.github/CODEOWNERS`);
   - os checks "Testes e build" e "TruffleHog" precisam estar verdes;
@@ -43,7 +44,7 @@ Detalhes:
 - **Lista de merge automático:** variável do repositório `AUTORAS_MERGE_AUTOMATICO` (Settings → Secrets and variables → Actions → Variables), com logins separados por espaço. Vazia, o workflow falha e nenhum PR entra sozinho.
 - **Componentes e estilos** (`src/components/`, `src/styles/`) **não** entram sozinhos: têm código que roda no build e no navegador.
 - **Quando roda:** depois de cada execução do CI e da varredura de segredos, a cada 15 minutos e sob demanda. Não usa `pull_request_target`, que o GitHub bloqueia em repositórios públicos por padrão.
-- **Testes:** as regras estão em `testes/merge.test.mjs`. As pastas liberadas não têm dono no `CODEOWNERS`, e o teste reprova se as duas listas divergirem.
+- **Testes:** as regras estão em `testes/merge.test.mjs`. No `CODEOWNERS`, só os tipos de arquivo aceitos em cada pasta liberada ficam sem dono (um padrão por extensão, em minúsculas); qualquer outro arquivo nessas pastas espera os mantenedores. O teste reprova se as duas listas divergirem.
 - **CI na `main`:** merge feito pela Action não dispara o CI de push. Por isso o CI também roda todo dia na `main`, e o build da Vercel roda os mesmos testes antes de publicar.
 - **Assinatura de commits:** o passo a passo para configurar está em "Assinatura de commits", no `CLAUDE.md`. Commits do Claude Code na web e do botão "Update branch" já saem assinados.
 
@@ -74,7 +75,18 @@ Tudo o que está em `public/` vai para o repositório e fica no histórico do Gi
   2. trocar os links no YAML;
   3. acrescentar no `vercel.json` um redirecionamento de `/documentos/<arquivo>.pdf` para o novo endereço, porque há links antigos divulgados.
 
+## Lint, Lighthouse e título do PR
+
+- **Lint** (`pnpm lint`, oxlint): erros de código nos scripts dos componentes, em `src/lib/`, `ferramentas/` e nos testes. Roda no check "Testes e build" e bloqueia o PR. As regras ficam em `.oxlintrc.json`.
+- **Lighthouse** (`.github/workflows/lighthouse.yml`): mede o site gerado (`dist/`) no modo celular, em desempenho, acessibilidade, boas práticas e SEO.
+  - Roda em PR que mexe no código do site (componentes, layouts, estilos, páginas, `src/lib/`, dependências), toda quarta na `main` e sob demanda. PR que só mexe em conteúdo não espera por ele.
+  - As páginas e as metas ficam em `.lighthouserc.json` (`testes/lighthouse.test.mjs` confere a lista de páginas). Nota abaixo da meta vira aviso e não bloqueia.
+  - As notas aparecem no resumo da execução; os relatórios completos ficam no artefato `lighthouse`.
+  - A medição é feita num servidor do GitHub, não na Vercel: a nota de desempenho serve para comparar um PR com a `main`, não como a nota da produção.
+- **Título do PR** (`titulo-pr.yml`, `ferramentas/conferir-titulo.mjs`): no squash, o título vira a mensagem do commit na `main`. Formatos aceitos: `tipo: descrição` (Conventional Commits) e `Página: o que mudou` (conteúdo). Não é check obrigatório; para passar a bloquear, inclua "Título do PR" nos checks do ruleset.
+
 ## Notas de arquitetura
 
 - Sem frameworks de interface: só Astro, TypeScript e CSS. O JavaScript é mínimo (menu, carrossel, acordeão, copiar Pix, pausar animações).
 - O layout do computador foi desenhado em 1728px e é escalado proporcionalmente entre 1200 e 1727px (script no `Base.astro`). Abaixo de 1200px, o layout é o de tablet e celular.
+- O `/llms.txt` (`src/pages/llms.txt.ts`) é um resumo do site para assistentes de IA, gerado do título e da descrição (`seo`) de cada página. Página nova em `PAGINAS` precisa entrar em `COLECAO`, no mesmo arquivo (`testes-site/llms.test.mjs` avisa).

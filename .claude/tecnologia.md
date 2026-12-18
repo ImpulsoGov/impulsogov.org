@@ -25,6 +25,7 @@ Leia este arquivo só depois de a consulta da seção "Arquivos fora do fluxo de
 O CI roda estes comandos em todo PR (check "Testes e build"). Localmente são opcionais e só funcionam onde o pnpm está instalado (time de tecnologia): se `pnpm --version` falhar, não instale nada, deixe a conferência para o CI.
 ```
 pnpm install --frozen-lockfile  # instala as dependências (só se node_modules não existir)
+pnpm lint                       # erros de código nos scripts dos componentes
 pnpm test                       # testes rápidos: arquivos, conteúdo, PDFs, Pix
 pnpm run build                  # gera o site final em dist/ (valida os arquivos de conteúdo)
 pnpm run test:site              # testes do site gerado + links internos

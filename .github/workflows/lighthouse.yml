@@ -1,0 +1,75 @@
+# Mede o site gerado (dist/) com o Lighthouse: desempenho, acessibilidade, boas práticas e SEO, no modo celular.
+# As páginas e as metas estão em .lighthouserc.json. Nota abaixo da meta vira aviso, não falha:
+# o resultado fica no resumo da execução e os relatórios completos, no artefato "lighthouse".
+# Não é check obrigatório. PR que só mexe em conteúdo não espera por ele; a medição semanal cobre a main.
+name: Lighthouse
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/components/**'
+      - 'src/layouts/**'
+      - 'src/lib/**'
+      - 'src/pages/**'
+      - 'src/styles/**'
+      - astro.config.mjs
+      - package.json
+      - pnpm-lock.yaml
+      - .lighthouserc.json
+      - ferramentas/resumir-lighthouse.mjs
+      - .github/workflows/lighthouse.yml
+  schedule:
+    # Semanalmente, quarta 08:00 UTC
+    - cron: '0 8 * * 3'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  medir:
+    name: Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .tool-versions
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.astro
+          key: astro-assets-${{ hashFiles('src/assets/**', 'astro.config.mjs', 'pnpm-lock.yaml') }}
+          restore-keys: astro-assets-
+
+      - run: pnpm run build
+
+      # Sobe o dist/ num servidor local e mede cada página de .lighthouserc.json.
+      # temporaryPublicStorage desligado: os relatórios ficam só no artefato desta execução.
+      - name: Medir com o Lighthouse
+        uses: treosh/lighthouse-ci-action@f7e634c1119b73c70851271c2182a2be93d762a1 # 13.8.0
+        with:
+          configPath: .lighthouserc.json
+          uploadArtifacts: true
+          artifactName: lighthouse
+          temporaryPublicStorage: false
+
+      - name: Resumo das notas
+        if: always()
+        run: node ferramentas/resumir-lighthouse.mjs .lighthouseci

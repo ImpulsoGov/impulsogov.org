@@ -48,6 +48,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Lint (erros de código em scripts, ferramentas e testes)
+        run: pnpm lint
+
       # Cache das imagens otimizadas pelo Astro (sem ele o build leva ~4 min)
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

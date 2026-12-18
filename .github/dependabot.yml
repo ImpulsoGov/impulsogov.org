@@ -5,6 +5,9 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    # Título no formato conferido por ferramentas/conferir-titulo.mjs (ex.: "build: bump astro from 7.5.2 to 7.5.3").
+    commit-message:
+      prefix: build
     # Só propõe versões com pelo menos 7 dias de publicadas (versões comprometidas costumam ser retiradas antes).
     cooldown:
       default-days: 7
@@ -22,6 +25,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    commit-message:
+      prefix: build
     cooldown:
       default-days: 7
     groups:
