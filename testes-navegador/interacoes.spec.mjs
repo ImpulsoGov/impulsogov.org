@@ -75,8 +75,11 @@ test('depoimentos: as setas andam pela lista e desligam no começo e no fim', as
   await proximo.click();
   await expect.poll(() => trilho.evaluate((t) => t.scrollLeft)).toBeGreaterThan(0);
   await expect(anterior).toBeEnabled();
-  for (let i = 0; i < 30 && (await proximo.isEnabled()); i++) await proximo.click();
+  // Vai ao fim pela rolagem, não por cliques seguidos: a seta desliga sozinha no fim e um clique a mais ficaria esperando por ela.
+  await trilho.evaluate((t) => t.scrollTo({ left: t.scrollWidth }));
   await expect(proximo).toBeDisabled();
+  await anterior.click();
+  await expect(proximo).toBeEnabled();
 });
 
 for (const endereco of ['/apoie/', '/saude-mental/']) {

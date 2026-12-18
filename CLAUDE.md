@@ -69,7 +69,7 @@ As etapas internas você decide, sem perguntar:
 Se as regras não cobrirem o caso, pare e diga o que falta e que o time de tecnologia precisa olhar.
 
 ## Arquivos fora do fluxo de conteúdo
-Estes arquivos são a parte técnica do site, alterada pelo time de tecnologia: `.github/`, `vercel.json`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.tool-versions`, `astro.config.mjs`, `src/config.ts`, `src/content.config.ts`, `src/layouts/`, `src/lib/`, `src/pages/`, `tsconfig.json`, `.oxlintrc.json`, `.lighthouserc.json`, `.claude/`, `CLAUDE.md`, `testes/`, `testes-site/`.
+Estes arquivos são a parte técnica do site, alterada pelo time de tecnologia: `.github/`, `vercel.json`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.tool-versions`, `astro.config.mjs`, `src/config.ts`, `src/content.config.ts`, `src/layouts/`, `src/lib/`, `src/pages/`, `tsconfig.json`, `.oxlintrc.json`, `.lighthouserc.json`, `.claude/`, `CLAUDE.md`, `testes/`, `testes-site/`, `testes-navegador/`, `playwright.config.mjs`.
 
 Quando um pedido exigir mudar um deles, ou quando a pessoa disser que é do time de tecnologia:
 1. **Confira quem está pedindo** (rode, não pergunte): `gh api user --jq .login` e, com o login que vier, `gh api orgs/ImpulsoGov/teams/portal-maintainers/memberships/<login> --jq .state`.

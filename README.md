@@ -60,6 +60,7 @@ src/styles/             identidade visual (identidade.css) e estilos globais
 public/                 vídeos, PDFs, fontes e arquivos servidos como estão
 ferramentas/            scripts de apoio ao CI
 testes/, testes-site/   testes rápidos e testes do site gerado
+testes-navegador/       testes num navegador de verdade (Playwright e axe)
 docs/                   guias de edição de conteúdo e de manutenção
 ```
 
