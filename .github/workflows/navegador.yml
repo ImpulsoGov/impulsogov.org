@@ -1,0 +1,78 @@
+# Abre o site gerado (dist/) num navegador de verdade (Chromium), em tela de computador e de celular:
+# acessibilidade (axe, WCAG 2.2 A e AA) em todas as páginas, menu, troca de idioma, Pix, animações e vídeo.
+# Os testes ficam em testes-navegador/ e a configuração em playwright.config.mjs.
+# Não é check obrigatório. PR que só mexe em conteúdo não espera por ele; a execução semanal cobre a main.
+name: Testes de navegador
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/components/**'
+      - 'src/layouts/**'
+      - 'src/lib/**'
+      - 'src/pages/**'
+      - 'src/styles/**'
+      - 'testes-navegador/**'
+      - astro.config.mjs
+      - package.json
+      - pnpm-lock.yaml
+      - playwright.config.mjs
+      - .github/workflows/navegador.yml
+  schedule:
+    # Semanalmente, quarta 09:00 UTC
+    - cron: '0 9 * * 3'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: navegador-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  navegador:
+    name: Testes de navegador
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .tool-versions
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.astro
+          key: astro-assets-${{ hashFiles('src/assets/**', 'astro.config.mjs', 'pnpm-lock.yaml') }}
+          restore-keys: astro-assets-
+
+      - run: pnpm run build
+
+      # O navegador vem na versão que o Playwright do pnpm-lock.yaml pede.
+      - name: Instalar o Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - run: pnpm run test:navegador
+
+      # Relatório com o passo a passo e a tela de cada teste que falhou.
+      - name: Guardar o relatório
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: testes-de-navegador
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

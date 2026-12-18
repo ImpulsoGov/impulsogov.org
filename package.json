@@ -21,6 +21,7 @@
     "lint": "oxlint",
     "test": "node --test --test-reporter=spec \"testes/*.test.mjs\"",
     "test:site": "node --test --test-reporter=spec \"testes-site/*.test.mjs\" && node ferramentas/conferir-links.mjs",
+    "test:navegador": "playwright test",
     "versions:check": "node ferramentas/conferir-versoes.mjs"
   },
   "dependencies": {
@@ -36,6 +37,8 @@
     "pnpm": ">=12.29.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
     "oxlint": "1.98.0",
     "yaml": "2.9.1"
   },

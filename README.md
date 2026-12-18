@@ -44,6 +44,7 @@ pnpm run dev            # http://localhost:4321
 | `pnpm lint` | Erros de código (oxlint) nos scripts, ferramentas e testes |
 | `pnpm test` | Testes rápidos, sem gerar o site (conteúdo, arquivos, Pix, segurança, configuração) |
 | `pnpm run test:site` | Testes do site gerado (SEO, acessibilidade, sitemap, redirecionamentos, links internos) |
+| `pnpm run test:navegador` | Testes num navegador de verdade, sobre o `dist/` (acessibilidade, menu, idioma, Pix, animações) |
 | `pnpm versions:check` | Versões iguais em `.tool-versions`, `package.json` e workflows |
 
 ## Estrutura
@@ -59,6 +60,7 @@ src/styles/             identidade visual (identidade.css) e estilos globais
 public/                 vídeos, PDFs, fontes e arquivos servidos como estão
 ferramentas/            scripts de apoio ao CI
 testes/, testes-site/   testes rápidos e testes do site gerado
+testes-navegador/       testes num navegador de verdade (Playwright e axe)
 docs/                   guias de edição de conteúdo e de manutenção
 ```
 
@@ -67,6 +69,7 @@ docs/                   guias de edição de conteúdo e de manutenção
 Todo PR passa por:
 
 - **Testes e build** (`ci.yml`): `pnpm lint`, `pnpm test`, `pnpm run build` e `pnpm run test:site`. Avisos (`AVISO`) não bloqueiam e aparecem no resumo da execução.
+- **Testes de navegador** (`navegador.yml`): abrem o site gerado no Chromium, em tela de computador e de celular. Não é check obrigatório e roda só em PR que mexe no código do site.
 - **TruffleHog** (`varredura-segredos.yml`): segredos no diff; no histórico inteiro, uma vez por dia.
 - **CodeQL**, **revisão de dependências** e **OpenSSF Scorecard**.
 - **Lighthouse** (`lighthouse.yml`) e **título do PR** (`titulo-pr.yml`): ficam em vermelho no PR quando reprovam, mas não são checks obrigatórios. O Lighthouse roda só em PR que mexe no código do site e reprova nota abaixo da meta.
