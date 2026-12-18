@@ -69,10 +69,11 @@ Todo PR passa por:
 - **Testes e build** (`ci.yml`): `pnpm lint`, `pnpm test`, `pnpm run build` e `pnpm run test:site`. Avisos (`AVISO`) não bloqueiam e aparecem no resumo da execução.
 - **TruffleHog** (`varredura-segredos.yml`): segredos no diff; no histórico inteiro, uma vez por dia.
 - **CodeQL**, **revisão de dependências** e **OpenSSF Scorecard**.
-- **Site no ar** (`site-no-ar.yml`): a cada 30 minutos, acessa o site publicado e confere páginas, redirecionamentos e cabeçalhos de segurança. Se falhar, abre uma issue.
 - **Lighthouse** (`lighthouse.yml`) e **título do PR** (`titulo-pr.yml`): avisam, mas não bloqueiam. O Lighthouse roda só em PR que mexe no código do site.
 
 A Vercel roda os mesmos testes antes de publicar: se algum falhar, a versão anterior continua no ar.
+
+Depois de publicado, o workflow **Site no ar** (`site-no-ar.yml`) acessa o site a cada 30 minutos e confere páginas, redirecionamentos e cabeçalhos de segurança. Se falhar, abre uma issue.
 
 ## Documentação
 
