@@ -3,6 +3,7 @@
 [![CI](https://github.com/ImpulsoGov/impulsogov.org/actions/workflows/ci.yml/badge.svg)](https://github.com/ImpulsoGov/impulsogov.org/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/ImpulsoGov/impulsogov.org/actions/workflows/codeql.yml/badge.svg)](https://github.com/ImpulsoGov/impulsogov.org/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ImpulsoGov/impulsogov.org/badge)](https://scorecard.dev/viewer/?uri=github.com/ImpulsoGov/impulsogov.org)
+[![Licença: todos os direitos reservados](https://img.shields.io/badge/licen%C3%A7a-todos%20os%20direitos%20reservados-lightgrey)](LICENSE)
 
 Código do site institucional da [ImpulsoGov](https://www.impulsogov.org), organização sem fins lucrativos que usa dados do SUS para apoiar a atenção primária à saúde.
 
