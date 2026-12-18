@@ -23,8 +23,9 @@
     { "source": "/s/5477-25-RA_31122024-Impulso.pdf", "destination": "/documentos/demonstracao-financeira-auditada-2024.pdf", "permanent": true },
     { "source": "/s/:arquivo*", "destination": "/transparencia/", "permanent": false }
   ],
-  "rewrites": [
-    { "source": "/en/:caminho*/", "destination": "/en/404/" }
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "/en/.*", "status": 404, "dest": "/en/404/index.html" }
   ],
   "headers": [
     {
