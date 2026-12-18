@@ -10,8 +10,11 @@ prévia e por escrito da ImpulsoGov.
 
 É permitido:
   - ver e baixar o conteúdo do repositório para leitura e estudo;
-  - fazer fork no GitHub apenas para propor contribuições por Pull Request,
-    nos termos de uso do GitHub.
+  - fazer fork no GitHub, nos termos de uso do GitHub, apenas para leitura e
+    estudo.
+
+Pull Requests só são aceitos de colaboradores do repositório. Quem é de fora
+contribui por issue.
 
 Contribuições: ao enviar uma contribuição (Pull Request, issue com código ou
 sugestão), você declara ter o direito de enviá-la e concede à ImpulsoGov uma
@@ -31,10 +34,11 @@ This repository is public for transparency and to receive contributions. Public
 does not mean free to use. No license is granted to copy, modify, distribute,
 publish or reuse, in whole or in part, the code, text, images, videos,
 documents, brand or visual identity in this repository without prior written
-permission from ImpulsoGov. You may view and download it for reading and study,
-and fork it on GitHub solely to propose contributions through pull requests,
-under GitHub's Terms of Service. By submitting a contribution, you represent
-that you have the right to do so and grant ImpulsoGov a perpetual, worldwide,
-royalty-free, irrevocable license to use, modify and distribute it. Third-party
+permission from ImpulsoGov. You may view and download it, and fork it on
+GitHub under GitHub's Terms of Service, solely for reading and study. Pull
+requests are accepted only from repository collaborators; outside contributors
+may open an issue. By submitting a contribution, you represent that you have
+the right to do so and grant ImpulsoGov a perpetual, worldwide, royalty-free,
+irrevocable license to use, modify and distribute it. Third-party
 components (fonts and icons) remain under their own licenses, listed in
 CREDITOS.md.
