@@ -28,6 +28,18 @@ test('resolverLink recusa endereços que executam código', () => {
   }
 });
 
+test('resolverLink só aceita as formas conhecidas: o resto para o build', () => {
+  for (const destino of [
+    '//exemplo.com/../apoie/', '/\\exemplo.com/apoie/', '\\exemplo.com', '/\t/exemplo.com', 'sms:+5511999999999', 'whatsapp://send?phone=5511999999999',
+    'HTTPS://www.linkedin.com/x', 'http://www.linkedin.com/x', 'https://exemplo.com/doe', 'apoie/', 'www.exemplo.com', 'mailto:contato@gmail.com',
+  ]) {
+    assert.throws(() => resolverLink('pt', destino), /não permitido/, JSON.stringify(destino));
+  }
+  for (const destino of ['#', '/apoie/#doacao', '/documentos/a.pdf?v=2', 'https://www.linkedin.com/company/impulsogov/', `tel:+${WHATSAPP_OFICIAL}`]) {
+    assert.equal(resolverLink('pt', destino), destino);
+  }
+});
+
 test('nova aba: só sites externos e PDFs, sempre com rel=noopener', () => {
   assert.deepEqual(atributosLinkExterno('https://www.linkedin.com/x'), { target: '_blank', rel: 'noopener' });
   assert.deepEqual(atributosLinkExterno('/documentos/a.pdf'), { target: '_blank', rel: 'noopener' });
@@ -54,5 +66,25 @@ test('destinos oficiais: recusa site parecido, outro WhatsApp, e-mail de fora e 
     'tel:+5511999999999', 'https://storage.googleapis.com/outro-bucket/arquivo.pdf',
   ]) {
     assert.notEqual(erroDestino(ruim), null, ruim);
+  }
+});
+
+test('destinos oficiais: recusa endereço que passa por interno ou oficial e leva para fora', () => {
+  for (const ruim of [
+    // parece caminho do site, mas o navegador abre outro site
+    '//exemplo.com/../apoie/', '/\\exemplo.com/apoie/', '\\exemplo.com/apoie/', ' //exemplo.com', '/\t/exemplo.com', '/\n/exemplo.com',
+    // e-mail da casa com cópia para fora
+    'mailto:alguem@exemplo.com,contato@impulsogov.org', 'mailto:contato@impulsogov.org,alguem@exemplo.com', 'mailto:contato@impulsogov.org%2Calguem@exemplo.com',
+    'mailto:contato@impulsogov.org?cc=alguem@exemplo.com', 'mailto:contato@impulsogov.org?subject=Oi&BCC=alguem@exemplo.com', 'mailto:contato@impulsogov.org?to=alguem@exemplo.com',
+    // WhatsApp com o número oficial num lugar e outro número no lugar que vale
+    `https://api.whatsapp.com/send/?phone=5511999999999&phone=${WHATSAPP_OFICIAL}`, `https://api.whatsapp.com/send/?phone=${WHATSAPP_OFICIAL}&phone=5511999999999`,
+    `https://wa.me/5511999999999?phone=${WHATSAPP_OFICIAL}`, `https://wa.me/message/${WHATSAPP_OFICIAL}`, `https://api.whatsapp.com/outra/?phone=${WHATSAPP_OFICIAL}`,
+    // site da lista usado só para redirecionar
+    'https://www.youtube.com/redirect?q=https://exemplo.com', 'https://www.linkedin.com/redir/redirect?url=https://exemplo.com', 'https://www.linkedin.com/safety/go?url=https://exemplo.com',
+  ]) {
+    assert.notEqual(erroDestino(ruim), null, JSON.stringify(ruim));
+  }
+  for (const ok of [`https://wa.me/+${WHATSAPP_OFICIAL}/`, `https://api.whatsapp.com/send?phone=%2B${WHATSAPP_OFICIAL}`, 'mailto:contato@impulsogov.org?subject=Oi&body=Texto', 'https://www.youtube.com/watch?v=abc']) {
+    assert.equal(erroDestino(ok), null, ok);
   }
 });

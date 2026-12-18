@@ -2,12 +2,15 @@
  * Roda sem gerar o site:  pnpm test */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { crcPix, errosPix, qrPixSvg } from '../src/lib/pix.ts';
+import { crcPix, errosPix, errosRecebedorPix, qrPixSvg } from '../src/lib/pix.ts';
+import { PIX_OFICIAL } from '../src/lib/oficial.ts';
 
+const campo = (id, v) => `${id}${String(v.length).padStart(2, '0')}${v}`;
+const pix = (chave) => campo('00', 'br.gov.bcb.pix') + campo('01', chave);
 // Monta um código Pix estático com CRC correto, a partir da chave e do nome.
-const montar = (chave, nome = 'IMPULSOGOV') => {
-  const campo = (id, v) => `${id}${String(v.length).padStart(2, '0')}${v}`;
-  const corpo = campo('00', '01') + campo('26', campo('00', 'br.gov.bcb.pix') + campo('01', chave)) + campo('52', '0000') +
+// "conta" é o conteúdo do campo 26 e "extra" são campos a mais, logo depois dele (para os testes de troca de conta).
+const montar = (chave, nome = 'IMPULSOGOV', { conta = pix(chave), extra = '' } = {}) => {
+  const corpo = campo('00', '01') + campo('26', conta) + extra + campo('52', '0000') +
     campo('53', '986') + campo('58', 'BR') + campo('59', nome) + campo('60', 'SAO PAULO') + campo('62', campo('05', 'DOACAOSITE')) + '6304';
   return corpo + crcPix(corpo);
 };
@@ -36,6 +39,36 @@ test('recusa código cortado pela metade', () => {
 test('recusa chave Pix inválida (CNPJ e CPF com dígito errado)', () => {
   assert.match(errosPix(montar('37096367000161')).join(), /chave Pix/);
   assert.match(errosPix(montar('52998224724')).join(), /chave Pix/);
+});
+
+test('recebedor: aceita o código oficial e recusa outra chave ou outro nome', () => {
+  assert.deepEqual(errosRecebedorPix(montar(PIX_OFICIAL.chave, PIX_OFICIAL.nome)), []);
+  assert.match(errosRecebedorPix(montar('52998224725')).join(), /chave Pix não é a da ImpulsoGov/);
+  assert.match(errosRecebedorPix(montar(PIX_OFICIAL.chave, 'OUTRO NOME')).join(), /nome de quem recebe/);
+});
+
+test('recebedor: recusa código com a chave oficial e mais uma conta escondida', () => {
+  const OUTRA = '52998224725';
+  const oficial = pix(PIX_OFICIAL.chave);
+  const trocados = {
+    'chave repetida, a outra primeiro': { conta: campo('00', 'br.gov.bcb.pix') + campo('01', OUTRA) + campo('01', PIX_OFICIAL.chave) },
+    'chave repetida, a outra por último': { conta: oficial + campo('01', OUTRA) },
+    'campo 26 repetido, o outro primeiro': { conta: pix(OUTRA), extra: campo('26', oficial) },
+    'campo 26 repetido, o outro por último': { extra: campo('26', pix(OUTRA)) },
+    'segunda conta no campo 27': { extra: campo('27', pix(OUTRA)) },
+    'conta de outra rede no campo 04': { extra: campo('04', '5200000000000000') },
+    'endereço de cobrança (Pix dinâmico)': { conta: oficial + campo('25', 'exemplo.com/pix/v2/abc') },
+  };
+  for (const [caso, opcoes] of Object.entries(trocados)) {
+    const codigo = montar(PIX_OFICIAL.chave, PIX_OFICIAL.nome, opcoes);
+    assert.notDeepEqual(errosRecebedorPix(codigo), [], caso);
+  }
+  // A descrição (subcampo 02) faz parte do Pix comum e é aceita.
+  assert.deepEqual(errosRecebedorPix(montar(PIX_OFICIAL.chave, PIX_OFICIAL.nome, { conta: oficial + campo('02', 'Doacao') })), []);
+});
+
+test('recusa código com campo repetido', () => {
+  assert.match(errosPix(montar('37096367000160', 'IMPULSOGOV', { extra: campo('26', pix('52998224725')) })).join(), /campo repetido/);
 });
 
 test('recusa texto que não é Pix', () => {

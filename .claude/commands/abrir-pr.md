@@ -21,7 +21,7 @@ Use este comando só depois de a pessoa ter confirmado, na conversa, como a muda
    - Todos com `SUCCESS` (o check "Vercel" indica que a prévia está pronta): siga.
 8. **Pegue o link de prévia** (um comando só, sem `|`):
    ```bash
-   gh pr view --json comments --jq '[.comments[] | select(.author.login | test("vercel")) | .body | scan("https://[a-z0-9.-]+\\.vercel\\.app")] | first'
+   gh pr view --json comments --jq '[.comments[] | select(.author.login == "vercel") | .body | scan("https://[a-z0-9.-]+\\.vercel\\.app")] | first'
    ```
    Se o check "Vercel" falhou, não entregue o link: diga que a prévia falhou e que os mantenedores vão olhar o PR.
 9. **Confira se há conflito:** `gh pr view --json mergeable`. Se for `CONFLICTING`, explique que outra alteração mexeu no mesmo arquivo e siga o `/atualizar-pr` antes de entregar a prévia.

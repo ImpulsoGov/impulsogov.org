@@ -5,6 +5,15 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { errosPix, errosRecebedorPix } from './lib/pix';
+import { erroLink } from './lib/oficial';
+
+/** Campo que vira link sem passar por resolverLink (src/lib/idiomas.ts): a mesma conferência é feita aqui.
+ *  O prefixo completa o valor antes de conferir (ex.: "mailto:" num campo que guarda só o e-mail). */
+const destino = (prefixo = '') =>
+  z.string().nullish().superRefine((v, ctx) => {
+    const erro = v ? erroLink(prefixo + v) : null;
+    if (erro) ctx.addIssue({ code: 'custom', message: `Link não permitido: ${erro}` });
+  });
 
 /** Botão ou link: texto + destino. Sem destino = pendente (amarelo). */
 export const botao = z.strictObject({
@@ -200,7 +209,7 @@ const saudeMental = defineCollection({
   }),
 });
 
-const pessoaCard = z.strictObject({ nome: z.string(), cargo: z.string(), foto: imagem, linkedin: z.string().nullish() });
+const pessoaCard = z.strictObject({ nome: z.string(), cargo: z.string(), foto: imagem, linkedin: destino() });
 
 const sobreNos = defineCollection({
   loader: pastaPorIdioma('sobre-nos'),
@@ -269,7 +278,7 @@ const apoie = defineCollection({
         /* Nota pequena embaixo do botão (opcional). Ex.: aviso de que o Pix só funciona com conta no Brasil. */
         nota: z.string().nullish(),
         /* E-mail que aparece como link no fim da nota (opcional). */
-        nota_email: z.string().nullish(),
+        nota_email: destino('mailto:'),
         /* Código Pix "copia e cola", copiado do aplicativo do banco. O QR code é gerado dele no build; código inválido para o build. */
         codigo: z.string().trim().nullish().superRefine((c, ctx) => {
           for (const erro of c ? [...errosPix(c), ...errosRecebedorPix(c)] : []) ctx.addIssue({ code: 'custom', message: `Código Pix inválido: ${erro}` });
