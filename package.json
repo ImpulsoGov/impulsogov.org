@@ -4,6 +4,7 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
+  "license": "UNLICENSED",
   "homepage": "https://www.impulsogov.org",
   "repository": {
     "type": "git",

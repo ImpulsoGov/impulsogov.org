@@ -1,5 +1,5 @@
 /* Valores oficiais da ImpulsoGov que o conteúdo (src/content) não pode trocar sozinho.
- * Este arquivo fica em src/lib, que tem dono no CODEOWNERS: mudar algo aqui pede revisão do time de tecnologia.
+ * Este arquivo fica em src/lib, que tem dono no CODEOWNERS: mudar algo aqui pede revisão dos mantenedores.
  * O build (src/content.config.ts) e os testes (testes/conteudo.test.mjs) conferem o conteúdo contra estes valores. */
 
 /** Quem recebe as doações por Pix: chave e nome do recebedor que precisam estar no código "copia e cola". */
@@ -12,7 +12,7 @@ export const WHATSAPP_OFICIAL = '5511930949506';
 export const DOMINIO_EMAIL = 'impulsogov.org';
 
 /** Sites para onde o conteúdo pode apontar. Subdomínios de impulsogov.org são sempre aceitos.
- *  Para apontar para um site novo, acrescente aqui (revisão do time de tecnologia). */
+ *  Para apontar para um site novo, acrescente aqui (revisão dos mantenedores). */
 export const SITES_ACEITOS = [
   'www.linkedin.com',
   'www.youtube.com',

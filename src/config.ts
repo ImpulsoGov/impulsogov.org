@@ -1,7 +1,7 @@
 /* Configurações gerais do site. */
 
 /** Endereço final do site (usado no sitemap, nas tags de compartilhamento e no hreflang).
- *  Trocar o domínio é assunto do time de tecnologia: muda canonical, hreflang e sitemap de todas as páginas. */
+ *  Trocar o domínio é assunto dos mantenedores: muda canonical, hreflang e sitemap de todas as páginas. */
 export const URL_DO_SITE = 'https://www.impulsogov.org';
 
 /** APARECER NO GOOGLE.

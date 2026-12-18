@@ -1,5 +1,5 @@
 # Uma vez por semana, acessa os links para outros sites (parceiros, vídeos, vagas) que aparecem no site.
-# Link quebrado não bloqueia PR: abre (ou atualiza) uma issue para o time de tecnologia avisar a Comunicação.
+# Link quebrado não bloqueia PR: abre (ou atualiza) uma issue para os mantenedores avisarem quem edita o conteúdo.
 name: Links externos
 
 on:

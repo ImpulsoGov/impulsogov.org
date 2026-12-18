@@ -16,7 +16,7 @@
 
 nome_do_site: ImpulsoGov
 
-# Faixa do topo: retirada do site (decisão da Comunicação, 14/12/2026).
+# Faixa do topo: retirada do site.
 # Para voltar, use o bloco "faixa_topo" (destaque, texto, link) — veja o histórico do arquivo.
 
 menu:
@@ -87,7 +87,7 @@ rodape:
     - { arquivo: comum/selo-solver-2025, descricao: "Seal: Solve, 2025 Solver, Global Health Challenge" } # TRADUÇÃO PROVISÓRIA (não está no Figma)
     - { arquivo: comum/selo-melhores-ongs-2025, descricao: "Seal: Melhores ONGs 2025" } # TRADUÇÃO PROVISÓRIA (não está no Figma)
   direitos: © 2026 IMPULSOGOV
-  # Legal links (e.g. Terms of Use, Privacy Policy). Empty by decision of Comunicação (08/12/2026).
+  # Legal links (e.g. Terms of Use, Privacy Policy). Empty on purpose.
   legais: []
 
 cta_final:

@@ -84,7 +84,7 @@ export function errosRecebedorPix(codigo: string): string[] {
   const erros: string[] = [];
   if (chave !== PIX_OFICIAL.chave) erros.push('a chave Pix não é a da ImpulsoGov');
   if (campos?.get('59') !== PIX_OFICIAL.nome) erros.push('o nome de quem recebe não é o da ImpulsoGov');
-  return erros.map((e) => `${e}. Trocar a conta que recebe as doações pede revisão do time de tecnologia (src/lib/oficial.ts)`);
+  return erros.map((e) => `${e}. Trocar a conta que recebe as doações pede revisão dos mantenedores (src/lib/oficial.ts)`);
 }
 
 /** QR code do código Pix, como SVG que ocupa 100% do espaço onde for colocado. */

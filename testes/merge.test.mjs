@@ -7,7 +7,7 @@ import { caminho } from './util.mjs';
 import { avaliar, erroArquivo, PERMITIDOS } from '../ferramentas/avaliar-merge.mjs';
 
 const AUTORAS = ['autora'];
-const commit = (extra = {}) => ({ sha: 'a1b2c3d4e5', autor: 'autora', quem: 'autora', verificado: false, ...extra });
+const commit = (extra = {}) => ({ sha: 'a1b2c3d4e5', autor: 'autora', quem: 'autora', verificado: true, ...extra });
 const pr = (extra = {}) => ({
   autor: 'autora', rascunho: false, deFork: false, base: 'main',
   commits: [commit()], envios: ['autora'], arquivos: ['src/content/pt/home.yaml'], ...extra,
@@ -30,10 +30,14 @@ test('espera revisão: autora fora da lista, rascunho, fork, base diferente da m
   assert.match(avaliar(pr({ base: 'outra-branch' }), AUTORAS), /main/);
 });
 
+test('espera revisão: commit sem assinatura verificada, mesmo da própria autora', () => {
+  assert.match(avaliar(pr({ commits: [commit(), commit({ verificado: false })] }), AUTORAS), /commit a1b2c3d sem assinatura verificada/);
+});
+
 test('espera revisão: commit ou envio de outra pessoa na branch da autora', () => {
   assert.match(avaliar(pr({ commits: [commit(), commit({ autor: 'intruso' })] }), AUTORAS), /commit a1b2c3d de intruso/);
   assert.match(avaliar(pr({ commits: [commit({ quem: 'intruso' })] }), AUTORAS), /enviado por intruso/);
-  assert.match(avaliar(pr({ commits: [commit({ autor: 'claude', quem: 'claude', verificado: false })] }), AUTORAS), /fora da lista/);
+  assert.match(avaliar(pr({ commits: [commit({ autor: 'claude', quem: 'claude', verificado: false })] }), AUTORAS), /sem assinatura/);
   assert.match(avaliar(pr({ commits: [commit({ autor: null })] }), AUTORAS), /autor desconhecido/);
   assert.match(avaliar(pr({ envios: ['autora', 'intruso'] }), AUTORAS), /envio de intruso/);
 });

@@ -4,7 +4,7 @@
 -
 
 ## Origem
-<!-- Área que pediu, sem nomes de pessoas nem de documentos internos: o PR é público. Ex.: "Comunicação, atualização do time" -->
+<!-- Motivo da mudança, sem nomes de pessoas nem de documentos internos: o PR é público. Ex.: "atualização da página do time" -->
 
 ## Conferido
 - [ ] Computador
@@ -23,4 +23,4 @@
 - Impacto em acessibilidade, segurança ou configuração:
 
 ---
-<!-- Para quem revisa (tecnologia): PR que só mexe em src/content, src/assets, public/documentos e public/animacoes entra pelo merge automático. Mudança em componente ou estilo pede olhada na prévia nas 3 larguras (1728, 1440, 375). -->
+<!-- Para quem revisa: PR que só mexe em src/content, src/assets, public/documentos e public/animacoes entra pelo merge automático. Mudança em componente ou estilo pede olhada na prévia nas 3 larguras (1728, 1440, 375). -->

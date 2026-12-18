@@ -1,11 +1,11 @@
 # Quem precisa aprovar cada PR (a proteção da main exige aprovação de code owner).
 #
-# Por padrão, tudo é do time de tecnologia. Isso inclui componentes e estilos (src/components, src/styles),
+# Por padrão, tudo é dos mantenedores. Isso inclui componentes e estilos (src/components, src/styles),
 # que têm código que roda no build e no navegador de quem visita o site.
 *                       @impulsogov/portal-maintainers
 
 # Conteúdo, imagens, PDFs e vídeos: sem dono.
-# Os PRs da Comunicação que só mexem aqui são aprovados e mergeados pelo workflow
+# Os PRs de quem está na lista de merge automático que só mexem aqui são aprovados e mergeados pelo workflow
 # .github/workflows/merge-automatico.yml depois que os testes passam.
 # Esta lista precisa bater com PERMITIDOS em ferramentas/avaliar-merge.mjs (testes/merge.test.mjs confere).
 /src/content/

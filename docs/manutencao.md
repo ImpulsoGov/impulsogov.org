@@ -1,0 +1,75 @@
+# Manutenção
+
+Guia para os mantenedores do repositório: dependências, proteção da `main`, merge automático, publicação, rollback e arquivos grandes. Para rodar o projeto, veja o [README](../README.md).
+
+## Dependências
+
+- **Versões exatas** no `package.json`, com `saveExact` no `pnpm-workspace.yaml`.
+- **Travas de instalação** (`pnpm-workspace.yaml`): quarentena de 1 dia para versão nova (`minimumReleaseAge`), só pacotes do registry (`blockExoticSubdeps`) e `trustPolicy: no-downgrade`. Para liberar uma exceção, use `minimumReleaseAgeExclude` ou `trustPolicyExclude`, com o motivo; não afrouxe a regra.
+- **Atualizações:** chegam pelo Dependabot, agrupadas, com 7 dias de espera para versão nova. O TypeScript 7 está ignorado até o `@astrojs/check` aceitar essa versão (comentário no `dependabot.yml`).
+- **Troca de versão de Node, pnpm ou TruffleHog:** mude `.tool-versions`, `package.json` (`engines`, `packageManager`) e os workflows juntos. O `pnpm versions:check` reprova se divergirem.
+- **Exceção do Node:** o `engines.node` fica `24.x`, porque a Vercel só aceita a versão principal ali.
+- **Limites de tamanho** (`testes/limites.mjs`): imagem 5 MB, vídeo 8 MB, PDF 15 MB por arquivo e 120 MB somando todos os PDFs.
+
+## Acesso e aprovação
+
+- **Repositório público**, com secret scanning, push protection e alertas do Dependabot ligados.
+- **Proteção da `main`** (ruleset "Proteção da main"):
+  - só entra por PR, com 1 aprovação de code owner (`.github/CODEOWNERS`);
+  - os checks "Testes e build" e "TruffleHog" precisam estar verdes;
+  - commits na `main` precisam de assinatura verificada (o squash feito pelo GitHub já sai assinado);
+  - força e exclusão da branch são bloqueadas.
+- **Não desligue a proteção da `main`** para passar um PR. Toda mudança em `.github/`, `vercel.json`, `ferramentas/` e `src/lib/` deve ter revisão de outra pessoa. Se for inevitável, restaure a configuração exata logo depois e registre no PR.
+- **Valores oficiais** (`src/lib/oficial.ts`): chave e nome do recebedor do Pix, número do WhatsApp, domínio dos e-mails e lista de sites para onde o conteúdo pode apontar. O build e os testes reprovam conteúdo que fuja deles. Mudar a conta do Pix ou apontar para um site novo é uma mudança neste arquivo, com revisão.
+- **Quem edita o conteúdo** entra como colaborador externo, com permissão Write só neste repositório: `gh api -X PUT repos/ImpulsoGov/impulsogov.org/collaborators/<usuario> -f permission=push`.
+- **Fluxo do Claude para conteúdo:** `CLAUDE.md`, `.claude/commands/` e as permissões em `.claude/settings.json`. Nesse fluxo ficam bloqueados:
+  - push na `main`, force push, rebase e merge;
+  - adicionar ou atualizar bibliotecas;
+  - editar configuração, testes e layouts.
+
+## Merge automático
+
+`.github/workflows/merge-automatico.yml` e `ferramentas/avaliar-merge.mjs`. Um PR entra sozinho, depois dos checks, quando:
+
+- quem abriu o PR, o autor de cada commit e quem enviou cada push estão na lista de merge automático;
+- todo commit tem assinatura verificada pelo GitHub (sem ela, o autor de um commit pode ser qualquer nome);
+- o PR não é rascunho e vem de uma branch deste repositório, não de fork;
+- só mexe em `src/content/` (YAML), `src/assets/` (imagens), `public/documentos/` (PDF) ou `public/animacoes/` (MP4 e WebM).
+
+Detalhes:
+
+- **Lista de merge automático:** variável do repositório `AUTORAS_MERGE_AUTOMATICO` (Settings → Secrets and variables → Actions → Variables), com logins separados por espaço. Vazia, o workflow falha e nenhum PR entra sozinho.
+- **Componentes e estilos** (`src/components/`, `src/styles/`) **não** entram sozinhos: têm código que roda no build e no navegador.
+- **Quando roda:** depois de cada execução do CI e da varredura de segredos, a cada 15 minutos e sob demanda. Não usa `pull_request_target`, que o GitHub bloqueia em repositórios públicos por padrão.
+- **Testes:** as regras estão em `testes/merge.test.mjs`. As pastas liberadas não têm dono no `CODEOWNERS`, e o teste reprova se as duas listas divergirem.
+- **CI na `main`:** merge feito pela Action não dispara o CI de push. Por isso o CI também roda todo dia na `main`, e o build da Vercel roda os mesmos testes antes de publicar.
+- **Assinatura de commits:** o passo a passo para configurar está em "Assinatura de commits", no `CLAUDE.md`. Commits do Claude Code na web e do botão "Update branch" já saem assinados.
+
+## Publicação (Vercel)
+
+- **Projeto:** ligado a este repositório. Cada PR ganha uma prévia aberta, sem login, com `noindex`; cada merge na `main` publica em produção.
+- **Build:** framework Astro, saída `dist` (`vercel.json`). O comando roda os testes rápidos, gera o site e roda os testes do site gerado: se um teste falhar, a Vercel não publica e a versão anterior continua no ar. O `vercel.json` também guarda os redirecionamentos dos endereços do site antigo e os cabeçalhos de segurança.
+- **Domínio:** `src/config.ts` (`URL_DO_SITE`). Ele é usado no sitemap, no canonical, no hreflang e nos links de compartilhamento.
+- **Indexação:** só a produção é indexável; prévias (`VERCEL_ENV=preview`) e a 404 pedem para não indexar (`siteIndexavel`, coberta por teste). A variável `SITE_INDEXAVEL=true|false` força o valor, se precisar.
+
+## Voltar atrás uma publicação
+
+1. **Na Vercel (imediato):** no projeto, aba Deployments, escolha a última publicação boa e use "Instant Rollback" (ou "Promote to Production"). O site volta na hora, mas a `main` continua com a mudança: a próxima publicação traz o problema de volta se o passo 2 não for feito.
+2. **No GitHub (definitivo):** abra o PR que causou o problema e use o botão "Revert", ou rode `git revert <commit>` numa branch nova e abra um PR. Ele passa pelos mesmos testes e publica ao entrar na `main`.
+
+Quem notar o problema e não tiver acesso avisa os mantenedores. O fluxo do Claude para conteúdo não reverte nem faz merge.
+
+## Arquivos grandes
+
+Tudo o que está em `public/` vai para o repositório e fica no histórico do Git para sempre. Por isso:
+
+- **PDF acima de 15 MB** (depois de tentar comprimir) não entra no repositório: suba no bucket de documentos públicos e use o link completo (`https://...`) no YAML.
+- **Soma dos PDFs acima de 120 MB:**
+  1. levar os mais antigos para o bucket;
+  2. trocar os links no YAML;
+  3. acrescentar no `vercel.json` um redirecionamento de `/documentos/<arquivo>.pdf` para o novo endereço, porque há links antigos divulgados.
+
+## Notas de arquitetura
+
+- Sem frameworks de interface: só Astro, TypeScript e CSS. O JavaScript é mínimo (menu, carrossel, acordeão, copiar Pix, pausar animações).
+- O layout do computador foi desenhado em 1728px e é escalado proporcionalmente entre 1200 e 1727px (script no `Base.astro`). Abaixo de 1200px, o layout é o de tablet e celular.
