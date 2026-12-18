@@ -5,7 +5,7 @@ Guia para os mantenedores do repositório: dependências, proteção da `main`, 
 ## Dependências
 
 - **Versões exatas** no `package.json`, com `saveExact` no `pnpm-workspace.yaml`.
-- **Travas de instalação** (`pnpm-workspace.yaml`): quarentena de 1 dia para versão nova (`minimumReleaseAge`), só pacotes do registry (`blockExoticSubdeps`) e `trustPolicy: no-downgrade`. Para liberar uma exceção, use `minimumReleaseAgeExclude` ou `trustPolicyExclude`, com o motivo; não afrouxe a regra.
+- **Travas de instalação** (`pnpm-workspace.yaml`): quarentena de 1 dia para versão nova (`minimumReleaseAge`), só pacotes do registry (`blockExoticSubdeps`), `trustPolicy: no-downgrade` e `engineStrict` (a instalação falha se o Node não for o do `engines`, do site ou de qualquer biblioteca). Para liberar uma exceção, use `minimumReleaseAgeExclude` ou `trustPolicyExclude`, com o motivo; não afrouxe a regra.
 - **Atualizações:** chegam pelo Dependabot, agrupadas, com 7 dias de espera para versão nova. O TypeScript 7 está ignorado até o `@astrojs/check` aceitar essa versão (comentário no `dependabot.yml`).
 - **Troca de versão de Node, pnpm ou TruffleHog:** mude `.tool-versions`, `package.json` (`engines`, `packageManager`) e os workflows juntos. O `pnpm versions:check` reprova se divergirem.
 - **Exceção do Node:** o `engines.node` fica `24.x`, porque a Vercel só aceita a versão principal ali.

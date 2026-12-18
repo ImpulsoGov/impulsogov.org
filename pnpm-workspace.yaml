@@ -7,6 +7,9 @@ minimumReleaseAge: 1440
 blockExoticSubdeps: true
 # Bloqueia versão cujo nível de confiança (provenance) caiu em relação às anteriores.
 trustPolicy: no-downgrade
+# Node fora do engines (do site ou de uma biblioteca) faz a instalação falhar, em vez de só avisar.
+# Assim uma atualização que exige Node mais novo que o da Vercel para no CI.
+engineStrict: true
 # Correções de segurança em dependências indiretas, enquanto o pacote de cima não atualiza.
 # css-what < 8.1.0 tem 3 alertas (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff); vem via
 # astro → svgo 4.1.0 → css-select 6, que ainda pedem ^7 (mesma API na 8). Remover quando o svgo pedir ^8.1.
