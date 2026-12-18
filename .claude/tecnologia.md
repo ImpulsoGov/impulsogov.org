@@ -19,7 +19,7 @@ Leia este arquivo só depois de a consulta da seção "Arquivos fora do fluxo de
 
 - **Base do PR:** sempre a `main`. Comando de revisão de diff pode rodar, sem perguntar a base.
 - **Comentários no código** (vale para todo código, não só layout): só quando o código não se explica sozinho, dizendo o motivo técnico, no presente (ex.: `/* 22px: esconde os cantos pretos que vêm no vídeo */`). Não escreva quem pediu, quando, como era antes, nem justificativas da conversa: isso vai na mensagem do commit e na descrição do PR.
-- **Edição negada:** se as permissões do projeto negarem a edição de um arquivo, não contorne com outro comando: avise a pessoa.
+- **Comando negado:** se as permissões do projeto negarem um comando (ex.: instalar biblioteca, rebase, merge), não contorne com outro comando: avise a pessoa.
 
 ## Comandos de conferência
 O CI roda estes comandos em todo PR (check "Testes e build"). Localmente são opcionais e só funcionam onde o pnpm está instalado (time de tecnologia): se `pnpm --version` falhar, não instale nada, deixe a conferência para o CI.

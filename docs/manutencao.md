@@ -25,10 +25,9 @@ Guia para os mantenedores do repositório: dependências, proteção da `main`, 
 - **Quem edita o conteúdo** entra como colaborador externo, com permissão Write só neste repositório: `gh api -X PUT repos/ImpulsoGov/impulsogov.org/collaborators/<usuario> -f permission=push`.
 - **Fluxo do Claude para conteúdo:** `CLAUDE.md` (edição de conteúdo), `.claude/rules/layout.md` (desenho das páginas), `.claude/tecnologia.md` (mudanças técnicas, lido só para quem está no time `portal-maintainers`), `.claude/commands/` e as permissões em `.claude/settings.json`. Nesse fluxo ficam bloqueados:
   - push na `main`, force push, rebase e merge;
-  - adicionar ou atualizar bibliotecas;
-  - editar configuração, testes e layouts.
+  - adicionar ou atualizar bibliotecas.
 
-  Os bloqueios de `.claude/settings.json` valem para qualquer pessoa que abra o Claude na pasta do repositório, também para o time de tecnologia.
+  Esses bloqueios de comando valem para qualquer pessoa que abra o Claude na pasta do repositório, também para o time de tecnologia. A edição de arquivos técnicos não é bloqueada em `.claude/settings.json`: para quem não está no time `portal-maintainers`, o `CLAUDE.md` manda o Claude não mexer neles; e todo PR com arquivo técnico espera a aprovação do time (CODEOWNERS e proteção da `main`), seja quem for que o abriu.
 
 ## Merge automático
 
