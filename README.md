@@ -82,7 +82,7 @@ A Vercel roda os mesmos testes antes de publicar: se algum falhar, a versão ant
 
 ## Contribuindo
 
-Correções de erro, acessibilidade, desempenho, segurança e testes são bem-vindas. Leia o [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de Conduta](CODE_OF_CONDUCT.md) antes de abrir um PR.
+Sugestões de correção de erro, acessibilidade, desempenho, segurança e testes são bem-vindas, por issue: só colaboradores do repositório abrem PR. Leia o [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de Conduta](CODE_OF_CONDUCT.md) antes.
 
 ## Segurança
 

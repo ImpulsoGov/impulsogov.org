@@ -14,6 +14,7 @@ Guia para os mantenedores do repositório: dependências, proteção da `main`, 
 ## Acesso e aprovação
 
 - **Repositório público**, com secret scanning, push protection e alertas do Dependabot ligados.
+- **PR só de colaboradores:** a opção fica em Settings → General → Pull requests. Quem é de fora sugere por issue.
 - **Proteção da `main`** (ruleset "Proteção da main"):
   - só entra por PR, com 1 aprovação de code owner (`.github/CODEOWNERS`);
   - os checks "Testes e build" e "TruffleHog" precisam estar verdes;
@@ -41,7 +42,7 @@ Detalhes:
 - **Lista de merge automático:** variável do repositório `AUTORAS_MERGE_AUTOMATICO` (Settings → Secrets and variables → Actions → Variables), com logins separados por espaço. Vazia, o workflow falha e nenhum PR entra sozinho.
 - **Componentes e estilos** (`src/components/`, `src/styles/`) **não** entram sozinhos: têm código que roda no build e no navegador.
 - **Quando roda:** depois de cada execução do CI e da varredura de segredos, a cada 15 minutos e sob demanda. Não usa `pull_request_target`, que o GitHub bloqueia em repositórios públicos por padrão.
-- **Testes:** as regras estão em `testes/merge.test.mjs`. As pastas liberadas não têm dono no `CODEOWNERS`, e o teste reprova se as duas listas divergirem.
+- **Testes:** as regras estão em `testes/merge.test.mjs`. No `CODEOWNERS`, só os tipos de arquivo aceitos em cada pasta liberada ficam sem dono (um padrão por extensão, em minúsculas); qualquer outro arquivo nessas pastas espera os mantenedores. O teste reprova se as duas listas divergirem.
 - **CI na `main`:** merge feito pela Action não dispara o CI de push. Por isso o CI também roda todo dia na `main`, e o build da Vercel roda os mesmos testes antes de publicar.
 - **Assinatura de commits:** o passo a passo para configurar está em "Assinatura de commits", no `CLAUDE.md`. Commits do Claude Code na web e do botão "Update branch" já saem assinados.
 
