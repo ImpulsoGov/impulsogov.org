@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { caminho, listar, rel, vercel } from '../testes/util.mjs';
 import { siteIndexavel } from '../src/config.ts';
+import { tokenTelemetria } from '../src/lib/telemetria.ts';
 import { PAGINAS } from '../src/lib/idiomas.ts';
 
 const DIST = caminho('dist');
@@ -103,12 +104,28 @@ test('acessibilidade básica: toda imagem tem alt, um só <h1>, link para pular 
 });
 
 test('sem recursos de terceiros (fontes, scripts, rastreadores)', () => {
-  // Decisão de LGPD: o site não coleta dados. Script ou fonte externa muda isso e exige política de privacidade.
+  // Decisão de LGPD: nada é carregado de outro domínio. O SDK do Mixpanel vai empacotado no build (/_astro/) e só
+  // envia eventos anônimos (docs/telemetria.md). Script ou fonte externa muda isso e exige política de privacidade.
   for (const p of paginas) {
     const externos = [...p.html.matchAll(/<(?:script|link|iframe)[^>]+(?:src|href)="(https?:\/\/[^"]+)"/g)]
       .map((m) => m[1])
       .filter((u) => !u.startsWith('https://www.impulsogov.org'));
     assert.deepEqual(externos, [], `${p.endereco}: recursos externos carregados`);
+  }
+});
+
+test('telemetria (Mixpanel): só em produção com a variável; sem cookie nem storage no HTML', () => {
+  // Fora da produção (prévia, build local, CI) nenhuma página leva o token nem o script.
+  const token = tokenTelemetria({ PUBLIC_MIXPANEL_TOKEN: process.env.PUBLIC_MIXPANEL_TOKEN, VERCEL_ENV: process.env.VERCEL_ENV });
+  for (const p of paginas) {
+    const marcas = p.html.match(/data-telemetria\b/g) ?? [];
+    if (!token) {
+      assert.equal(marcas.length, 0, `${p.endereco}: telemetria presente fora da produção`);
+    } else {
+      assert.equal(marcas.length, 1, `${p.endereco}: telemetria ausente na produção`);
+      assert.ok(p.html.includes(`data-token="${token}"`), `${p.endereco}: token diferente do configurado`);
+    }
+    assert.doesNotMatch(p.html, /document\.cookie|localStorage|sessionStorage/, `${p.endereco}: script da página mexe em cookie ou storage`);
   }
 });
 
