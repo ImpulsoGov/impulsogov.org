@@ -1,4 +1,6 @@
 /* Idiomas do site e endereços das páginas. */
+import { erroLink } from './oficial.ts';
+
 export type Idioma = 'pt' | 'en';
 export const IDIOMAS: Idioma[] = ['pt', 'en'];
 
@@ -32,7 +34,7 @@ export const CODIGO_HTML: Record<Idioma, string> = { pt: 'pt-BR', en: 'en' };
 export const CODIGO_OG: Record<Idioma, string> = { pt: 'pt_BR', en: 'en_US' };
 
 /** Resolve links escritos nos arquivos de conteúdo.
- *  Aceita: "pagina:apoie", "pagina:apoie#doacao", "#ancora", "https://..." ou "mailto:...".
+ *  Aceita: "pagina:apoie", "pagina:apoie#doacao", "#ancora", "/documentos/a.pdf", "https://..." ou "mailto:...".
  *  Vazio ou ausente = link pendente (aparece em amarelo). */
 export function resolverLink(idioma: Idioma, destino?: string | null): string | undefined {
   if (!destino) return undefined;
@@ -41,7 +43,8 @@ export function resolverLink(idioma: Idioma, destino?: string | null): string | 
     if (!(pagina in PAGINAS)) throw new Error(`Página desconhecida no link "${destino}". Use uma destas: ${Object.keys(PAGINAS).join(', ')}`);
     return link(idioma, pagina as Pagina, ancora);
   }
-  // javascript:, data: e vbscript: executam código no clique.
-  if (/^\s*(javascript|data|vbscript):/i.test(destino)) throw new Error(`Link não permitido: "${destino}". Use https://, mailto: ou pagina:.`);
+  // Fora "pagina:", só vira link o que erroLink aceita (src/lib/oficial.ts): o resto para o build.
+  const erro = erroLink(destino);
+  if (erro) throw new Error(`Link não permitido: "${destino}" (${erro}).`);
   return destino;
 }

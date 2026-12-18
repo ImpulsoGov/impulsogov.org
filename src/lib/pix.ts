@@ -5,14 +5,15 @@ import { PIX_OFICIAL } from './oficial.ts';
 
 type Campos = Map<string, string>;
 
-/** Lê os campos no formato ID (2 dígitos) + tamanho (2 dígitos) + valor. Devolve null se o formato quebrar. */
+/** Lê os campos no formato ID (2 dígitos) + tamanho (2 dígitos) + valor. Devolve null se o formato quebrar
+ *  ou se um campo aparecer duas vezes: com campo repetido, cada aplicativo de banco pode ler um valor diferente. */
 function lerCampos(texto: string): Campos | null {
   const campos: Campos = new Map();
   let i = 0;
   while (i < texto.length) {
     const id = texto.slice(i, i + 2);
     const tamanho = Number(texto.slice(i + 2, i + 4));
-    if (!/^\d{2}$/.test(id) || !/^\d{2}$/.test(texto.slice(i + 2, i + 4)) || i + 4 + tamanho > texto.length) return null;
+    if (!/^\d{2}$/.test(id) || !/^\d{2}$/.test(texto.slice(i + 2, i + 4)) || i + 4 + tamanho > texto.length || campos.has(id)) return null;
     campos.set(id, texto.slice(i + 4, i + 4 + tamanho));
     i += 4 + tamanho;
   }
@@ -60,7 +61,7 @@ function chaveValida(chave: string): boolean {
 export function errosPix(codigo: string): string[] {
   const erros: string[] = [];
   const campos = lerCampos(codigo);
-  if (!campos) return ['o código está incompleto ou foi colado pela metade: copie de novo do aplicativo do banco'];
+  if (!campos) return ['o código está incompleto, foi colado pela metade ou tem um campo repetido: copie de novo do aplicativo do banco'];
   if (campos.get('00') !== '01') erros.push('não começa como um código Pix (deveria começar com 000201)');
   const conta = lerCampos(campos.get('26') ?? '');
   if (!conta || conta.get('00')?.toLowerCase() !== 'br.gov.bcb.pix') erros.push('não tem a identificação do Pix (br.gov.bcb.pix)');
@@ -80,10 +81,15 @@ export function errosPix(codigo: string): string[] {
  *  Um código Pix de outra conta é válido para o banco: só esta conferência impede a troca. */
 export function errosRecebedorPix(codigo: string): string[] {
   const campos = lerCampos(codigo);
-  const chave = lerCampos(campos?.get('26') ?? '')?.get('01');
+  const conta = lerCampos(campos?.get('26') ?? '');
   const erros: string[] = [];
-  if (chave !== PIX_OFICIAL.chave) erros.push('a chave Pix não é a da ImpulsoGov');
+  if (conta?.get('01') !== PIX_OFICIAL.chave) erros.push('a chave Pix não é a da ImpulsoGov');
   if (campos?.get('59') !== PIX_OFICIAL.nome) erros.push('o nome de quem recebe não é o da ImpulsoGov');
+  // A conta fica só no campo 26, com identificação (00), chave (01) e descrição (02). Outra conta (campos 02 a 51)
+  // ou um endereço de cobrança (subcampo 25, Pix dinâmico) faria o banco pagar a quem a chave não mostra.
+  const outraConta = [...(campos?.keys() ?? [])].some((id) => id >= '02' && id <= '51' && id !== '26');
+  const subcampoEstranho = [...(conta?.keys() ?? [])].some((id) => !['00', '01', '02'].includes(id));
+  if (outraConta || subcampoEstranho) erros.push('o código traz outra conta ou um endereço de cobrança além da chave da ImpulsoGov');
   return erros.map((e) => `${e}. Trocar a conta que recebe as doações pede revisão dos mantenedores (src/lib/oficial.ts)`);
 }
 
