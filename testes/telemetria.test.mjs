@@ -123,7 +123,7 @@ test('cliques: cada link gera o evento certo, sem dado pessoal', () => {
 test('catálogo: nomes em snake_case no passado e todos documentados em docs/telemetria.md', () => {
   const doc = readFileSync(caminho('docs/telemetria.md'), 'utf8');
   for (const nome of NOMES_EVENTOS) {
-    assert.match(nome, /^[a-z]+(_[a-z]+)*_(viewed|clicked|copied|downloaded|opened|switched)$/, `${nome}: snake_case, verbo no passado`);
+    assert.match(nome, /^[a-z]+(_[a-z]+)*_(viewed|clicked|copied|downloaded|opened|switched|measured|failed)$/, `${nome}: snake_case, verbo no passado`);
     assert.ok(doc.includes(`\`${nome}\``), `${nome} não está documentado em docs/telemetria.md`);
   }
 });

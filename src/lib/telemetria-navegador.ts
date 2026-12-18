@@ -3,6 +3,8 @@
  * O SDK é baixado depois que a página termina de carregar, sem atrasar a abertura. Até lá, os eventos
  * ficam numa fila em memória. Regras e catálogo em telemetria.ts; documentação em docs/telemetria.md. */
 import { CONFIG_MIXPANEL, eventosDoClique, filtrarPropriedades, limparUrl, utms, type EventoTelemetria } from './telemetria';
+import { eventoDaFalha } from './medidas';
+import { medirPagina, observarFalhas } from './medidas-navegador';
 
 type Mixpanel = (typeof import('mixpanel-browser/dist/mixpanel-core.cjs.js'))['default'];
 
@@ -60,6 +62,18 @@ export function iniciarTelemetria({ token, pagina, idioma }: Contexto): void {
     },
     { capture: true, passive: true },
   );
+
+  medirPagina((medidas) => {
+    // Navegador sem nenhuma das medidas não gera evento vazio.
+    if (Object.keys(medidas).length) enviar({ nome: 'web_vitals_measured', propriedades: { page: pagina, language: idioma, ...medidas } });
+  });
+
+  // Um script em laço de erro não vira centenas de eventos: no máximo três por página aberta.
+  let falhasEnviadas = 0;
+  observarFalhas((falha) => {
+    const evento = eventoDaFalha(falha, location.origin, pagina);
+    if (evento && falhasEnviadas++ < 3) enviar(evento);
+  });
 
   const carregar = async () => {
     try {
