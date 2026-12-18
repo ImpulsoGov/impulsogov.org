@@ -24,13 +24,23 @@ Guia para os mantenedores do repositório: dependências, proteção da `main`, 
 - **Não desligue a proteção da `main`** para passar um PR. Toda mudança em `.github/`, `vercel.json`, `ferramentas/` e `src/lib/` deve ter revisão de outra pessoa. Se for inevitável, restaure a configuração exata logo depois e registre no PR.
 - **Valores oficiais** (`src/lib/oficial.ts`): chave e nome do recebedor do Pix, número do WhatsApp, domínio dos e-mails e lista de sites para onde o conteúdo pode apontar. O build e os testes reprovam conteúdo que fuja deles. Mudar a conta do Pix ou apontar para um site novo é uma mudança neste arquivo, com revisão.
 - **Quem edita o conteúdo** entra como colaborador externo, com permissão Write só neste repositório: `gh api -X PUT repos/ImpulsoGov/impulsogov.org/collaborators/<usuario> -f permission=push`.
-- **Fluxo do Claude para conteúdo:** `CLAUDE.md` (edição de conteúdo), `.claude/rules/layout.md` (desenho das páginas), `.claude/tecnologia.md` (mudanças técnicas, lido só para quem está no time `portal-maintainers`), `.claude/commands/` e as permissões em `.claude/settings.json`. Nesse fluxo ficam bloqueados:
+- **Fluxo do Claude para conteúdo:** `CLAUDE.md` (edição de conteúdo), `.claude/rules/layout.md` (desenho das páginas), `.claude/tecnologia.md` (mudanças técnicas, lido só para quem tem permissão de manutenção no repositório, Maintain ou Admin), `.claude/commands/` e as permissões em `.claude/settings.json`. Nesse fluxo ficam bloqueados:
   - push na `main`, force push, rebase, merge e aprovação de PR;
   - `npm` e `npx` (o projeto usa só o pnpm).
 
   Esses bloqueios de comando valem para qualquer pessoa que abra o Claude na pasta do repositório, também para o time de tecnologia.
 
-  Adicionar, atualizar ou remover biblioteca (`pnpm add`, `pnpm update`, `pnpm remove`) não é bloqueado: o Claude Code pede a confirmação da pessoa antes de cada comando (lista `ask`). Só o time de tecnologia pede isso ao Claude, porque `package.json` e `pnpm-lock.yaml` são arquivos técnicos. As travas de instalação do `pnpm-workspace.yaml` continuam valendo. A edição de arquivos técnicos não é bloqueada em `.claude/settings.json`: para quem não está no time `portal-maintainers`, o `CLAUDE.md` manda o Claude não mexer neles; e todo PR com arquivo técnico espera a aprovação do time (CODEOWNERS e proteção da `main`), seja quem for que o abriu.
+  Adicionar, atualizar ou remover biblioteca (`pnpm add`, `pnpm update`, `pnpm remove`) não é bloqueado: o Claude Code pede a confirmação da pessoa antes de cada comando (lista `ask`). Só o time de tecnologia pede isso ao Claude, porque `package.json` e `pnpm-lock.yaml` são arquivos técnicos. As travas de instalação do `pnpm-workspace.yaml` continuam valendo.
+
+  **Quem é do time de tecnologia:** o Claude não pergunta nem confia no que a pessoa diz. Ele consulta o GitHub: a conta conectada tem permissão de manutenção neste repositório (Maintain ou Admin)? O comando é `gh api repos/ImpulsoGov/impulsogov.org --jq .permissions.maintain`. Para dar ou tirar esse papel, mude a permissão da pessoa no repositório; nenhum arquivo muda.
+
+  O script `.claude/hooks/papel.sh` faz essa consulta sozinho, chamado pelos ganchos (`hooks`) de `.claude/settings.json`:
+  - **no começo da sessão**, escreve o resultado para o Claude ler;
+  - **antes de o Claude editar um arquivo técnico** (a lista é a da seção "Arquivos fora do fluxo de conteúdo" do `CLAUDE.md`) **ou rodar `pnpm add`, `pnpm update` ou `pnpm remove`**, consulta de novo. Sem a permissão, a ação é barrada e o Claude recebe o motivo. Com a permissão, segue o caminho normal (a confirmação da lista `ask` continua aparecendo).
+
+  Sem resposta do GitHub (sem login no `gh`, sem rede), vale o fluxo de conteúdo. O script usa só o shell e o `gh`, porque quem edita o conteúdo não tem Node instalado. Os testes ficam em `testes/papel.test.mjs` e conferem também que a lista do script é igual à do `CLAUDE.md`.
+
+  Limite: a trava enxerga as ferramentas de edição do Claude e os comandos de biblioteca. Ela não reconhece um comando de shell qualquer que escreva num arquivo técnico; esses comandos não estão na lista `allow`, então o Claude Code pede a confirmação da pessoa. A barreira de verdade é o GitHub: todo PR com arquivo técnico espera a aprovação do time (CODEOWNERS e proteção da `main`), seja quem for que o abriu.
 
 ## Merge automático
 
