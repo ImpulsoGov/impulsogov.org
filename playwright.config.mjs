@@ -13,6 +13,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: noCI,
   retries: noCI ? 1 : 0,
+  // A conferência de acessibilidade de uma página inteira leva de 5 a 15 s; com os testes em paralelo, o padrão de 30 s estoura.
+  timeout: 90_000,
+  expect: { timeout: 10_000 },
   reporter: noCI ? [['github'], ['html', { open: 'never' }]] : [['list']],
   use: {
     baseURL: URL_BASE ?? `http://127.0.0.1:${PORTA}`,

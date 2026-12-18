@@ -37,6 +37,8 @@
     "pnpm": ">=12.29.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
     "oxlint": "1.98.0",
     "yaml": "2.9.1"
   },
