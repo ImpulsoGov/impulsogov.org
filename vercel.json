@@ -23,8 +23,18 @@
     { "source": "/s/5477-25-RA_31122024-Impulso.pdf", "destination": "/documentos/demonstracao-financeira-auditada-2024.pdf", "permanent": true },
     { "source": "/s/:arquivo*", "destination": "/transparencia/", "permanent": false }
   ],
-  "rewrites": [
-    { "source": "/en/:caminho*/", "destination": "/en/404/" }
+  "routes": [
+    {
+      "src": "/en/(?!(?:portal-impulso|saude-mental|sobre-nos|apoie|transparencia|404(?:/index\\.html)?)?/?$).*",
+      "status": 404,
+      "dest": "/en/404/index.html",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "DENY",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+      }
+    }
   ],
   "headers": [
     {

@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { caminho, vercel } from './util.mjs';
+import { PAGINAS, link } from '../src/lib/idiomas.ts';
 
 const v = vercel();
 const cabecalhos = (origem) => Object.fromEntries((v.headers.find((h) => h.source === origem && !h.has)?.headers ?? []).map((h) => [h.key, h.value]));
@@ -58,12 +59,23 @@ test('security.txt existe e aponta para o canal privado', (t) => {
   if (dias < 60) t.diagnostic(`AVISO public/.well-known/security.txt vence em ${dias} dias: atualize a linha Expires (assunto dos mantenedores)`);
 });
 
-test('endereço inexistente em /en/ mostra a página de erro em inglês', () => {
-  // A Vercel só usa a 404.html da raiz (português). O rewrite só vale quando o endereço não existe:
-  // páginas e arquivos de /en/ continuam sendo servidos normalmente. A resposta sai com status 200,
-  // e a página de erro tem noindex (o Google não indexa).
-  const regras = v.rewrites ?? [];
-  // Origem com barra no fim: com trailingSlash ligado, a Vercel só casa a regra no endereço já com a barra.
-  assert.deepEqual(regras, [{ source: '/en/:caminho*/', destination: '/en/404/' }],
-    'Rewrite novo pede revisão: ele pode trocar o que um endereço do site mostra.');
+test('endereço inexistente em /en/ mostra a página de erro em inglês, com status 404', () => {
+  // A Vercel só usa sozinha a 404.html da raiz (português). A rota casa só com o que não é página de /en/:
+  // a lista de páginas vem de PAGINAS, então página nova precisa entrar na expressão do vercel.json.
+  // O status 404 diz ao Google que o endereço não existe (um rewrite responderia 200).
+  const paginas = Object.values(PAGINAS).filter(Boolean).join('|');
+  assert.equal(v.routes.length, 1, 'Rota nova pede revisão: ela pode trocar o que um endereço do site mostra.');
+  const [rota] = v.routes;
+  assert.equal(rota.src, `/en/(?!(?:${paginas}|404(?:/index\\.html)?)?/?$).*`, 'Página nova ou removida? Atualize a rota de /en/ no vercel.json.');
+  assert.equal(rota.status, 404);
+  assert.equal(rota.dest, '/en/404/index.html');
+  // A rota encerra o caminho da resposta: os cabeçalhos de segurança de "headers" não chegam a ela e vão repetidos aqui.
+  assert.deepEqual(rota.headers, cabecalhos('/(.*)'));
+  assert.equal(v.rewrites, undefined, 'Rewrite novo pede revisão: ele pode trocar o que um endereço do site mostra.');
+
+  const casa = (endereco) => new RegExp(`^${rota.src}$`).test(endereco);
+  for (const existe of ['/en/', ...Object.keys(PAGINAS).map((p) => link('en', p)), '/en/404/', '/en/404/index.html', '/apoie/', '/'])
+    assert.equal(casa(existe), false, `${existe} é página do site e não pode cair na rota de erro`);
+  for (const naoExiste of ['/en/nao-existe/', '/en/apoie/nao-existe/', '/en/apoiex/', '/en/arquivo.png'])
+    assert.equal(casa(naoExiste), true, `${naoExiste} deveria receber a página de erro em inglês`);
 });
