@@ -19,8 +19,8 @@ const hash = (codigo: string) => `sha256-${createHash('sha256').update(codigo).d
 export const ORIGENS_EXTERNAS = {
   /** Vídeos do YouTube na versão "sem cookies" (src/components/comum/VideoYoutube.astro). */
   videos: ['https://www.youtube-nocookie.com'],
-  /** Envio de dados (fetch, sendBeacon). Analytics entra aqui. */
-  envio: [] as string[],
+  /** Envio de dados (fetch, sendBeacon): analytics. Trocar a região do Mixpanel muda esta origem. */
+  envio: ['https://api-js.mixpanel.com'] as string[], // Mixpanel, servidor dos EUA (src/lib/telemetria.ts, docs/telemetria.md)
 };
 
 export const CSP = {
