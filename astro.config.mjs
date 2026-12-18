@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { URL_DO_SITE } from './src/config.ts';
+import { CSP } from './src/csp.ts';
 
 export default defineConfig({
   site: URL_DO_SITE,
@@ -10,6 +11,10 @@ export default defineConfig({
   build: { format: 'directory', inlineStylesheets: 'always' }, // CSS dentro da página: abre mais rápido
   // Baixa a próxima página quando o mouse para sobre o link (ou o dedo toca): a navegação pelo menu fica quase instantânea
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+  // Content-Security-Policy: o Astro calcula o hash de cada script e <style> gerado e põe a política
+  // num <meta> de cada página. Script que não foi gerado pelo build (injetado, ou alterado depois) não roda.
+  // As regras ficam em src/csp.ts (testes/csp.test.mjs confere o site gerado).
+  security: { csp: CSP },
   i18n: {
     defaultLocale: 'pt',
     locales: ['pt', 'en'],
