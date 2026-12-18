@@ -76,7 +76,7 @@ Todo PR passa por:
 
 A Vercel roda os mesmos testes antes de publicar: se algum falhar, a versão anterior continua no ar.
 
-Se a publicação falhar, o workflow **Publicação** (`publicacao.yml`) abre uma issue e avisa o time. Depois de publicado, o workflow **Site no ar** (`site-no-ar.yml`) acessa o site a cada 30 minutos e confere páginas, redirecionamentos e cabeçalhos de segurança. Se falhar, abre uma issue.
+Se a publicação falhar, o workflow **Publicação** (`publicacao.yml`) abre uma issue e avisa o time. Depois de publicado, o workflow **Site no ar** (`site-no-ar.yml`) acessa o site a cada 30 minutos e confere páginas, redirecionamentos e cabeçalhos de segurança. Se falhar, abre uma issue. Os dois alertas também vão para o Sentry quando o secret `SENTRY_DSN` existe.
 
 ## Documentação
 
