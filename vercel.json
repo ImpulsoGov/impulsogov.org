@@ -24,8 +24,17 @@
     { "source": "/s/:arquivo*", "destination": "/transparencia/", "permanent": false }
   ],
   "routes": [
-    { "handle": "filesystem" },
-    { "src": "/en/.*", "status": 404, "dest": "/en/404/index.html" }
+    {
+      "src": "/en/(?!(?:portal-impulso|saude-mental|sobre-nos|apoie|transparencia|404(?:/index\\.html)?)?/?$).*",
+      "status": 404,
+      "dest": "/en/404/index.html",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "DENY",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+      }
+    }
   ],
   "headers": [
     {
