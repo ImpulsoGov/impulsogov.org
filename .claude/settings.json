@@ -49,6 +49,11 @@
       "Edit(src/components/**)",
       "Edit(src/styles/**)"
     ],
+    "ask": [
+      "Bash(pnpm add:*)",
+      "Bash(pnpm update:*)",
+      "Bash(pnpm remove:*)"
+    ],
     "deny": [
       "Bash(git push origin main:*)",
       "Bash(git push --force:*)",
@@ -59,9 +64,6 @@
       "Bash(pnpm run dev:*)",
       "Bash(pnpm run preview:*)",
       "Bash(pnpm astro dev:*)",
-      "Bash(pnpm add:*)",
-      "Bash(pnpm update:*)",
-      "Bash(pnpm remove:*)",
       "Bash(npm:*)",
       "Bash(npx:*)",
       "Bash(git rebase:*)",
