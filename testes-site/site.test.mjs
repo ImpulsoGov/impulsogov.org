@@ -107,7 +107,7 @@ test('sem recursos de terceiros (fontes, scripts, rastreadores)', () => {
   for (const p of paginas) {
     const externos = [...p.html.matchAll(/<(?:script|link|iframe)[^>]+(?:src|href)="(https?:\/\/[^"]+)"/g)]
       .map((m) => m[1])
-      .filter((u) => !u.startsWith('https://www.impulsogov.org'));
+      .filter((u) => !URL.canParse(u) || new URL(u).origin !== 'https://www.impulsogov.org');
     assert.deepEqual(externos, [], `${p.endereco}: recursos externos carregados`);
   }
 });
