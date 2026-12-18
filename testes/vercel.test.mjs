@@ -57,3 +57,12 @@ test('security.txt existe e aponta para o canal privado', (t) => {
   const dias = Math.round((validade - Date.now()) / 86400000);
   if (dias < 60) t.diagnostic(`AVISO public/.well-known/security.txt vence em ${dias} dias: atualize a linha Expires (assunto dos mantenedores)`);
 });
+
+test('endereço inexistente em /en/ mostra a página de erro em inglês', () => {
+  // A Vercel só usa a 404.html da raiz (português). O rewrite só vale quando o endereço não existe:
+  // páginas e arquivos de /en/ continuam sendo servidos normalmente. A resposta sai com status 200,
+  // e a página de erro tem noindex (o Google não indexa).
+  const regras = v.rewrites ?? [];
+  assert.deepEqual(regras, [{ source: '/en/:caminho*', destination: '/en/404/' }],
+    'Rewrite novo pede revisão: ele pode trocar o que um endereço do site mostra.');
+});

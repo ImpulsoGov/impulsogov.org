@@ -9,6 +9,7 @@ import Rodape from '../components/comum/Rodape.astro';
 import { SITE_INDEXAVEL } from '../config';
 import { CODIGO_HTML, CODIGO_OG, IDIOMAS, link, type Idioma, type Pagina } from '../lib/idiomas';
 import { imagem, existeImagem } from '../lib/imagens';
+import { SCRIPT_ESCALA } from '../lib/escala';
 
 interface Props {
   idioma: Idioma;
@@ -92,21 +93,8 @@ const dadosEstruturados = pagina === 'home' && {
 
     <link rel="preload" href="/fontes/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fontes/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- Escala: entre 1200px e 1728px a página é reduzida na mesma proporção, para ficar igual ao Figma (ajuste intencional) -->
-    <script is:inline>
-      (function () {
-        var raiz = document.documentElement;
-        function escalar() {
-          var w = window.innerWidth;
-          var escala = w >= 1200 && w < 1728 ? w / 1728 : 1;
-          raiz.style.zoom = escala < 1 ? String(escala) : '';
-          /* fator de escala em CSS (--escala), para letras pequenas não ficarem abaixo de 12px (identidade.css) */
-          raiz.style.setProperty('--escala', String(escala));
-        }
-        escalar();
-        window.addEventListener('resize', escalar);
-      })();
-    </script>
+    <!-- Escala: entre 1200px e 1728px a página é reduzida na mesma proporção, para ficar igual ao Figma (src/lib/escala.ts) -->
+    <script is:inline set:html={SCRIPT_ESCALA} />
   </head>
   <body>
     <a class="pular-conteudo" href="#conteudo">{comum.acessibilidade.pular_conteudo}</a>
