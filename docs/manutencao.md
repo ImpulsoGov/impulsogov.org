@@ -18,7 +18,8 @@ Guia para os mantenedores do repositório: dependências, proteção da `main`, 
 - **PR só de colaboradores:** a opção fica em Settings → General → Pull requests. Quem é de fora sugere por issue.
 - **Proteção da `main`** (ruleset "Proteção da main"):
   - só entra por PR, com 1 aprovação de code owner (`.github/CODEOWNERS`);
-  - os checks "Testes e build" e "TruffleHog" precisam estar verdes;
+  - os checks "Testes e build", "TruffleHog", "Testes de navegador" e "Revisão de dependências" precisam estar verdes;
+  - workflow de check obrigatório roda em todo PR, sem filtro `paths` no gatilho: check obrigatório que não roda deixa o PR esperando para sempre. Os dois últimos decidem num passo se o PR mexe no que eles conferem e, se não mexe, passam sem rodar (`testes/checks.test.mjs` confere);
   - commits na `main` precisam de assinatura verificada (o squash feito pelo GitHub já sai assinado);
   - força e exclusão da branch são bloqueadas.
 - **Não desligue a proteção da `main`** para passar um PR. Toda mudança em `.github/`, `vercel.json`, `ferramentas/` e `src/lib/` deve ter revisão de outra pessoa. Se for inevitável, restaure a configuração exata logo depois e registre no PR.
@@ -97,7 +98,7 @@ Tudo o que está em `public/` vai para o repositório e fica no histórico do Gi
   - A medição é feita num servidor do GitHub, não na Vercel: a nota de desempenho serve para comparar um PR com a `main`, não como a nota da produção.
 - **Testes de navegador** (`.github/workflows/navegador.yml`, `testes-navegador/`, `playwright.config.mjs`): o Playwright abre o site gerado (`dist/`) no Chromium, numa tela de computador (1440px) e numa de celular.
   - O que confere: acessibilidade com o axe (WCAG 2.2 A e AA e boas práticas) em todas as páginas nos dois idiomas, também com o menu aberto; página sem erro de script, sem bloqueio da Content-Security-Policy, sem pedido a outro site antes de um clique e sem rolagem lateral; menu do celular, submenus, troca de idioma, link "pular para o conteúdo", escala da página entre 1200px e 1728px, botão do Pix, pausa das animações, carrossel de depoimentos e vídeo do YouTube.
-  - Roda em PR que mexe no código do site, toda quarta na `main` e sob demanda. Não é check obrigatório. Quando falha, o artefato `testes-de-navegador` traz o passo a passo e a tela de cada teste que falhou.
+  - É check obrigatório. Os testes rodam em PR que mexe no código do site, toda quarta na `main` e sob demanda; nos outros PRs o check passa em segundos, sem rodar. Quando falha, o artefato `testes-de-navegador` traz o passo a passo e a tela de cada teste que falhou.
   - Na máquina: `pnpm run build` e `pnpm run test:navegador`. Com `CANAL_NAVEGADOR=chrome` (ou `msedge`) usa o navegador instalado, sem baixar o do Playwright (`pnpm exec playwright install chromium`). Com `URL_BASE=https://...` testa um site já publicado, como a prévia da Vercel.
   - Limites: só o Chromium (Firefox e Safari não são testados) e sem comparação de imagem da tela. A lista de páginas vem de `src/lib/idiomas.ts`: página nova entra sozinha.
 - **Título do PR** (`titulo-pr.yml`, `ferramentas/conferir-titulo.mjs`): no squash, o título vira a mensagem do commit na `main`. Formatos aceitos: `tipo: descrição` (Conventional Commits) e `Página: o que mudou` (conteúdo). Não é check obrigatório; para passar a bloquear, inclua "Título do PR" nos checks do ruleset.
