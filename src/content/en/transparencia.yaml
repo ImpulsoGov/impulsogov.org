@@ -1,0 +1,137 @@
+# ==========================================================
+# PÁGINA TRANSPARÊNCIA — versão em inglês
+# Endereço: /en/transparencia
+# Instruções de preenchimento: veja o topo de home.yaml e de comum.yaml.
+# Arquivos para baixar (PDF): coloque em public/documentos/ e escreva o link como /documentos/nome-do-arquivo.pdf
+# Linhas marcadas com "TRADUÇÃO PROVISÓRIA (não está no Figma)" foram traduzidas
+# sem texto em inglês no Figma: revisar.
+# ==========================================================
+
+seo:
+  titulo: Transparency | ImpulsoGov # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  descricao: ImpulsoGov's annual reports, financial statements and governance documents. # TRADUÇÃO PROVISÓRIA (não está no Figma)
+
+# 1. Abertura
+hero:
+  titulo: |-
+    Rigor and transparency
+    in all we deliver
+  texto: As a nonprofit, ImpulsoGov is funded by philanthropic, public and private sources. We measure, report and review our work based on evidence.
+  # Colagem: foto de cima à esquerda e foto de baixo à direita (círculo e forma são fixos)
+  fotos:
+    - { arquivo: comum/transparencia-hero-foto-1, descricao: "" }
+    - { arquivo: comum/transparencia-hero-foto-2, descricao: "" }
+
+# 2. Relatórios anuais
+relatorios:
+  titulo: We publish what we learned and how we used the resources we received
+  texto: |-
+    Our annual activity reports are available in Portuguese
+    and English. Each one details projects, results and lessons learned.
+  animacao:
+    descricao: "Animation: photos of the ImpulsoGov team in brand shapes" # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  atual:
+    titulo: "Annual Report 2025 "
+    botao: { texto: Access →, link: /documentos/relatorio-anual-2025-en.pdf }
+  # Lista que abre e fecha (a primeira começa aberta)
+  anteriores:
+    - titulo: Annual Report 2024
+      links:
+        - { texto: PT, link: /documentos/relatorio-anual-2024-pt.pdf }
+        - { texto: ENG, link: /documentos/relatorio-anual-2024-en.pdf }
+    - titulo: Annual Report 2023
+      links:
+        - { texto: PT, link: /documentos/relatorio-anual-2023-pt.pdf }
+        - { texto: ENG, link: /documentos/relatorio-anual-2023-en.pdf }
+    # 2022, 2021 e 2020: só em português
+    - titulo: Annual Report 2022
+      links:
+        - { texto: PT, link: /documentos/relatorio-anual-2022-pt.pdf }
+    - titulo: Annual Report 2021
+      links:
+        - { texto: PT, link: /documentos/relatorio-anual-2021-pt.pdf }
+    - titulo: Annual Report 2020
+      links:
+        - { texto: PT, link: /documentos/relatorio-anual-2020-pt.pdf }
+
+# 3. Demonstrações e documentos
+documentos:
+  etiqueta: STATEMENTS AND DOCUMENTS
+  ver_por_ano: View by year
+  fechar: Close
+  baixar: Download
+  itens:
+    - titulo: Financial Statements
+      anos_abertos: false
+      anos:
+        - { texto: "2025", link: /documentos/demonstracao-financeira-2025.pdf }
+        - { texto: "2024", link: /documentos/demonstracao-financeira-2024.pdf }
+        - { texto: "2023", link: /documentos/demonstracao-financeira-2023.pdf }
+        - { texto: "2022", link: /documentos/demonstracao-financeira-2022.pdf }
+        - { texto: "2021", link: /documentos/demonstracao-financeira-2021.pdf }
+        - { texto: "2020", link: /documentos/demonstracao-financeira-2020.pdf }
+    - titulo: Audited Financial Statements
+      anos_abertos: false
+      # 2020: não se aplica (exercício não auditado)
+      anos:
+        - { texto: "2025", link: /documentos/demonstracao-financeira-auditada-2025.pdf }
+        - { texto: "2024", link: /documentos/demonstracao-financeira-auditada-2024.pdf }
+        - { texto: "2023", link: /documentos/demonstracao-financeira-auditada-2023.pdf }
+        - { texto: "2022", link: /documentos/demonstracao-financeira-auditada-2022.pdf }
+        - { texto: "2021", link: /documentos/demonstracao-financeira-auditada-2021.pdf }
+    - titulo: Data Protection Policy
+      link: /documentos/politica-de-protecao-de-dados.pdf
+    - titulo: ImpulsoGov Bylaws
+      link: /documentos/estatuto-impulsogov.pdf
+    - titulo: |-
+        Code
+        of Ethics
+      link: /documentos/codigo-de-etica.pdf
+
+# 4. Quem já apoiou
+apoiadores:
+  etiqueta: Who has supported our work
+  titulo: Transparency also means recognizing those who made all of this possible
+  logos:
+    - { arquivo: comum/logos/mulago, descricao: "Mulago" }
+    - { arquivo: comum/logos/astrazeneca, descricao: "AstraZeneca" }
+    - { arquivo: comum/logos/100x-impact-accelerator, descricao: "100x Impact Accelerator" }
+    - { arquivo: comum/logos/aiep, descricao: "AIEP" }
+    - { arquivo: comum/logos/bndes, descricao: "BNDES" }
+    - { arquivo: comum/logos/cbl, descricao: "CBL" }
+    - { arquivo: comum/logos/fundacao-lemann, descricao: "Fundação Lemann" }
+    - { arquivo: comum/logos/idis, descricao: "IDIS" }
+    - { arquivo: comum/logos/ieps, descricao: "IEPS" }
+    - { arquivo: comum/logos/insper, descricao: "Insper" }
+    - { arquivo: comum/logos/instituto-betty-e-jacob-lafer, descricao: "Instituto Betty e Jacob Lafer" }
+    - { arquivo: comum/logos/instituto-cactus, descricao: "Instituto Cactus" }
+    - { arquivo: comum/logos/instituto-devive, descricao: "Instituto Devive" }
+    - { arquivo: comum/logos/instituto-dynamo, descricao: "Instituto Dynamo" }
+    - { arquivo: comum/logos/instituto-votorantim, descricao: "Instituto Votorantim" }
+    - { arquivo: comum/logos/msd, descricao: "MSD" }
+    - { arquivo: comum/logos/rd-saude, descricao: "RD Saúde" }
+    - { arquivo: comum/logos/roche, descricao: "Roche" }
+    - { arquivo: comum/logos/umane, descricao: "Umane" }
+    - { arquivo: comum/logos/j-j-foundation.png, descricao: "J&J Foundation" }
+    - { arquivo: comum/logos/co-impact.png, descricao: "Co-Impact" }
+    - { arquivo: comum/logos/albert-einstein, descricao: "Albert Einstein" }
+    - { arquivo: comum/logos/arapyau, descricao: "Arapyaú" }
+    - { arquivo: comum/logos/artemisia, descricao: "Artemisia" }
+    - { arquivo: comum/logos/clp, descricao: "CLP" }
+    - { arquivo: comum/logos/conasems, descricao: "Conasems" }
+    - { arquivo: comum/logos/fnp, descricao: "FNP" }
+    - { arquivo: comum/logos/fundacao-behring, descricao: "Fundação Behring" }
+    - { arquivo: comum/logos/inloco, descricao: "inloco" }
+    - { arquivo: comum/logos/instituto-opy, descricao: "Instituto OPY" }
+    - { arquivo: comum/logos/novo-nordisk, descricao: "Novo Nordisk" }
+    - { arquivo: comum/logos/raps, descricao: "RAPS" }
+    - { arquivo: comum/logos/republica-org, descricao: "República.org" }
+    - { arquivo: comum/logos/sanofi, descricao: "Sanofi" }
+    - { arquivo: comum/logos/turn-io, descricao: "turn.io" }
+    - { arquivo: comum/logos/vetor-brasil, descricao: "Vetor Brasil" }
+    - { arquivo: comum/logos/vital-strategies, descricao: "Vital Strategies" }
+    - { arquivo: comum/logos/work-co, descricao: "Work & Co" }
+    - { arquivo: comum/logos/patrick-j-mcgovern-foundation.svg, descricao: "Patrick J. McGovern Foundation" }
+    - { arquivo: comum/logos/centro-para-mudancas-exponenciais, descricao: "Centro para Mudanças Exponenciais" }
+    - { arquivo: comum/logos/ubs-optimus-foundation, descricao: "UBS Optimus Foundation" }
+    - { arquivo: comum/logos/tan-salus, descricao: "TAN Salus" }

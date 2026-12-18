@@ -1,0 +1,177 @@
+---
+/* Rodapé: igual em todas as páginas. Textos em src/content/<idioma>/comum.yaml (parte "rodape"). */
+import { Image } from 'astro:assets';
+import Foto from './Foto.astro';
+import { imagem } from '../../lib/imagens';
+import { atributosLinkExterno, link, resolverLink, type Idioma } from '../../lib/idiomas';
+import { getEntry, type CollectionEntry } from 'astro:content';
+interface Props {
+  idioma: Idioma;
+  comum: CollectionEntry<'comum'>['data'];
+}
+const { idioma, comum } = Astro.props;
+const { rodape } = comum;
+const pend = comum.acessibilidade.pendente;
+/* Nomes dos produtos (Portal Impulso, Saúde Mental): na versão em inglês, quando o nome é o mesmo do português,
+   ele é marcado como português (lang="pt-BR") para o leitor de tela pronunciar certo. */
+const nomesPt = idioma === 'en' ? (await getEntry('comum', 'pt/comum'))!.data.menu : undefined;
+const langProduto = (texto: string) => (nomesPt && [nomesPt.portal, nomesPt.saude_mental].includes(texto) ? 'pt-BR' : undefined);
+/* Posição de cada selo no bloco de selos do Figma (364:3219, 639×143,5 px): [esquerda, topo, largura].
+ * O bloco começa no selo mais à esquerda (x = 133), então tem 506 px de largura e encolhe junto no celular.
+ * Se a lista de selos do comum.yaml tiver um selo que não está aqui, os selos voltam a ficar em fila. */
+const POSICAO_SELOS: Record<string, [number, number, number]> = {
+  'comum/selo-doebem': [156.11, 22.57, 131.89],
+  'comum/selo-100x-impact': [328, 12.12, 138],
+  'comum/selo-wsa': [506, 0, 133],
+  'comum/selo-mulago': [133, 93.02, 150],
+  'comum/selo-ngosource': [323, 85.97, 114],
+  'comum/selo-solver-2025': [477, 82.5, 61],
+  'comum/selo-melhores-ongs-2025': [578, 82.5, 61],
+};
+const selosNoLugar = rodape.selos.every((selo) => selo.arquivo in POSICAO_SELOS);
+---
+<footer class="rodape">
+  <div class="rodape__conteudo">
+    <div class="rodape__topo">
+      <a class="rodape__logo" href={link(idioma, 'home')} aria-label={comum.menu.inicio}>
+        <Image src={imagem('comum/logo-impulsogov-rodape')} alt="" />
+      </a>
+      <div class="rodape__formas" aria-hidden="true">
+        <Image class="forma forma--gira" src={imagem('comum/forma-folha')} alt="" />
+        <span class="forma forma--troca">
+          <Image src={imagem('comum/forma-circulo')} alt="" />
+          <Image class="forma__hover" src={imagem('comum/forma-circulo-hover')} alt="" />
+        </span>
+        <Image class="forma forma--gira" src={imagem('comum/forma-d-duplo')} alt="" />
+        <Image class="forma forma--gira" src={imagem('comum/forma-arco')} alt="" />
+      </div>
+    </div>
+    <div class="rodape__meio">
+      <p class="rodape__sobre">{rodape.sobre}</p>
+      <div class:list={['rodape__menu', `rodape__menu--${idioma}`]}>
+        {rodape.colunas.map((coluna) => {
+          const hrefTitulo = resolverLink(idioma, coluna.link);
+          return (
+            <nav id={coluna.id} aria-label={coluna.titulo}>
+              <p class="rodape__titulo">{hrefTitulo ? <a href={hrefTitulo} {...atributosLinkExterno(hrefTitulo)}>{coluna.titulo}</a> : coluna.titulo}</p>
+              <ul>
+                {coluna.itens.map((item) => {
+                  const href = resolverLink(idioma, item.link);
+                  return <li lang={langProduto(item.texto)}>{href ? <a href={href} {...atributosLinkExterno(href)}>{item.texto}</a> : <span class="pendente" title={`${pend} ${item.texto}`}>{item.texto}</span>}</li>;
+                })}
+              </ul>
+            </nav>
+          );
+        })}
+        <div class="rodape__redes">
+          <p>{rodape.redes_titulo}</p>
+          <ul>
+            {rodape.redes.map((rede) => {
+              const href = resolverLink(idioma, rede.link);
+              const icone = <Image src={imagem(`comum/icone-${rede.icone}`)} alt={href ? rede.nome : ''} />;
+              return (
+                <li>
+                  {href ? <a href={href} {...atributosLinkExterno(href)}>{icone}</a> : <span class="pendente" title={`${pend} ${rede.nome}`}>{icone}<span class="oculto-acessivel">{rede.nome}</span></span>}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="rodape__base">
+      <p class="rodape__frase">{rodape.frase}</p>
+      {rodape.selos.length > 0 && (
+        <ul class:list={['rodape__selos', selosNoLugar && 'rodape__selos--figma']}>
+          {rodape.selos.map((selo) => {
+            const pos = POSICAO_SELOS[selo.arquivo];
+            const estilo = selosNoLugar && pos
+              ? `left:${((pos[0] - 133) / 506) * 100}%;top:${(pos[1] / 143.5) * 100}%;width:${(pos[2] / 506) * 100}%`
+              : undefined;
+            return <li style={estilo}><Foto arquivo={selo.arquivo} descricao={selo.descricao} sizes={`(max-width: 1199px) ${Math.ceil((pos?.[2] ?? 120) * 0.6)}px, ${pos?.[2] ?? 120}px`} /></li>;
+          })}
+        </ul>
+      )}
+    </div>
+    <div class="rodape__legal">
+      <span>{rodape.direitos.replace(/\b20\d{2}\b/, String(new Date().getFullYear()))}</span>
+      {rodape.legais.length > 0 && (
+        <ul>
+          {rodape.legais.map((item) => {
+            const href = resolverLink(idioma, item.link);
+            return <li>{href ? <a href={href}>{item.texto}</a> : <span class="pendente" title={`${pend} ${item.texto}`}>{item.texto}</span>}</li>;
+          })}
+        </ul>
+      )}
+    </div>
+  </div>
+</footer>
+
+<style>
+  .rodape { background: var(--cor-azul-escuro); color: var(--cor-branco); position: relative; overflow: hidden; }
+  .rodape__conteudo { max-width: var(--largura-maxima); margin: 0 auto; padding: 93px var(--margem-lateral) 49px; position: relative; }
+  .rodape__topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; }
+  .rodape__logo { margin-top: 11px; }
+  .rodape__logo img { width: 391px; height: auto; }
+  /* Formas do Figma (componente "rodapé · formas", 274:1388): Folha, D duplo e Arco giram 90° no hover;
+     o Círculo troca para a versão laranja (forma-circulo-hover.svg). 500 ms, ease-in-out. */
+  .rodape__formas { display: flex; align-items: flex-start; gap: 4px; margin-right: 2px; }
+  .forma { display: block; flex: none; height: auto; transition: transform 0.5s ease-in-out; }
+  .forma:not(:first-child) { margin-top: 1px; }
+  .forma--gira:hover { transform: rotate(90deg); }
+  .forma--troca { position: relative; width: 68px; height: 69px; }
+  .forma--troca :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .forma__hover { opacity: 0; transition: opacity 0.5s ease-in-out; }
+  .forma--troca:hover .forma__hover { opacity: 1; }
+  .rodape__meio { display: grid; grid-template-columns: 369px 1fr; gap: 55px; margin-top: 92px; }
+  .rodape__sobre { font-size: var(--tamanho-texto); line-height: 30px; color: var(--cor-branco-60); }
+  .rodape__menu { display: flex; justify-content: space-between; gap: 35px; font-size: var(--tamanho-rodape-links); }
+  /* No computador, cada coluna começa no x do Figma (PT 364:2406, EN 494:9273); as posições mudam com o idioma
+     porque os títulos têm larguras diferentes. "Redes" sempre em x = 1512. */
+  @media (min-width: 1200px) {
+    .rodape__menu { display: grid; gap: 0; }
+    .rodape__menu--pt { grid-template-columns: 203px 250px 254.6px 1fr 156px; }
+    .rodape__menu--en { grid-template-columns: 198px 247px 289px 1fr 156px; }
+  }
+  .rodape__titulo { font-weight: var(--peso-medio); line-height: 1.2; margin-bottom: 9px; }
+  .rodape__titulo a { text-decoration: none; }
+  .rodape__menu li { margin-bottom: 9px; line-height: 1.2; }
+  .rodape__menu li a, .rodape__menu li > span { text-decoration: none; color: var(--cor-branco-60); }
+  .rodape__menu li a:hover { color: var(--cor-branco); }
+  .rodape__redes p { font-size: var(--tamanho-redes); line-height: 1.2; width: 156px; }
+  .rodape__redes ul { display: flex; gap: 19px; margin-top: 25px; }
+  .rodape__redes li > * { display: block; }
+  .rodape__redes img { width: 33px; height: 33px; }
+  /* Medidas do Figma (364:2406): selos começam 197px abaixo do menu e a frase 23px abaixo dos selos */
+  .rodape__base { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 195px; gap: 30px; }
+  .rodape__frase { font-size: var(--tamanho-rodape-frase); line-height: 1.23; color: var(--cor-azul-assinatura); max-width: 490px; margin-top: 23px; }
+  .rodape__selos { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 16px 20px; max-width: 639px; }
+  .rodape__selos :global(img) { display: block; height: auto; max-height: 72px; width: auto; }
+  /* Selos nas posições do Figma */
+  .rodape__selos--figma { display: block; position: relative; width: 506px; max-width: 100%; aspect-ratio: 506 / 143.5; flex: none; margin-right: 24px; }
+  .rodape__selos--figma li { position: absolute; }
+  .rodape__selos--figma :global(img) { width: 100%; max-height: none; }
+  /* Figma (364:2407): bloco de 38px de altura, © centralizado na vertical, links legais com 23px entre linhas,
+     começando em x = 1454 nos dois idiomas e 49px acima do fim do rodapé */
+  .rodape__legal { display: flex; justify-content: space-between; align-items: center; min-height: 38px; margin-top: 43px; font-size: var(--tamanho-rodape-legal); line-height: 15px; letter-spacing: 0.1em; text-transform: uppercase; gap: 20px; }
+  /* 214px do Figma no mínimo; os links nunca quebram em duas linhas (na escala 1200–1727px a letra tem no mínimo 12px na tela e fica mais larga) */
+  .rodape__legal ul { display: grid; gap: 8px; min-width: 214px; white-space: nowrap; }
+  .rodape__legal a { text-decoration: none; }
+  .rodape__legal > span { white-space: nowrap; }
+
+  @media (max-width: 1199px) {
+    .rodape__topo { flex-direction: column; }
+    .rodape__logo img { width: 260px; }
+    .rodape__meio { grid-template-columns: 1fr; margin-top: 48px; }
+    .rodape__menu { flex-wrap: wrap; justify-content: flex-start; gap: 32px 48px; }
+    .rodape__base { flex-direction: column; align-items: flex-start; margin-top: 64px; }
+    .rodape__frase { margin-top: 0; }
+    .rodape__logo { margin-top: 0; }
+    .rodape__selos { justify-content: flex-start; }
+    .rodape__selos--figma { margin-right: 0; }
+    .rodape__formas { margin-right: 0; }
+    /* no celular a linha legal quebra entre os itens, nunca dentro deles */
+    .rodape__legal { flex-wrap: wrap; justify-content: flex-start; gap: 16px 32px; }
+    .rodape__legal ul { min-width: 0; }
+  }
+</style>

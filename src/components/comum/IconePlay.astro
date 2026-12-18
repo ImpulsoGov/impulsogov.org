@@ -1,0 +1,14 @@
+---
+/* Botão de "play" desenhado por cima das capas de vídeo, como no Figma (364:4595):
+   círculo azul-escuro translúcido com desfoque e triângulo de pontas arredondadas. */
+---
+<span class="play" aria-hidden="true">
+  <svg viewBox="0 0 174 174"><circle cx="87" cy="87" r="87" /><path d="M72 64v46l37-23z" /></svg>
+</span>
+<style>
+  .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: clamp(72px, 10vw, 174px); border-radius: 50%; backdrop-filter: blur(67px); -webkit-backdrop-filter: blur(67px); pointer-events: none; transition: transform var(--tempo-transicao); }
+  .play svg { display: block; width: 100%; height: auto; }
+  .play circle { fill: var(--cor-azul-escuro); opacity: 0.5; }
+  .play path { fill: var(--cor-azul-escuro); stroke: var(--cor-azul-escuro); stroke-width: 8; stroke-linejoin: round; }
+  :global(a:hover) > .play { transform: translate(-50%, -50%) scale(1.06); }
+</style>

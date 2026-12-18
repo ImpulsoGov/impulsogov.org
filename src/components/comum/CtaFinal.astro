@@ -1,0 +1,76 @@
+---
+/* Bloco "Faça parte do impulso" (aparece no fim de várias páginas). Textos em comum.yaml (parte "cta_final"). */
+import { Image } from 'astro:assets';
+import Botao from './Botao.astro';
+import Foto from './Foto.astro';
+import { imagem } from '../../lib/imagens';
+import { formatar } from '../../lib/texto';
+import { resolverLink, type Idioma } from '../../lib/idiomas';
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  idioma: Idioma;
+  comum: CollectionEntry<'comum'>['data'];
+}
+const { idioma, comum } = Astro.props;
+const cta = comum.cta_final;
+const pend = comum.acessibilidade.pendente;
+/* Até 640px o cartão é mais alto (794:420) que a foto (794:305) e a foto é recortada nas laterais (object-fit: cover):
+   ela aparece 1,38× mais larga que o cartão, então pedimos a imagem nessa largura para ficar nítida em retina. */
+const tamanho = '(max-width: 640px) calc((100vw - 40px) * 1.38), (max-width: 1199px) calc(100vw - 40px), 794px';
+---
+<section class="secao cta-secao fundo-claro">
+  <div class="conteiner cta-final">
+    <div class="cta-final__texto">
+      <h2 class="titulo-grande"><span class="destaque-azul" set:html={formatar(cta.titulo_destaque)} /> <span set:html={formatar(cta.titulo)} /></h2>
+      <p class="texto" set:html={formatar(cta.texto)} />
+      <Image class="cta-final__simbolo" src={imagem('comum/simbolo-impulsogov')} alt="" />
+    </div>
+    <div class="cta-final__cartoes">
+      <div class="cta-cartao">
+        <Foto arquivo={cta.municipio.imagem.arquivo} descricao={cta.municipio.imagem.descricao} sizes={tamanho} />
+        <Botao texto={cta.municipio.texto} href={resolverLink(idioma, cta.municipio.link)} cor="azul" hover="branco" rotuloPendente={pend} />
+      </div>
+      <div class="cta-cartao">
+        <Foto arquivo={cta.apoiador.imagem.arquivo} descricao={cta.apoiador.imagem.descricao} sizes={tamanho} />
+        <Botao texto={cta.apoiador.texto} href={resolverLink(idioma, cta.apoiador.link)} cor="laranja" hover="branco" rotuloPendente={pend} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Espaço acima e abaixo do bloco, no computador, medido no Figma de cada página (PT e EN iguais).
+     Cada página é reconhecida pelo atributo data-pagina do <html> (src/layouts/Base.astro).
+     Padrão (páginas sem valor próprio): 112px em cima, 94px embaixo (Portal Impulso). */
+  @media (min-width: 1200px) {
+    .cta-secao { padding-top: var(--cta-topo, 112px); padding-bottom: var(--cta-base, 94px); }
+    :global(html[data-pagina="home"]) .cta-secao { --cta-topo: 82px; --cta-base: 186px; }
+    :global(html[data-pagina="saude-mental"]) .cta-secao { --cta-topo: 82px; --cta-base: 94px; }
+    :global(html[data-pagina="transparencia"]) .cta-secao { --cta-topo: 134px; --cta-base: 134px; }
+  }
+  .cta-final { display: grid; grid-template-columns: 520px 794px; justify-content: space-between; align-items: start; gap: 40px; }
+  /* Em inglês o título é mais largo no Figma (673px), para "Be part of Impulso." caber numa linha */
+  :global(html[lang="en"]) .cta-final { grid-template-columns: 673px 794px; }
+  :global(html[lang="en"]) .cta-final .texto { max-width: 520px; }
+  /* No Figma o símbolo fica alinhado pela base com o segundo cartão (PT e EN), não logo abaixo do texto */
+  .cta-final__texto { display: flex; flex-direction: column; gap: 87px; align-self: stretch; }
+  .cta-final h2 span { display: block; }
+  .cta-final__simbolo { width: 105px; height: auto; margin-top: auto; }
+  .cta-final__cartoes { display: grid; gap: 42px; }
+  .cta-cartao { position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 794 / 305; }
+  .cta-cartao :global(picture), .cta-cartao :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  /* Botão em HTML sobre a foto, na posição do Figma (364:4808 e 364:4812) */
+  .cta-cartao :global(.botao) { position: absolute; left: 62px; bottom: 55px; }
+  .cta-cartao + .cta-cartao :global(.botao) { bottom: 57px; }
+
+  @media (max-width: 1199px) {
+    .cta-final, :global(html[lang="en"]) .cta-final { grid-template-columns: 1fr; }
+    .cta-final__texto { gap: 32px; }
+    .cta-final__simbolo { margin-top: 0; }
+    .cta-cartao :global(.botao), .cta-cartao + .cta-cartao :global(.botao) { left: 20px; bottom: 20px; }
+  }
+  @media (max-width: 640px) {
+    .cta-cartao { aspect-ratio: 794 / 420; }
+    .cta-cartao :global(.botao) { right: 20px; }
+  }
+</style>

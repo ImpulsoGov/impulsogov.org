@@ -1,0 +1,37 @@
+---
+/* Mostra uma imagem de src/assets/imagens otimizada (AVIF/WebP, vários tamanhos, nítida em retina). */
+import { Picture, Image } from 'astro:assets';
+import { imagem } from '../../lib/imagens';
+interface Props {
+  arquivo: string;
+  descricao: string;
+  /** largura aproximada em que a imagem aparece na tela (ex.: "(max-width: 1199px) 100vw, 455px") */
+  sizes?: string;
+  /** true para imagens no topo da página (carregam primeiro) */
+  prioridade?: boolean;
+  class?: string;
+  /** largura máxima que vale a pena gerar (em px) */
+  larguraMaxima?: number;
+}
+const { arquivo, descricao, sizes = '100vw', prioridade = false, class: classe, larguraMaxima } = Astro.props;
+const src = imagem(arquivo);
+const vetor = src.format === 'svg';
+const maxima = Math.min(src.width, larguraMaxima ?? src.width);
+const larguras = [320, 480, 640, 828, 1080, 1280, 1600, 1920, 2560, 3456].filter((w) => w < maxima).concat(maxima);
+const carregar = prioridade ? 'eager' : 'lazy';
+---
+{vetor ? (
+  <Image src={src} alt={descricao} class={classe} loading={carregar} decoding="async" />
+) : (
+  <Picture
+    src={src}
+    alt={descricao}
+    formats={['avif', 'webp']}
+    widths={larguras}
+    sizes={sizes}
+    class={classe}
+    loading={carregar}
+    decoding={prioridade ? 'sync' : 'async'}
+    fetchpriority={prioridade ? 'high' : undefined}
+  />
+)}

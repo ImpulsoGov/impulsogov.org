@@ -1,0 +1,387 @@
+---
+/* PÁGINA APOIE. Textos e imagens em src/content/<idioma>/apoie.yaml. */
+import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Botao from '../comum/Botao.astro';
+import Foto from '../comum/Foto.astro';
+import IconePlay from '../comum/IconePlay.astro';
+import { qrPixSvg } from '../../lib/pix';
+import VideoYoutube from '../comum/VideoYoutube.astro';
+import { formatar } from '../../lib/texto';
+import { resolverLink, type Idioma } from '../../lib/idiomas';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const comum = (await getEntry('comum', `${idioma}/comum`))!.data;
+const d = (await getEntry('apoie', `${idioma}/apoie`))!.data;
+const pend = comum.acessibilidade.pendente;
+const href = (l?: string | null) => resolverLink(idioma, l);
+const hrefVideo = href(d.hero.video_link);
+const pix = d.doacao.pix;
+const qr = pix.codigo ? qrPixSvg(pix.codigo, pix.qr_descricao) : undefined;
+const fotosFaixa = d.seja_apoiador.fotos ?? [];
+/* Tamanho de cada logo no cartão 298 × 140 do Figma (largura × altura, em px). Logo novo sem medida: cabe no cartão. */
+const LOGOS: Record<string, [number, number]> = {
+  'mulago': [176.45, 37.05], 'co-impact': [162, 67.69], '100x-impact-accelerator': [176.45, 52.94], 'aiep': [133.55, 56.09],
+  'bndes': [209.55, 90.53], 'j-j-foundation': [191.75, 104], 'fundacao-lemann': [162, 51], 'idis': [176.45, 94.58],
+  'ieps': [184.62, 48], 'insper': [130, 50], 'instituto-betty-e-jacob-lafer': [148, 99], 'patrick-j-mcgovern-foundation': [234, 59.97],
+  'instituto-devive': [176.45, 48.35], 'instituto-dynamo': [200, 27], 'umane': [152, 62], 'conasems': [232, 39], 'msd': [144, 54],
+  // logos novos (15/12), sem medida no Figma
+  'centro-para-mudancas-exponenciais': [200, 37], 'ubs-optimus-foundation': [214, 45.6], 'tan-salus': [180, 43],
+};
+const tamanhoLogo = (arquivo: string) => LOGOS[arquivo.split('/').pop()!.replace(/\.[a-z]+$/, '')];
+---
+<Base idioma={idioma} pagina="apoie" titulo={d.seo.titulo} descricao={d.seo.descricao} imagemCompartilhamento={d.seo.imagem_compartilhamento}>
+  <section class="hero">
+    <div class="conteiner">
+      <div>
+        <h1 class="titulo-destaque" set:html={formatar(d.hero.titulo)} />
+        <p class="texto" set:html={formatar(d.hero.texto)} />
+      </div>
+      <div class="hero__video">
+        {/* Forma turquesa atrás da foto (decorativa). A foto da Lídia vem sem o play: o ícone é desenhado pelo site, na posição do Figma. */}
+        <span class="hero__forma" aria-hidden="true"><Foto arquivo="comum/apoie-hero-forma" descricao="" prioridade /></span>
+        {hrefVideo ? (
+          <a class="video-capa" href={hrefVideo} target="_blank" rel="noopener" data-youtube>
+            <Foto arquivo={d.hero.video_capa.arquivo} descricao={d.hero.video_capa.descricao} sizes="(max-width: 1199px) 90vw, 980px" prioridade />
+            <IconePlay />
+            <span class="oculto-acessivel">{` ${comum.acessibilidade.nova_aba}`}</span>
+          </a>
+        ) : (
+          <>
+            <span class="video-capa pendente" title={`${pend} ${d.hero.nota_pendente ?? ''}`}>
+              <Foto arquivo={d.hero.video_capa.arquivo} descricao={d.hero.video_capa.descricao} sizes="(max-width: 1199px) 90vw, 980px" prioridade />
+              <IconePlay />
+            </span>
+            {d.hero.nota_pendente && <p class="pendente-nota">{d.hero.nota_pendente}</p>}
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class:list={["numeros", `numeros--${idioma}`]}>
+    {/* sizes: no celular a foto preenche 340px de altura (recorte "cover"), então fica mais larga que a tela.
+        EN no desktop: seção mais alta (958px no Figma 494:4839), foto ~107% da largura. */}
+    <Foto class="fundo" arquivo={d.numeros.imagem.arquivo} descricao={d.numeros.imagem.descricao} sizes={idioma === 'en' ? '(max-width: 679px) 660px, (max-width: 1199px) 100vw, 108vw' : '(max-width: 679px) 660px, 100vw'} />
+    <div class="conteiner numeros__conteiner">
+      <div class="caixa-branca numeros__caixa">
+        <h2 class="titulo-destaque" set:html={formatar(d.numeros.titulo)} />
+        {d.numeros.textos.map((t) => <p class="texto" set:html={formatar(t)} />)}
+        <Botao texto={d.numeros.botao.texto} href={href(d.numeros.botao.link)} cor="azul" hover="escuro" rotuloPendente={pend} />
+      </div>
+    </div>
+  </section>
+
+  <section class="secao seja-apoiador">
+    <div class="conteiner">
+      <h2 class="titulo" set:html={formatar(d.seja_apoiador.titulo)} />
+      <p class="texto" set:html={formatar(d.seja_apoiador.texto)} />
+      <Botao texto={d.seja_apoiador.botao.texto} href={href(d.seja_apoiador.botao.link)} cor="escuro" hover="branco" textoBranco rotuloPendente={pend} />
+      {/* Faixa (Figma 364:6773): forma · foto · forma + símbolo · foto · forma · foto */}
+      <div class="faixa">
+        <Foto class="faixa__item faixa__forma-1" arquivo="comum/apoie-faixa-forma-1" descricao="" />
+        {fotosFaixa[0] && <Foto class="faixa__item faixa__foto-1" arquivo={fotosFaixa[0].arquivo} descricao={fotosFaixa[0].descricao} sizes="(max-width: 640px) 30vw, (max-width: 1199px) 15vw, 248px" />}
+        <div class="faixa__item faixa__forma-2">
+          <Foto arquivo="comum/apoie-faixa-forma-2" descricao="" />
+          <Foto class="faixa__simbolo" arquivo="comum/apoie-faixa-simbolo" descricao="" />
+        </div>
+        {fotosFaixa[1] && <Foto class="faixa__item faixa__foto-2" arquivo={fotosFaixa[1].arquivo} descricao={fotosFaixa[1].descricao} sizes="(max-width: 640px) 30vw, (max-width: 1199px) 15vw, 247px" />}
+        <Foto class="faixa__item faixa__forma-3" arquivo="comum/apoie-faixa-forma-3" descricao="" />
+        {fotosFaixa[2] && <Foto class="faixa__item faixa__foto-3" arquivo={fotosFaixa[2].arquivo} descricao={fotosFaixa[2].descricao} sizes="(max-width: 640px) 30vw, (max-width: 1199px) 15vw, 245px" />}
+      </div>
+    </div>
+  </section>
+
+  <section class="secao parceiros">
+    <div class="conteiner">
+      <h2 class="etiqueta centro">{d.parceiros.etiqueta}</h2>
+      <ul class="parceiros__grade">
+        {d.parceiros.logos.map((l) => {
+          const t = tamanhoLogo(l.arquivo);
+          return <li class:list={[t && 'medido']} style={t && `--logo-l:${(t[0] / 297.6 * 100).toFixed(2)}%;--logo-p:${t[0]} / ${t[1]}`}><Foto arquivo={l.arquivo} descricao={l.descricao} sizes="(max-width: 640px) 30vw, (max-width: 1199px) 20vw, 234px" /></li>;
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section class="secao depoimentos">
+    <h2 class="etiqueta centro">{d.depoimentos.etiqueta}</h2>
+    <div class="carrossel" data-carrossel>
+      <ul class="carrossel__trilho" data-trilho tabindex="0" aria-label={d.depoimentos.etiqueta}>
+        {d.depoimentos.itens.map((item) => (
+          <li class="carrossel__item">
+            <figure>
+              <blockquote set:html={formatar(item.texto)} />
+              <figcaption>
+                <p><strong>{item.nome}</strong>{item.cargo}</p>
+                {item.logo && <Foto arquivo={item.logo.arquivo} descricao={item.logo.descricao} sizes="147px" />}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+      <div class="conteiner carrossel__setas">
+        <button type="button" class="seta" data-anterior aria-label={d.depoimentos.anterior}>←</button>
+        <button type="button" class="seta" data-proximo aria-label={d.depoimentos.proximo}>→</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="parceria">
+    <Foto class="fundo" arquivo={d.parceria.imagem.arquivo} descricao={d.parceria.imagem.descricao} sizes="(max-width: 699px) 690px, 100vw" />
+    <div class="conteiner parceria__conteiner">
+      <div class="caixa-branca parceria__caixa">
+        <h2 class="titulo-grande" set:html={formatar(d.parceria.titulo)} />
+        <p class="texto" set:html={formatar(d.parceria.texto)} />
+        <Botao texto={d.parceria.botao.texto} href={href(d.parceria.botao.link)} cor="escuro" hover="azul" textoBranco rotuloPendente={pend} />
+      </div>
+    </div>
+  </section>
+
+  <section class="secao doacao" id="doacao">
+    <div class="conteiner doacao__grade">
+      <div>
+        <h2 set:html={formatar(d.doacao.titulo)} />
+        <ul class="doacao__valores">
+          {d.doacao.valores.map((v) => (
+            <li>
+              {v.valor ? <strong>{v.valor}</strong> : <strong class="pendente" title={`${pend} ${d.doacao.valor_pendente}`}>{d.doacao.valor_pendente}</strong>}
+              <p class="texto" set:html={formatar(v.texto)} />
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="pix">
+        <p>{pix.instrucao}</p>
+        {qr ? (
+          <div class="pix__qr" set:html={qr} />
+        ) : (
+          <div class="pix__qr pendente" title={`${pend} Pix`}><span class="quebra">{pix.qr_pendente}</span></div>
+        )}
+        <p>{pix.ou}</p>
+        <button class="botao-pix" type="button" data-copiar-pix data-pix={pix.codigo ?? ''} data-copiado={pix.copiado} data-sem-codigo={pix.sem_codigo}>
+          <span>{pix.botao}</span>
+          <svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1.25" y="1.25" width="16.5" height="16.5" rx="3"></rect><rect class="frente" x="8.25" y="8.25" width="16.5" height="16.5" rx="3"></rect></svg>
+        </button>
+        <p class:list={['pix__aviso', { 'pix__aviso--fluxo': pix.nota }]} role="status" data-aviso-pix></p>
+        {pix.nota && (
+          <p class="pix__nota"><span set:html={formatar(pix.nota)} />{pix.nota_email && <> <a href={`mailto:${pix.nota_email}`}>{pix.nota_email}</a>.</>}</p>
+        )}
+      </div>
+    </div>
+  </section>
+  <VideoYoutube />
+</Base>
+
+<script>
+  // Carrossel de depoimentos
+  document.querySelectorAll<HTMLElement>('[data-carrossel]').forEach((carrossel) => {
+    const trilho = carrossel.querySelector<HTMLElement>('[data-trilho]')!;
+    const anterior = carrossel.querySelector<HTMLButtonElement>('[data-anterior]')!;
+    const proximo = carrossel.querySelector<HTMLButtonElement>('[data-proximo]')!;
+    const suave = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+    const passo = () => {
+      const item = trilho.querySelector<HTMLElement>('li');
+      return item ? item.getBoundingClientRect().width + 18 : 600;
+    };
+    const atualizar = () => {
+      const max = trilho.scrollWidth - trilho.clientWidth - 2;
+      const focado = document.activeElement;
+      anterior.disabled = trilho.scrollLeft <= 2;
+      proximo.disabled = trilho.scrollLeft >= max;
+      // Quem usa o teclado não perde o foco quando a seta em foco fica desativada (fim/início da lista)
+      if (focado === proximo && proximo.disabled) (anterior.disabled ? trilho : anterior).focus();
+      if (focado === anterior && anterior.disabled) (proximo.disabled ? trilho : proximo).focus();
+    };
+    anterior.addEventListener('click', () => trilho.scrollBy({ left: -passo(), behavior: suave() }));
+    proximo.addEventListener('click', () => trilho.scrollBy({ left: passo(), behavior: suave() }));
+    trilho.addEventListener('scroll', atualizar, { passive: true });
+    window.addEventListener('resize', atualizar);
+    atualizar();
+  });
+
+  // Botão "Copiar código Pix"
+  document.querySelectorAll<HTMLButtonElement>('[data-copiar-pix]').forEach((botao) => {
+    const aviso = botao.parentElement!.querySelector<HTMLElement>('[data-aviso-pix]')!;
+    botao.addEventListener('click', async () => {
+      const codigo = botao.dataset.pix ?? '';
+      if (!codigo) { aviso.textContent = botao.dataset.semCodigo ?? ''; return; }
+      try {
+        await navigator.clipboard.writeText(codigo);
+        aviso.textContent = botao.dataset.copiado ?? '';
+      } catch {
+        aviso.textContent = codigo;
+      }
+    });
+  });
+</script>
+
+<style>
+  /* Medidas em px = Figma (quadro Apoie · R02, 364:2405, 1728px de largura). */
+  .hero { background: var(--cor-azul-claro-fundo); min-height: 971px; }
+  .hero .conteiner { display: grid; grid-template-columns: 627px 950px; column-gap: 31px; align-items: start; }
+  .hero h1 { margin-top: 206px; margin-left: 1px; line-height: 1; }
+  .hero .texto { margin-top: 55px; margin-left: 4px; max-width: 538px; line-height: 1.5; }
+  /* Colagem (Figma 364:2739): foto 899 × 636 em (718,161); forma 672 × 665 em (996,187), atrás da foto. Caixa 950 × 691.
+     O arquivo da forma vem sem a rotação do Figma (665 × 672): girado -90° aqui. */
+  .hero__video { margin-top: 161px; position: relative; aspect-ratio: 950 / 691; }
+  .hero__forma { position: absolute; left: 29.26%; top: 3.76%; width: 70.74%; aspect-ratio: 672 / 665; }
+  .hero__forma :global(img) { position: absolute; left: 0.52%; top: -0.53%; width: 98.96%; height: auto; transform: rotate(-90deg); }
+  .hero__video .pendente-nota { position: absolute; z-index: 1; left: 0; top: 92.04%; transform: translateY(calc(-100% - 8px)); margin: 0; }
+  .video-capa { position: relative; display: block; width: 94.63%; }
+  .video-capa :global(img) { width: 100%; height: auto; }
+  /* vídeo tocando na página: 16:9, com cantos arredondados */
+  :global(.video-capa.video-youtube) { border-radius: var(--canto-cartao); }
+  .video-capa :global(.play) { left: 53.1%; top: 51.9%; width: 17.9%; } /* posição do play no Figma */
+  .video-capa :global(.play circle) { opacity: 0.75; }
+  .video-capa :global(.play path) { fill: var(--cor-branco); stroke: var(--cor-branco); } /* no Figma o triângulo desta capa é branco */
+
+  .fundo, .numeros > :global(picture), .parceria > :global(picture) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .numeros :global(.fundo), .parceria :global(.fundo) { width: 100%; height: 100%; object-fit: cover; }
+  .caixa-branca { position: relative; background: var(--cor-branco); border-radius: 20px; }
+
+  /* S2 · Números: caixa 862 × 745, x = 810 */
+  .numeros { position: relative; min-height: 894px; padding-block: 75px; display: flex; align-items: center; }
+  .numeros__conteiner { position: relative; display: flex; justify-content: flex-end; }
+  .numeros__caixa { width: 862px; max-width: 100%; margin-right: -4px; padding: 74px 57px 74px 73px; }
+  .numeros__caixa h2 { line-height: 0.92; max-width: 705px; }
+  .numeros__caixa .texto { margin-top: 66px; line-height: 30px; }
+  .numeros__caixa h2 + .texto { margin-top: 66px; }
+  /* EN (quadro 494:4839): título em 4 linhas, vãos menores */
+  .numeros--en .numeros__caixa h2 + .texto { margin-top: 46px; }
+  .numeros--en .numeros__caixa .texto + .texto { margin-top: 36px; }
+  .numeros__caixa :global(.botao) { margin-top: 35px; min-width: 299px; }
+  /* EN: foto presa à esquerda (no Figma EN a foto é a mesma, maior e alinhada à esquerda da seção de 958px) */
+  .numeros--en :global(.fundo) { object-position: left center; }
+
+  /* S3 · Seja um apoiador: seção de 985px */
+  .seja-apoiador { background: var(--cor-azul); color: var(--cor-texto-sobre-cor); text-align: center; padding: 87px 0 126px; }
+  .seja-apoiador h2 { max-width: 894px; margin: 0 auto; }
+  .seja-apoiador .texto { max-width: 862px; margin: 54px auto 0; line-height: 30px; }
+  .seja-apoiador :global(.botao) { margin-top: 69px; min-width: 299px; }
+  /* Faixa (Figma 364:6773): 1608 × 249 a 131px do botão; posições em % dessa caixa */
+  .faixa { position: relative; margin-top: 131px; aspect-ratio: 1608 / 249; }
+  .faixa :global(.faixa__item) { position: absolute; top: 1.21%; height: auto; }
+  .faixa :global(img) { display: block; width: 100%; height: auto; }
+  .faixa :global(.faixa__forma-1) { left: 0; width: 15.29%; }
+  .faixa :global(.faixa__foto-1) { left: 16.915%; top: 0; width: 15.414%; }
+  .faixa :global(.faixa__forma-2) { left: 33.96%; width: 15.351%; }
+  .faixa :global(.faixa__simbolo) { position: absolute; left: 22.25%; top: 36.42%; width: 55.26%; }
+  .faixa :global(.faixa__foto-2) { left: 50.94%; width: 15.342%; }
+  .faixa :global(.faixa__forma-3) { left: 67.91%; width: 15.29%; }
+  .faixa :global(.faixa__foto-3) { left: 84.837%; width: 15.183%; }
+
+  /* S4 · Parceiros: etiqueta 93px abaixo da S3, grade colada no fim da seção */
+  .parceiros { padding: 93px 0 0; }
+  .parceiros__grade { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px 30px; margin-top: 51px; }
+  .parceiros__grade li { background: var(--cor-azul-claro-fundo); border-radius: var(--canto-cartao); aspect-ratio: 298 / 140; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 24px 32px; }
+  .parceiros__grade :global(img) { max-width: 100%; max-height: 92px; width: auto; height: auto; }
+  /* Logo no tamanho do Figma, centralizado no cartão (escala junto com o cartão) */
+  .parceiros__grade li.medido { position: relative; padding: 0; overflow: hidden; }
+  .parceiros__grade li.medido :global(img) { position: absolute; inset: 0; margin: auto; width: var(--logo-l); max-width: none; max-height: none; aspect-ratio: var(--logo-p); height: auto; object-fit: contain; }
+
+  /* S5 · Depoimentos (componente 275:1570): cards 592 × 543, passo 610, setas 50px abaixo */
+  .depoimentos { padding: 91px 0 54px; }
+  .carrossel { margin-top: 50px; }
+  .carrossel__trilho { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: 60px; scroll-padding-inline: 60px; scrollbar-width: none; }
+  .carrossel__trilho::-webkit-scrollbar { display: none; }
+  .carrossel__trilho:focus-visible { outline-offset: -6px; box-shadow: inset 0 0 0 6px var(--cor-foco-interno); } /* anel por dentro: faixa branca encostada no contorno */
+  .carrossel__item { flex: 0 0 592px; max-width: 86vw; scroll-snap-align: start; background: var(--cor-cinza); border-radius: var(--canto-cartao-grande); padding: 65px 53px 40px 60px; height: 543px; display: flex; }
+  .carrossel__item:first-child { padding-right: 66px; } /* texto do 1º card com 466px no Figma */
+  .carrossel__item figure { display: flex; flex-direction: column; gap: 22px; width: 100%; }
+  .carrossel__item blockquote { font-size: var(--tamanho-texto); line-height: 1.59; min-height: 315px; }
+  .carrossel__item figcaption { display: flex; justify-content: space-between; align-items: center; gap: 24px; font-size: var(--tamanho-carrossel-assinatura); line-height: 1.33; }
+  .carrossel__item figcaption strong { display: block; font-weight: var(--peso-semi); }
+  .carrossel__item figcaption :global(img) { max-width: 147px; max-height: 46px; width: auto; height: auto; }
+  .carrossel__setas { display: flex; justify-content: flex-end; gap: 19px; margin-top: 50px; }
+  .seta { width: 65px; height: 61px; border: 0; border-radius: var(--canto-botao); cursor: pointer; font-size: var(--tamanho-seta); font-family: inherit; font-weight: var(--peso-medio); background: var(--cor-azul-escuro); color: var(--cor-branco); transition: background-color var(--tempo-transicao), color var(--tempo-transicao); }
+  .seta:disabled { background: var(--cor-cinza); color: var(--cor-azul-escuro); cursor: default; }
+
+  /* S6 · Seja nosso parceiro: caixa 992 × 655 */
+  .parceria { position: relative; min-height: 858px; display: flex; align-items: center; }
+  .parceria__conteiner { position: relative; }
+  .parceria__caixa { width: 992px; max-width: 100%; min-height: 655px; padding: 77px 71px 101px 76px; display: flex; flex-direction: column; align-items: flex-start; }
+  .parceria__caixa h2 { max-width: 754px; }
+  .parceria__caixa .texto { margin: 57px 0 62px; max-width: 845px; line-height: 1.5; }
+  .parceria__caixa :global(.botao) { margin-top: auto; }
+
+  /* S7 · Doação: conteúdo 1608 × 536 a 124px do topo; cartão Pix 432 × 536 */
+  .doacao { background: var(--cor-azul-claro-fundo); padding: 124px 0 66px; min-height: 783px; }
+  .doacao__grade { display: flex; justify-content: space-between; align-items: center; gap: 40px; }
+  .doacao h2 { font-size: var(--tamanho-titulo); line-height: 1.1; max-width: 751px; }
+  .doacao__valores { display: grid; grid-template-columns: 440px 440px; gap: 56px; margin-top: 152px; }
+  .doacao__valores li::before { content: ''; display: block; width: 48px; height: 6px; border-radius: 3px; background: var(--cor-laranja); margin-bottom: 12px; }
+  .doacao__valores strong { display: inline-block; font-size: var(--tamanho-extra-7); font-weight: var(--peso-normal); line-height: 1.1; }
+  .doacao__valores .texto { margin-top: 12px; line-height: 1.4; }
+  .pix { position: relative; width: 432px; max-width: 100%; background: var(--cor-branco); border-radius: 20px; padding: 48px 44px 38px; text-align: center; flex: none; }
+  .pix p { font-size: var(--tamanho-pix); font-weight: var(--peso-medio); line-height: 1.4; }
+  .pix__qr { width: 258px; height: 258px; margin: 30px auto; display: grid; place-items: center; }
+  /* Botão 352 × 61 em x = 44 do cartão (Figma 438:11088): passa 8px da margem direita; texto numa linha, ícone a 32px da borda */
+  .botao-pix { display: flex; width: calc(100% + 8px); margin-right: -8px; height: 61px; align-items: center; justify-content: space-between; gap: 12px; margin-top: 21px; padding: 0 32px; white-space: nowrap; border: 0; border-radius: var(--canto-botao); background: var(--cor-laranja); color: var(--cor-texto-sobre-cor); font: var(--peso-negrito) var(--tamanho-botao)/0.91 var(--fonte); cursor: pointer; transition: background-color var(--tempo-transicao), color var(--tempo-transicao); }
+  .botao-pix:hover { background: var(--cor-azul-escuro); color: var(--cor-texto-sobre-escuro); }
+  .botao-pix svg { width: 26px; height: 26px; flex: none; }
+  .botao-pix rect { fill: none; stroke: currentColor; stroke-width: 2.5; }
+  .botao-pix rect.frente { fill: var(--cor-laranja); transition: fill var(--tempo-transicao); }
+  .botao-pix:hover rect.frente { fill: var(--cor-azul-escuro); }
+  .pix .pix__aviso { position: absolute; left: 16px; right: 16px; bottom: 10px; font-size: var(--tamanho-pequeno); font-weight: var(--peso-normal); line-height: 1.2; overflow-wrap: anywhere; }
+  /* Com nota: o aviso "copiado" fica logo abaixo do botão, e a nota embaixo dele */
+  .pix .pix__aviso--fluxo { position: static; min-height: 1.2em; margin-top: 10px; }
+  .pix .pix__nota { margin-top: 6px; font-size: var(--tamanho-pequeno); font-weight: var(--peso-normal); line-height: 1.4; }
+  .pix__nota a { color: inherit; text-decoration: underline; }
+
+  @media (max-width: 1199px) {
+    .hero { min-height: 0; padding-bottom: 60px; }
+    .hero .conteiner { grid-template-columns: minmax(0, 1fr); }
+    .hero h1 { margin-top: 60px; }
+    .hero__video { margin-top: 40px; }
+    .numeros, .parceria { min-height: 0; flex-direction: column; align-items: stretch; }
+    .numeros > :global(picture), .parceria > :global(picture) { position: relative; display: block; height: 340px; }
+    .numeros__caixa, .parceria__caixa { width: auto; margin: -80px 0 40px; padding: 40px 28px; }
+    .faixa { margin-top: 60px; }
+    .parceiros__grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .carrossel__trilho { padding-inline: var(--margem-lateral); scroll-padding-inline: var(--margem-lateral); }
+    .doacao__grade { flex-direction: column; align-items: stretch; }
+    .doacao__valores { grid-template-columns: 1fr; margin-top: 48px; }
+    .pix { margin: 0 auto; }
+    .hero .texto { margin-left: 0; }
+    .numeros__caixa .texto, .seja-apoiador .texto { line-height: var(--linha-texto); }
+    .numeros__caixa h2 + .texto { margin-top: 32px; }
+    .numeros__caixa .texto { margin-top: 20px; }
+    .numeros__caixa :global(.botao) { margin-top: 32px; }
+    .seja-apoiador { padding-block: var(--espaco-secao); }
+    .seja-apoiador .texto { margin-top: 32px; }
+    .seja-apoiador :global(.botao) { margin-top: 40px; }
+    .parceiros { padding-top: var(--espaco-secao); }
+    .parceiros__grade { margin-top: 36px; }
+    .depoimentos { padding-block: var(--espaco-secao); }
+    .carrossel { margin-top: 36px; }
+    .carrossel__item, .carrossel__item:first-child { height: auto; padding: 48px 40px; }
+    .carrossel__item figure { justify-content: space-between; gap: 30px; }
+    .carrossel__item blockquote { min-height: 0; }
+    .carrossel__setas { margin-top: 32px; }
+    .parceria__caixa { min-height: 0; }
+    .parceria__caixa .texto { margin: 32px 0 36px; }
+    .botao-pix { width: 100%; margin-right: 0; }
+    .numeros--en :global(.fundo) { object-position: center; }
+    .parceria :global(.fundo) { object-position: 78% center; } /* mulher à direita da foto continua visível */
+    .parceria__caixa h2 { white-space: normal; } /* quebras do Figma só no desktop */
+    .doacao { padding-block: var(--espaco-secao); }
+    .doacao { min-height: 0; }
+    .numeros { padding-block: 0; }
+    .numeros--en .numeros__caixa h2 + .texto { margin-top: 32px; }
+    .numeros--en .numeros__caixa .texto + .texto { margin-top: 20px; }
+  }
+  @media (max-width: 640px) {
+    .parceiros__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .parceiros__grade li { padding: 16px; }
+    /* Faixa no celular: 2 linhas de 3 */
+    .faixa { aspect-ratio: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: center; }
+    .faixa > :global(picture) { display: block; }
+    .faixa :global(.faixa__item) { position: relative; inset: auto; width: 100%; }
+    .carrossel__item, .carrossel__item:first-child { padding: 32px 24px; min-height: 0; }
+    .carrossel__item figcaption { flex-direction: column; align-items: flex-start; }
+    .numeros__caixa :global(.botao), .seja-apoiador :global(.botao) { min-width: 0; }
+    .pix { padding: 32px 20px; }
+    .pix__qr { width: 220px; height: 220px; }
+  }
+</style>

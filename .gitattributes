@@ -1,0 +1,15 @@
+# Fim de linha LF em todos os arquivos de texto, inclusive para quem usa Windows
+# (o código Pix e os testes comparam texto exato).
+* text=auto eol=lf
+
+# Binários: nunca convertidos nem comparados como texto.
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.avif  binary
+*.ico   binary
+*.mp4   binary
+*.webm  binary
+*.woff2 binary

@@ -1,0 +1,113 @@
+# ==========================================================
+# TEXTOS QUE APARECEM EM TODAS AS PÁGINAS (versão em inglês)
+# Faixa do topo, menu, rodapé, bloco "Faça parte do impulso" e página de erro.
+# Endereços em inglês começam com /en/ (ex.: /en/apoie).
+#
+# Como escrever links ("link:"):
+#   pagina:apoie            → outra página do site (portal-impulso, saude-mental, sobre-nos, apoie, transparencia, home)
+#   pagina:apoie#doacao     → um ponto específico de outra página
+#   https://...             → site externo
+#   (vazio)                 → link ainda pendente: aparece em amarelo no site
+# Marcações nos textos: **negrito**  e  [azul]palavras coloridas[/azul]
+# Faixa do topo: [sublinhado]palavras[/sublinhado] escolhe o trecho sublinhado (sem isso, o "destaque" fica sublinhado).
+# Linhas marcadas com "TRADUÇÃO PROVISÓRIA (não está no Figma)" foram traduzidas
+# sem texto em inglês no Figma: revisar.
+# ==========================================================
+
+nome_do_site: ImpulsoGov
+
+# Faixa do topo: retirada do site.
+# Para voltar, use o bloco "faixa_topo" (destaque, texto, link) — veja o histórico do arquivo.
+
+menu:
+  solucoes: Solutions
+  portal: Portal Impulso
+  saude_mental: Mental Health
+  sobre: About us
+  apoie: Support
+  transparencia: Transparency
+  contato: Contact
+  rotulo: Main menu # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  abrir_menu: Open menu # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  inicio: ImpulsoGov, home page # TRADUÇÃO PROVISÓRIA (não está no Figma)
+
+idioma:
+  este: English
+  outro: Português
+  rotulo: Choose language # TRADUÇÃO PROVISÓRIA (não está no Figma)
+
+acessibilidade:
+  pular_conteudo: Skip to content # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  pausar_animacao: Pause animation # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  tocar_animacao: Play animation # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  pendente: "Pending:" # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  nova_aba: (opens in a new tab) # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  pdf: PDF # só para leitores de tela, nos links de documento
+  em_portugues: in Portuguese # só para leitores de tela: documento em português na página em inglês
+
+rodape:
+  sobre: ImpulsoGov is a Brazilian tech nonprofit that brings hypertargeting to public health, using the records Brazil's public healthcare system already keeps to find people missing preventive care.
+  colunas:
+    - titulo: Solutions
+      itens:
+        - { texto: Portal Impulso, link: "pagina:portal-impulso" }
+        - { texto: Mental Health, link: "pagina:saude-mental" }
+    - titulo: About Us
+      link: pagina:sobre-nos
+      itens:
+        - { texto: Our story, link: "pagina:sobre-nos#historia" }
+        - { texto: ImpulsoGov, link: "pagina:sobre-nos" }
+        - { texto: Join the team, link: "pagina:sobre-nos#vagas" }
+    - titulo: Transparency
+      link: pagina:transparencia
+      itens:
+        - { texto: Annual Reports, link: "pagina:transparencia#relatorios" }
+        - { texto: Governance and ethics, link: "pagina:transparencia#documentos" }
+    - titulo: Contact
+      id: contato
+      itens:
+        - { texto: Contact us, link: "mailto:contato@impulsogov.org" }
+        - { texto: Ombudsman, link: "mailto:ouvidoria@impulsogov.org" }
+        - { texto: Funders and partners, link: "mailto:contato@impulsogov.org" }
+        - { texto: Public health managers, link: "https://api.whatsapp.com/send/?phone=5511930949506&text=Hi%21+I+found+ImpulsoGov+through+the+website+and+would+like+to+learn+more+about+partnering+with+you.&type=phone_number&app_absent=0" }
+        - { texto: Press office, link: "mailto:imprensa@impulsogov.org" }
+  redes_titulo: Follow our work
+  redes:
+    - { nome: YouTube, icone: youtube, link: "https://www.youtube.com/@impulsogov" }
+    - { nome: LinkedIn, icone: linkedin, link: "https://www.linkedin.com/company/impulsogov/" }
+    - { nome: Instagram, icone: instagram, link: "https://www.instagram.com/impulsogov/" }
+  frase: Care that finds people first
+  # Selos: descrições (para leitores de tela) provisórias, não estão no Figma. Posição de cada selo: Rodape.astro.
+  selos:
+    - { arquivo: comum/selo-doebem, descricao: "Seal: doebem" } # TRADUÇÃO PROVISÓRIA (não está no Figma)
+    - { arquivo: comum/selo-100x-impact, descricao: "Seal: 100x Impact, Powered by LSE" } # TRADUÇÃO PROVISÓRIA (não está no Figma)
+    - { arquivo: comum/selo-wsa, descricao: "Seal: WSA" } # TRADUÇÃO PROVISÓRIA (não está no Figma)
+    - { arquivo: comum/selo-mulago, descricao: "Seal: Mulago" } # TRADUÇÃO PROVISÓRIA (não está no Figma)
+    - { arquivo: comum/selo-ngosource, descricao: "Seal: NGOsource, Equivalency Determination on File" } # TRADUÇÃO PROVISÓRIA (não está no Figma)
+    - { arquivo: comum/selo-solver-2025, descricao: "Seal: Solve, 2025 Solver, Global Health Challenge" } # TRADUÇÃO PROVISÓRIA (não está no Figma)
+    - { arquivo: comum/selo-melhores-ongs-2025, descricao: "Seal: Melhores ONGs 2025" } # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  direitos: © 2026 IMPULSOGOV
+  # Legal links (e.g. Terms of Use, Privacy Policy). Empty on purpose.
+  legais: []
+
+cta_final:
+  # No Figma em inglês o título inteiro é azul ([azul]...[/azul])
+  titulo_destaque: Be part of it,
+  titulo: "[azul]in your own way[/azul]"
+  texto: If you are a municipal health manager, bring our solutions to your city. If you want to invest in a stronger public healthcare system, support our work.
+  municipio:
+    texto: Become a partner city →
+    link: "https://api.whatsapp.com/send/?phone=5511930949506&text=Hi%21+I+found+ImpulsoGov+through+the+website+and+would+like+to+learn+more+about+partnering+with+you.&type=phone_number&app_absent=0"
+    imagem: { arquivo: comum/cta-municipio, descricao: "" }
+  apoiador:
+    texto: Support our work →
+    link: pagina:apoie
+    imagem: { arquivo: comum/cta-apoiador, descricao: "" }
+
+pagina_404:
+  seo:
+    titulo: Page not found | ImpulsoGov # TRADUÇÃO PROVISÓRIA (não está no Figma)
+    descricao: The page you were looking for does not exist or has moved. # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  titulo: Page not found # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  texto: The page you were looking for does not exist or has moved. # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  botao: { texto: Back to the home page →, link: "pagina:home" } # TRADUÇÃO PROVISÓRIA (não está no Figma)

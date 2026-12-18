@@ -1,0 +1,89 @@
+# impulsogov.org
+
+[![CI](https://github.com/ImpulsoGov/impulsogov.org/actions/workflows/ci.yml/badge.svg)](https://github.com/ImpulsoGov/impulsogov.org/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/ImpulsoGov/impulsogov.org/actions/workflows/codeql.yml/badge.svg)](https://github.com/ImpulsoGov/impulsogov.org/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ImpulsoGov/impulsogov.org/badge)](https://scorecard.dev/viewer/?uri=github.com/ImpulsoGov/impulsogov.org)
+
+Código do site institucional da [ImpulsoGov](https://www.impulsogov.org), organização sem fins lucrativos que usa dados do SUS para apoiar a atenção primária à saúde.
+
+Site estático em [Astro](https://astro.build), em português e inglês, publicado pela Vercel. Sem frameworks de interface, sem rastreadores e sem scripts de terceiros.
+
+> **English:** source code of the ImpulsoGov website, a Brazilian nonprofit. Static site built with Astro, in Portuguese and English. The repository is public for transparency; the code and content are **not** licensed for reuse (see [LICENSE](LICENSE)). Bug reports and fixes are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Sumário
+
+- [Começando](#começando)
+- [Comandos](#comandos)
+- [Estrutura](#estrutura)
+- [Testes e CI](#testes-e-ci)
+- [Documentação](#documentação)
+- [Contribuindo](#contribuindo)
+- [Segurança](#segurança)
+- [Licença](#licença)
+
+## Começando
+
+**Pré-requisitos:** Node 24 e pnpm, nas versões de [`.tool-versions`](.tool-versions). O [mise](https://mise.jdx.dev) instala as duas.
+
+```bash
+gh repo clone ImpulsoGov/impulsogov.org
+cd impulsogov.org
+mise install
+pnpm install --frozen-lockfile
+pnpm run dev            # http://localhost:4321
+```
+
+## Comandos
+
+| Comando | O que faz |
+|---|---|
+| `pnpm run dev` | Servidor local com recarga automática |
+| `pnpm run build` | `astro check` e site estático em `dist/` |
+| `pnpm run preview` | Serve o `dist/`, igual à produção |
+| `pnpm test` | Testes rápidos, sem gerar o site (conteúdo, arquivos, Pix, segurança, configuração) |
+| `pnpm run test:site` | Testes do site gerado (SEO, acessibilidade, sitemap, redirecionamentos, links internos) |
+| `pnpm versions:check` | Versões iguais em `.tool-versions`, `package.json` e workflows |
+
+## Estrutura
+
+```
+src/content/{pt,en}/    textos de cada página (YAML), validados por src/content.config.ts
+src/assets/imagens/     imagens (o Astro gera AVIF/WebP em vários tamanhos)
+src/components/         componentes comuns e um por página
+src/layouts/            HTML base: metadados, idiomas, dados estruturados
+src/lib/                funções compartilhadas e valores oficiais (oficial.ts)
+src/pages/              rotas (português na raiz, inglês em /en/)
+src/styles/             identidade visual (identidade.css) e estilos globais
+public/                 vídeos, PDFs, fontes e arquivos servidos como estão
+ferramentas/            scripts de apoio ao CI
+testes/, testes-site/   testes rápidos e testes do site gerado
+docs/                   guias de edição de conteúdo e de manutenção
+```
+
+## Testes e CI
+
+Todo PR passa por:
+
+- **Testes e build** (`ci.yml`): `pnpm test`, `pnpm run build` e `pnpm run test:site`. Avisos (`AVISO`) não bloqueiam e aparecem no resumo da execução.
+- **TruffleHog** (`varredura-segredos.yml`): segredos no diff; no histórico inteiro, uma vez por dia.
+- **CodeQL**, **revisão de dependências** e **OpenSSF Scorecard**.
+
+A Vercel roda os mesmos testes antes de publicar: se algum falhar, a versão anterior continua no ar.
+
+## Documentação
+
+- [Edição de conteúdo](docs/edicao-de-conteudo.md): como pedir e publicar mudanças de texto, imagem, PDF e vídeo.
+- [Manutenção](docs/manutencao.md): dependências, proteção da `main`, merge automático, publicação, rollback e arquivos grandes.
+- [CLAUDE.md](CLAUDE.md): regras que o Claude Code segue neste repositório.
+
+## Contribuindo
+
+Correções de erro, acessibilidade, desempenho, segurança e testes são bem-vindas. Leia o [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de Conduta](CODE_OF_CONDUCT.md) antes de abrir um PR.
+
+## Segurança
+
+Não abra issue pública para falhas de segurança. Siga o [SECURITY.md](SECURITY.md).
+
+## Licença
+
+Copyright © ImpulsoGov. **Todos os direitos reservados.** O código é público para transparência, mas não pode ser copiado nem reutilizado sem autorização. Veja [LICENSE](LICENSE) e, para fontes e ícones de terceiros, [CREDITOS.md](CREDITOS.md).

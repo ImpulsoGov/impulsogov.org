@@ -1,0 +1,59 @@
+# Uma vez por semana, acessa os links para outros sites (parceiros, vídeos, vagas) que aparecem no site.
+# Link quebrado não bloqueia PR: abre (ou atualiza) uma issue para os mantenedores avisarem quem edita o conteúdo.
+name: Links externos
+
+on:
+  schedule:
+    # Semanalmente, terça 08:00 UTC
+    - cron: '0 8 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    name: Conferir links externos
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .tool-versions
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.astro
+          key: astro-assets-${{ hashFiles('src/assets/**', 'astro.config.mjs', 'pnpm-lock.yaml') }}
+          restore-keys: astro-assets-
+
+      - run: pnpm run build
+
+      - name: Acessar os links externos
+        id: links
+        run: node ferramentas/conferir-links.mjs --externos | tee relatorio.txt
+
+      - name: Abrir ou atualizar a issue
+        if: failure() && steps.links.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          titulo="Links quebrados no site"
+          { echo "A conferência semanal encontrou links que não respondem:"; echo; echo '```'; grep -A 200 -E '^(Links/arquivos internos quebrados|Âncoras|Links externos quebrados)' relatorio.txt; echo '```'; echo; echo "Execução: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > corpo.md
+          numero=$(gh issue list --state open --search "in:title \"$titulo\"" --json number --jq '.[0].number // empty')
+          if [ -n "$numero" ]; then gh issue comment "$numero" --body-file corpo.md; else gh issue create --title "$titulo" --body-file corpo.md; fi

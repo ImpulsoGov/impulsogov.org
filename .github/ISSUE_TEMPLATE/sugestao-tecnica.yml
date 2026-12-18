@@ -1,0 +1,20 @@
+name: Sugestão técnica
+description: Melhoria no código, nos testes, no desempenho ou na acessibilidade do site
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Textos, fotos e identidade visual são definidos pela equipe da ImpulsoGov e não entram por sugestão externa.
+        Veja o que aceitamos no [CONTRIBUTING.md](https://github.com/ImpulsoGov/impulsogov.org/blob/main/CONTRIBUTING.md).
+  - type: textarea
+    id: proposta
+    attributes:
+      label: O que você propõe e por quê
+    validations:
+      required: true
+  - type: dropdown
+    id: pr
+    attributes:
+      label: Você pretende abrir o PR?
+      options: ["Sim", "Não, só a sugestão"]

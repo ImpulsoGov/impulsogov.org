@@ -1,0 +1,66 @@
+---
+/* Botão com a cor normal e a cor ao passar o mouse, como no Figma.
+ * Se o destino (link) estiver vazio, o botão aparece em amarelo (pendente). */
+import { atributosLinkExterno } from '../../lib/idiomas';
+import { formatar, textoSimples } from '../../lib/texto';
+type Cor = 'azul' | 'azul-claro' | 'escuro' | 'branco' | 'laranja' | 'verde';
+interface Props {
+  texto: string;
+  href?: string;
+  cor: Cor;
+  hover: Cor;
+  /** complemento do nome lido pelo leitor de tela, para botões com texto genérico ("Saiba mais"):
+   *  vira "Saiba mais: <complemento>" (o texto visível vem primeiro, WCAG 2.5.3) */
+  rotulo?: string;
+  /** texto branco puro sobre fundo escuro (algumas telas do Figma) */
+  textoBranco?: boolean;
+  peso?: 'medio' | 'negrito';
+  rotuloPendente?: string;
+  class?: string;
+}
+const { texto, href, cor, hover, rotulo, textoBranco = false, peso = 'negrito', rotuloPendente = 'Pendente:', class: extra } = Astro.props;
+const classes = ['botao', `botao--${cor}`, `botao--hover-${hover}`, peso === 'medio' && 'botao--medio', textoBranco && 'botao--texto-branco', extra];
+const pendente = !href;
+// A seta "→" nunca fica sozinha numa linha (espaço que não quebra antes dela)
+const html = formatar(texto).replace(/ (→)/g, '&nbsp;$1');
+const nomeAcessivel = rotulo ? `${textoSimples(texto).replace(/\s*→\s*$/, '')}: ${rotulo}` : undefined;
+---
+{pendente ? (
+  <span class:list={[...classes, 'pendente']} title={`${rotuloPendente} ${texto.replace(/\s*→\s*$/, '')}`} set:html={html} />
+) : (
+  <a class:list={classes} href={href} aria-label={nomeAcessivel} {...atributosLinkExterno(href)} set:html={html} />
+)}
+
+<style>
+  .botao {
+    display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+    padding: 22px 32px; border-radius: var(--canto-botao); border: 0;
+    font-family: inherit; font-size: var(--tamanho-botao); font-weight: var(--peso-negrito); line-height: 0.91;
+    text-decoration: none; cursor: pointer; white-space: nowrap;
+    background: var(--fundo); color: var(--letra);
+    transition: background-color var(--tempo-transicao), color var(--tempo-transicao);
+  }
+  .botao:hover { background: var(--fundo-hover); color: var(--letra-hover); }
+  .botao--medio { font-weight: var(--peso-medio); }
+
+  .botao--azul { --fundo: var(--cor-azul); --letra: var(--cor-texto-sobre-cor); }
+  .botao--azul-claro { --fundo: var(--cor-azul-claro); --letra: var(--cor-azul-escuro); }
+  .botao--escuro { --fundo: var(--cor-azul-escuro); --letra: var(--cor-texto-sobre-escuro); }
+  .botao--branco { --fundo: var(--cor-branco); --letra: var(--cor-azul-escuro); }
+  .botao--laranja { --fundo: var(--cor-laranja); --letra: var(--cor-texto-sobre-cor); }
+  .botao--verde { --fundo: var(--cor-verde); --letra: var(--cor-texto-sobre-cor); }
+  .botao--texto-branco { --letra: var(--cor-branco); }
+
+  .botao--hover-azul { --fundo-hover: var(--cor-azul); --letra-hover: var(--cor-texto-sobre-cor); }
+  .botao--hover-azul-claro { --fundo-hover: var(--cor-azul-claro); --letra-hover: var(--cor-azul-escuro); }
+  .botao--hover-escuro { --fundo-hover: var(--cor-azul-escuro); --letra-hover: var(--cor-texto-sobre-escuro); }
+  .botao--hover-branco { --fundo-hover: var(--cor-branco); --letra-hover: var(--cor-azul-escuro); }
+  .botao--hover-laranja { --fundo-hover: var(--cor-laranja); --letra-hover: var(--cor-texto-sobre-cor); }
+  .botao--hover-verde { --fundo-hover: var(--cor-verde); --letra-hover: var(--cor-texto-sobre-cor); }
+
+  .pendente { cursor: help; }
+
+  @media (max-width: 640px) {
+    .botao { white-space: normal; text-align: left; padding: 18px 24px; }
+  }
+</style>

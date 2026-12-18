@@ -1,0 +1,63 @@
+---
+/* Cartão com foto grande, nome, cargo e LinkedIn (conselho e diretoria). */
+import { Image } from 'astro:assets';
+import Foto from '../comum/Foto.astro';
+import { imagem } from '../../lib/imagens';
+interface Props {
+  pessoa: { nome: string; cargo: string; foto: { arquivo: string; descricao: string }; linkedin?: string | null };
+  rotuloLinkedin: string;
+  rotuloPendente: string;
+  diretoria?: boolean;
+  /** Ajustes do Figma no computador (px no cartão de 378 × 560): largura do cargo, distância da caixa ao topo do cartão, altura mínima da caixa e espaço à direita */
+  ajuste?: { texto?: number; topo?: number; altura?: number; direita?: number };
+}
+const { pessoa, rotuloLinkedin, rotuloPendente, diretoria = false, ajuste = {} } = Astro.props;
+const estilo = [
+  ajuste.texto && `--texto: ${ajuste.texto}px`,
+  ajuste.topo && `--topo: ${ajuste.topo}px`,
+  ajuste.altura && `--altura: ${ajuste.altura}px`,
+  ajuste.direita && `--direita: ${ajuste.direita}px`,
+].filter(Boolean).join('; ') || undefined;
+const icone = imagem('comum/icone-linkedin-escuro');
+---
+<li class:list={['pessoa', diretoria && 'pessoa--diretoria']} style={estilo}>
+  <Foto arquivo={pessoa.foto.arquivo} descricao={pessoa.foto.descricao} sizes="(max-width: 1199px) 45vw, 378px" />
+  <div class="pessoa__info">
+    <p class="pessoa__nome">
+      <span>{pessoa.nome}</span>
+      {pessoa.linkedin ? (
+        <a href={pessoa.linkedin} target="_blank" rel="noopener"><Image src={icone} alt={`${rotuloLinkedin} ${pessoa.nome}`} /></a>
+      ) : (
+        <span class="pendente" title={`${rotuloPendente} ${rotuloLinkedin} ${pessoa.nome}`}><Image src={icone} alt="" /></span>
+      )}
+    </p>
+    <p class="pessoa__cargo">{pessoa.cargo}</p>
+  </div>
+</li>
+
+<style>
+  .pessoa { position: relative; border-radius: 16px; overflow: hidden; background: var(--cor-azul-claro-fundo); aspect-ratio: 378 / 560; }
+  .pessoa > :global(picture), .pessoa > :global(img), .pessoa > :global(picture img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pessoa__info { position: absolute; left: 20px; right: 20px; bottom: 20px; background: var(--cor-branco); border-radius: 16px; padding: 24px 24px 24px 24px; min-height: 167px; }
+  /* Computador: caixa presa a uma distância fixa do topo do cartão (como no Figma: 362px no conselho, 393px na diretoria) e com a altura do texto */
+  @media (min-width: 1200px) {
+    .pessoa__info { top: var(--topo, 362px); bottom: auto; min-height: var(--altura, 0); padding-right: var(--direita, 24px); }
+    .pessoa--diretoria .pessoa__info { top: var(--topo, 393px); }
+    .pessoa__cargo { width: var(--texto, auto); }
+  }
+  .pessoa__nome { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: var(--tamanho-nome); line-height: 1.2; }
+  .pessoa--diretoria .pessoa__nome { font-size: var(--tamanho-extra-5); }
+  .pessoa__nome a, .pessoa__nome > span:last-child { display: inline-flex; flex: none; }
+  .pessoa__nome :global(img) { width: 24px; height: 24px; }
+  .pessoa__cargo { margin-top: 13px; font-size: var(--tamanho-pessoa-cargo); line-height: 1.5; }
+  /* Celular: 2 cartões por linha (ver SobreNos.astro), foto em cima e nome e cargo embaixo */
+  @media (max-width: 640px) {
+    .pessoa { aspect-ratio: auto; display: flex; flex-direction: column; background: var(--cor-branco); }
+    .pessoa > :global(picture), .pessoa > :global(img) { height: auto; aspect-ratio: 4 / 5; }
+    .pessoa > :global(picture img), .pessoa > :global(img) { object-position: 50% 20%; }
+    .pessoa__info { position: static; flex: 1; border-radius: 0; padding: 12px; min-height: 0; }
+    .pessoa__nome, .pessoa--diretoria .pessoa__nome { font-size: var(--tamanho-nome-celular); align-items: flex-start; }
+    .pessoa__nome :global(img) { width: 20px; height: 20px; }
+    .pessoa__cargo { margin-top: 6px; font-size: var(--tamanho-pequeno); line-height: 1.4; }
+  }
+</style>

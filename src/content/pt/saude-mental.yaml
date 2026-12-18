@@ -1,0 +1,64 @@
+# ==========================================================
+# PÁGINA SAÚDE MENTAL — versão em português
+# Endereço: /saude-mental
+# Instruções de preenchimento: veja o topo de home.yaml e de comum.yaml.
+# ==========================================================
+
+seo:
+  titulo: Saúde Mental na Atenção Primária | ImpulsoGov
+  descricao: Apoiamos municípios a qualificarem o cuidado em saúde mental nas unidades básicas de saúde, a porta de entrada do SUS.
+
+# 1. Abertura
+hero:
+  marca: Saúde Mental
+  titulo: O cuidado em saúde mental também pode começar perto de casa
+  texto: Apoiamos municípios a qualificarem o cuidado em saúde mental nas unidades básicas de saúde, a porta de entrada do SUS.
+  botao: { texto: Entre em contato →, link: "mailto:contato@impulsogov.org" }
+  dado:
+    numero: 50%
+    legenda: de redução nos sintomas depressivos
+  animacao:
+    descricao: "Animação: fotos de atendimentos em saúde mental"
+
+# 2. Vídeo
+video:
+  titulo: |-
+    A saúde mental é o 4º motivo mais frequente
+    de atendimentos na Atenção Primária do SUS
+  texto: Fortalecemos as condições para que o acolhimento em saúde mental aconteça com mais alcance e qualidade.
+  capa: { arquivo: comum/saude-video-capa, descricao: Assistir ao vídeo sobre Saúde Mental }
+  # Endereço do vídeo (ex.: https://www.youtube.com/watch?v=...). Vazio = pendente.
+  link: https://youtu.be/xrfjFKeis2w
+  nota_pendente: Falta o link do vídeo
+
+# 3. Como funciona
+como_funciona:
+  etiqueta: COMO FUNCIONA
+  titulo: É preciso agir antes que o sofrimento se agrave
+  caixas:
+    - imagem: { arquivo: comum/saude-formacoes, descricao: "" }
+      texto: Realizamos formações para fortalecer o cuidado em saúde mental nas unidades básicas de saúde
+    - imagem: { arquivo: comum/saude-acolhimentos, descricao: "" }
+      texto: Apoiamos a implementação de acolhimentos para sofrimento emocional leve a moderado, com encaminhamento dos casos graves à atenção especializada
+    - imagem: { arquivo: comum/saude-tutoria, descricao: "" }
+      texto: Oferecemos tutoria de especialistas e monitoramos a qualidade dos atendimentos
+
+# 4 e 5. Depoimentos (o primeiro fica à esquerda, o segundo à direita)
+depoimentos:
+  - etiqueta: NA VOZ DE QUEM É CUIDADO
+    foto: { arquivo: comum/sm-depoimento-1, descricao: Dona Zilda }
+    citacao: |-
+      “Me senti renovada com as palavras dela.
+      Me deu força e me ajudou bastante!”
+    texto: |-
+      Dona Zilda passou a vida na roça, no interior de Sergipe. Ao envelhecer, mudou-se para Aracaju para ficar perto dos filhos, mas perdeu a autonomia e o ritmo da vida no campo.
+
+      Assim, o sofrimento chegou em silêncio. Foi então que Larissa Brito, profissional qualificada pelo programa de Saúde Mental na Atenção Primária, a convidou para participar dos acolhimentos.
+  - etiqueta: NA VOZ DE QUEM CUIDA
+    foto: { arquivo: comum/sm-depoimento-2, descricao: "Débora Leite, da Secretaria de Saúde de Aracaju" }
+    citacao: |-
+      “O grande impacto dessa parceria
+      é a humanização do cuidado.”
+    texto: |-
+      Para Débora Leite, da Secretaria de Saúde de Aracaju,
+      a procura por saúde mental no município é crescente e exige resposta dentro da Atenção Primária. Parceira da ImpulsoGov desde 2019, as equipes de Aracaju participam das qualificações para identificar e acolher casos leves a moderados de sofrimento emocional.

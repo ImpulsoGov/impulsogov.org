@@ -1,0 +1,14 @@
+# Segurança da cadeia de dependências (https://pnpm.io/supply-chain-security).
+# Novas dependências entram sempre com versão exata (sem ^ ou ~).
+saveExact: true
+# Quarentena de 1 dia antes de instalar uma versão recém-publicada.
+minimumReleaseAge: 1440
+# Só pacotes do registry npm; nada de dependência vinda de git ou tarball.
+blockExoticSubdeps: true
+# Bloqueia versão cujo nível de confiança (provenance) caiu em relação às anteriores.
+trustPolicy: no-downgrade
+# Correções de segurança em dependências indiretas, enquanto o pacote de cima não atualiza.
+# css-what < 8.1.0 tem 3 alertas (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff); vem via
+# astro → svgo 4.1.0 → css-select 6, que ainda pedem ^7 (mesma API na 8). Remover quando o svgo pedir ^8.1.
+overrides:
+  css-what: 8.1.0

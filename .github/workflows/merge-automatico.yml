@@ -1,0 +1,66 @@
+# Merge automático de PRs de conteúdo.
+#
+# A cada execução, olha todos os PRs abertos para a main e, para cada um, decide se ele pode entrar sem
+# revisão humana. As regras estão em ferramentas/avaliar-merge.mjs (com testes em testes/merge.test.mjs):
+#   - quem abriu o PR, o autor de cada commit e quem enviou cada push estão na lista de merge automático
+#     (commits do Claude Code na web, autor "claude", também valem);
+#   - todo commit tem assinatura verificada pelo GitHub;
+#   - o PR não é rascunho e vem de uma branch deste repositório (não de fork);
+#   - todos os arquivos alterados são conteúdo, imagens, PDFs ou vídeos, com a extensão certa em cada pasta.
+# Componentes, estilos, configuração, CI, dependências e testes sempre esperam revisão dos mantenedores.
+# O merge só acontece depois que os checks obrigatórios ("Testes e build" e "TruffleHog") passam.
+#
+# Quando roda: depois de cada execução do CI e da varredura de segredos, a cada 15 minutos e sob demanda.
+# Por que não usa pull_request_target: o GitHub bloqueia esse evento em repositórios públicos por padrão.
+#
+# Segurança: os três gatilhos rodam a versão deste arquivo e do script que está na main, com token de escrita.
+# O checkout é sempre da main; nada do PR é baixado nem executado, só lido pela API.
+
+name: Merge automático
+
+on:
+  workflow_run:
+    workflows: [CI, Varredura de segredos]
+    types: [completed]
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: merge-automatico
+  cancel-in-progress: false
+
+jobs:
+  avaliar:
+    name: Avaliar merge automático
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            ferramentas
+            .tool-versions
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .tool-versions
+
+      - name: Avaliar os PRs abertos
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          # Quem pode ter PR mergeado sozinho: logins do GitHub, separados por espaço, na variável do
+          # repositório AUTORAS_MERGE_AUTOMATICO (Settings → Secrets and variables → Actions → Variables).
+          # Vazia, o script para com erro e nenhum PR entra sozinho.
+          AUTORAS: ${{ vars.AUTORAS_MERGE_AUTOMATICO }}
+        run: node ferramentas/avaliar-merge.mjs

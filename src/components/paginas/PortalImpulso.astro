@@ -1,0 +1,123 @@
+---
+/* PÁGINA PORTAL IMPULSO. Textos e imagens em src/content/<idioma>/portal-impulso.yaml. */
+import { getEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Botao from '../comum/Botao.astro';
+import Animacao from '../comum/Animacao.astro';
+import CtaFinal from '../comum/CtaFinal.astro';
+import Caso from '../portal/Caso.astro';
+import Depoimento from '../portal/Depoimento.astro';
+import { imagem } from '../../lib/imagens';
+import { formatar } from '../../lib/texto';
+import { resolverLink, type Idioma } from '../../lib/idiomas';
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const comum = (await getEntry('comum', `${idioma}/comum`))!.data;
+const d = (await getEntry('portal', `${idioma}/portal-impulso`))!.data;
+const a11y = comum.acessibilidade;
+const anim = { idioma, rotuloPausar: a11y.pausar_animacao, rotuloTocar: a11y.tocar_animacao };
+const recursos = [
+  { id: 'cuidado-ativo', r: d.cuidado_ativo, video: 'portal-listas-nominais', tema: 'laranja' as const },
+  { id: 'mensagem', r: d.mensagem, video: 'portal-mensagem', tema: 'verde' as const },
+];
+---
+<Base idioma={idioma} pagina="portal-impulso" titulo={d.seo.titulo} descricao={d.seo.descricao} imagemCompartilhamento={d.seo.imagem_compartilhamento}>
+  <section class:list={['hero', `hero--${idioma}`]}>
+    <div class="conteiner">
+      <p class="produto__marca"><span class="produto__icone"><Image src={imagem('comum/icone-portal-impulso')} alt="" /></span>{d.hero.marca}</p>
+      <h1 class="titulo" set:html={formatar(d.hero.titulo)} />
+      <p class="texto" set:html={formatar(d.hero.texto)} />
+    </div>
+    <Animacao class="hero__animacao" nome="portal-abertura" prioridade descricao={d.hero.animacao.descricao} largura={1728} {...anim} />
+  </section>
+
+  {recursos.map(({ id, r, video, tema }) => (
+    <section class:list={['secao', 'recurso-secao', `recurso-secao--${tema}`]} id={id}>
+      <div class="conteiner">
+        <div class="recurso">
+          <div>
+            <p class="etiqueta">{r.etiqueta}</p>
+            <h2 class="titulo" set:html={formatar(r.titulo)} />
+            <p class="texto" set:html={formatar(r.texto)} />
+            <Botao texto={r.botao.texto} href={resolverLink(idioma, r.botao.link)} cor="escuro" hover="azul" textoBranco rotuloPendente={a11y.pendente} />
+          </div>
+          <Animacao class="recurso__animacao" nome={video} descricao={r.animacao.descricao} largura={792} {...anim} />
+        </div>
+        <Caso caso={r.caso} tema={tema} />
+      </div>
+      <Depoimento depoimento={r.depoimento} tema={tema} />
+    </section>
+  ))}
+
+  <section class="secao gestao-secao">
+    <div class="conteiner">
+      <div class="gestao">
+        <div class="gestao__texto">
+          <h2 class="titulo" set:html={formatar(d.gestao.titulo)} />
+          <ul class="gestao__tags texto">
+            {d.gestao.itens.map((item, i) => <li><Image src={imagem(`comum/portal-tag-${i + 1}`)} alt="" />{item}</li>)}
+          </ul>
+        </div>
+        <Animacao nome="portal-gestao" descricao={d.gestao.animacao.descricao} largura={1110} {...anim} />
+      </div>
+    </div>
+  </section>
+
+  <CtaFinal idioma={idioma} comum={comum} />
+</Base>
+
+<style>
+  .hero { padding-top: 35px; text-align: center; }
+  .produto__marca { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: var(--tamanho-extra-4); font-weight: var(--peso-medio); }
+  /* Figma 364:4285: quadrado branco 64×64 com borda clara e o símbolo de 37×18 no centro */
+  .produto__icone { display: flex; align-items: center; justify-content: center; flex: none; width: 64px; height: 64px; background: var(--cor-branco); border: 1px solid var(--cor-borda-icone-portal); border-radius: var(--canto-icone-portal); }
+  .produto__icone :global(img) { display: block; width: 36.6px; height: auto; }
+  .hero h1 { margin: 24px auto 0; max-width: 911px; }
+  .hero .texto { margin: 32px auto 0; max-width: 911px; }
+  /* Figma EN: título e texto mais largos (1123px e 1172px) para caberem em 2 linhas */
+  .hero--en h1 { max-width: 1123px; }
+  .hero--en .texto { max-width: 1172px; }
+  .hero :global(.hero__animacao) { margin-top: 9px; }
+
+  .recurso-secao { padding-top: 107px; padding-bottom: 0; }
+  .recurso-secao--laranja { background: var(--cor-cinza); }
+  .recurso { display: grid; grid-template-columns: 591px 792px; justify-content: space-between; align-items: start; gap: 40px; }
+  .recurso .etiqueta { width: 713px; }
+  .recurso h2 { margin-top: 52px; }
+  #mensagem .recurso .texto { max-width: 544px; }
+  .recurso .texto { margin-top: 52px; }
+  .recurso :global(.botao) { margin-top: 104px; }
+  /* 22px (Figma: 20px): os vídeos já vêm com os cantos arredondados em preto; 2px a mais escondem o fio preto nos cantos */
+  .recurso :global(.recurso__animacao) { border-radius: 22px; overflow: hidden; position: relative; z-index: 2; }
+
+  /* Figma: 89px depois do depoimento; o título do bloco final (CtaFinal, 112px de margem própria) fica 116px abaixo do quadro. */
+  .gestao-secao { padding-top: 89px; padding-bottom: 4px; }
+  .gestao { background: var(--cor-azul-claro-fundo); border-radius: 20px; display: grid; grid-template-columns: 498px 1fr; align-items: center; overflow: hidden; }
+  .gestao__texto { padding: 121px 0 121px 69px; }
+  .gestao__texto h2 { width: 524px; position: relative; z-index: 1; } /* a última linha passa um pouco por cima da área vazia da animação, como no Figma */
+  .gestao__tags { display: grid; gap: 20px; margin-top: 64px; }
+  .gestao__tags li { display: flex; align-items: center; gap: 16px; }
+  .gestao__tags :global(img) { width: 28px; height: 28px; flex: none; }
+
+  /* Figma: texto corrido de 22px com 30px de altura de linha */
+  @media (min-width: 1200px) {
+    .hero .texto, .recurso .texto, .gestao__tags { line-height: 30px; }
+    /* Figma EN: o título de "Cuidado ativo" tem 2 linhas (3 no PT), mas o texto e o botão ficam nas mesmas
+       posições do PT; reservar a altura de 3 linhas mantém as posições nos dois idiomas */
+    .recurso h2 { min-height: 174px; }
+    /* Título com 2 linhas nos dois idiomas (a largura de 524px garante isso em inglês); o quadro fica com 552px de altura como no Figma */
+    .gestao__texto h2 { height: 116px; }
+  }
+
+  @media (max-width: 1199px) {
+    .gestao-secao { padding-block: var(--espaco-secao); }
+    /* as quebras de linha do Figma só valem no computador; no celular o texto corre livre */
+    .recurso .texto { white-space: normal; }
+    .recurso, .gestao { grid-template-columns: 1fr; }
+    .recurso-secao { padding-top: var(--espaco-secao); }
+    .recurso .etiqueta, .gestao__texto h2 { width: auto; }
+    .recurso :global(.botao) { margin-top: 40px; }
+    .gestao__texto { padding: 48px 28px; }
+  }
+</style>

@@ -1,0 +1,115 @@
+# ==========================================================
+# TEXTOS QUE APARECEM EM TODAS AS PÁGINAS (versão em português)
+# Faixa do topo, menu, rodapé, bloco "Faça parte do impulso" e página de erro.
+#
+# Como escrever links ("link:"):
+#   pagina:apoie            → outra página do site (portal-impulso, saude-mental, sobre-nos, apoie, transparencia, home)
+#   pagina:apoie#doacao     → um ponto específico de outra página
+#   https://...             → site externo
+#   (vazio)                 → link ainda pendente: aparece em amarelo no site
+# Marcações nos textos: **negrito**  e  [azul]palavras coloridas[/azul]
+# Faixa do topo: [sublinhado]palavras[/sublinhado] escolhe o trecho sublinhado (sem isso, o "destaque" fica sublinhado).
+# ==========================================================
+
+nome_do_site: ImpulsoGov
+
+# Faixa do topo: retirada do site.
+# Para voltar, use o bloco "faixa_topo" (destaque, texto, link) — veja o histórico do arquivo.
+
+menu:
+  solucoes: Soluções
+  portal: Portal Impulso
+  saude_mental: Saúde Mental
+  sobre: Sobre nós
+  apoie: Apoie
+  transparencia: Transparência
+  contato: Contato
+  rotulo: Menu principal
+  abrir_menu: Abrir menu
+  inicio: ImpulsoGov, página inicial
+
+idioma:
+  este: Português
+  outro: English
+  rotulo: Escolher idioma
+
+acessibilidade:
+  pular_conteudo: Pular para o conteúdo
+  pausar_animacao: Pausar animação
+  tocar_animacao: Tocar animação
+  pendente: "Pendente:"
+  nova_aba: (abre em nova aba) # só para leitores de tela (não está no Figma)
+  pdf: PDF # só para leitores de tela, nos links de documento
+  em_portugues: em português # só para leitores de tela: documento em português na página em inglês
+
+rodape:
+  # Descrição da ImpulsoGov: 1ª frase do "Sobre a ImpulsoGov" do release de 11/12/2026
+  sobre: A ImpulsoGov é uma organização brasileira sem fins lucrativos que usa dados e tecnologia para fortalecer a saúde pública.
+  colunas:
+    - titulo: Soluções
+      itens:
+        - { texto: Portal Impulso, link: "pagina:portal-impulso" }
+        - { texto: Saúde Mental, link: "pagina:saude-mental" }
+    - titulo: Sobre Nós
+      link: pagina:sobre-nos
+      itens:
+        - { texto: Nossa história, link: "pagina:sobre-nos#historia" }
+        - { texto: ImpulsoGov, link: "pagina:sobre-nos" }
+        - { texto: Faça parte do time, link: "pagina:sobre-nos#vagas" }
+    - titulo: Transparência
+      link: pagina:transparencia
+      itens:
+        - { texto: Relatórios Anuais, link: "pagina:transparencia#relatorios" }
+        - { texto: Governança e ética, link: "pagina:transparencia#documentos" }
+    - titulo: Contato
+      id: contato
+      itens:
+        - { texto: Fale conosco, link: "mailto:contato@impulsogov.org" }
+        - { texto: Ouvidoria, link: "mailto:ouvidoria@impulsogov.org" }
+        - { texto: Financiadores e parceiros, link: "mailto:contato@impulsogov.org" }
+        - { texto: Gestores de saúde, link: "https://api.whatsapp.com/send/?phone=5511930949506&text=Ol%C3%A1%21+Vim+pelo+site+da+ImpulsoGov+e+quero+saber+mais+sobre+a+parceria&type=phone_number&app_absent=0" }
+        - { texto: Assessoria de imprensa, link: "mailto:imprensa@impulsogov.org" }
+  redes_titulo: Acompanhe nosso trabalho
+  redes:
+    - { nome: YouTube, icone: youtube, link: "https://www.youtube.com/@impulsogov" }
+    - { nome: LinkedIn, icone: linkedin, link: "https://www.linkedin.com/company/impulsogov/" }
+    - { nome: Instagram, icone: instagram, link: "https://www.instagram.com/impulsogov/" }
+  frase: Do dado ao cuidado, no tempo certo
+  # Selos: descrições (para leitores de tela) provisórias, não estão no Figma. Posição de cada selo: Rodape.astro.
+  selos:
+    - { arquivo: comum/selo-doebem, descricao: "Selo doebem" }
+    - { arquivo: comum/selo-100x-impact, descricao: "Selo 100x Impact, Powered by LSE" }
+    - { arquivo: comum/selo-wsa, descricao: "Selo WSA" }
+    - { arquivo: comum/selo-mulago, descricao: "Selo Mulago" }
+    - { arquivo: comum/selo-ngosource, descricao: "Selo NGOsource, Equivalency Determination on File" }
+    - { arquivo: comum/selo-solver-2025, descricao: "Selo Solve, 2025 Solver, Global Health Challenge" }
+    - { arquivo: comum/selo-melhores-ongs-2025, descricao: "Selo Melhores ONGs 2025" }
+  direitos: © 2026 IMPULSOGOV
+  # Links legais (ex.: Termos de Uso, Política de Privacidade). Vazio de propósito.
+  # Para voltar: - { texto: Política de Privacidade, link: "https://..." }
+  legais: []
+
+cta_final:
+  titulo_destaque: |-
+    Faça parte
+    do impulso
+  titulo: |-
+    Cada um
+    do seu jeito
+  texto: Se você é gestor de saúde, leve nossas soluções para o seu município. Se quer investir em um SUS mais forte, apoie nosso trabalho.
+  municipio:
+    texto: Seja um município parceiro →
+    link: "https://api.whatsapp.com/send/?phone=5511930949506&text=Ol%C3%A1%21+Vim+pelo+site+da+ImpulsoGov+e+quero+saber+mais+sobre+a+parceria&type=phone_number&app_absent=0"
+    imagem: { arquivo: comum/cta-municipio, descricao: "" }
+  apoiador:
+    texto: Apoie nosso trabalho →
+    link: pagina:apoie
+    imagem: { arquivo: comum/cta-apoiador, descricao: "" }
+
+pagina_404:
+  seo:
+    titulo: Página não encontrada | ImpulsoGov
+    descricao: A página que você procurou não existe ou mudou de endereço.
+  titulo: Página não encontrada
+  texto: A página que você procurou não existe ou mudou de endereço.
+  botao: { texto: Voltar para a página inicial →, link: "pagina:home" }

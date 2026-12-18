@@ -1,0 +1,119 @@
+---
+/* Estrutura comum a todas as páginas: cabeçalho, rodapé e informações para o Google e redes sociais. */
+import '../styles/identidade.css';
+import '../styles/global.css';
+import { getEntry } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Cabecalho from '../components/comum/Cabecalho.astro';
+import Rodape from '../components/comum/Rodape.astro';
+import { SITE_INDEXAVEL } from '../config';
+import { CODIGO_HTML, CODIGO_OG, IDIOMAS, link, type Idioma, type Pagina } from '../lib/idiomas';
+import { imagem, existeImagem } from '../lib/imagens';
+
+interface Props {
+  idioma: Idioma;
+  /** página atual (para o menu, o seletor de idioma e o hreflang). Ausente na página de erro. */
+  pagina?: Pagina;
+  titulo: string;
+  descricao: string;
+  imagemCompartilhamento?: string;
+}
+const { idioma, pagina, titulo, descricao, imagemCompartilhamento } = Astro.props;
+const comum = (await getEntry('comum', `${idioma}/comum`))!.data;
+const site = Astro.site!;
+const urlAtual = new URL(Astro.url.pathname, site).href;
+const alternativas = pagina ? IDIOMAS.map((l) => ({ idioma: l, href: new URL(link(l, pagina), site).href })) : [];
+
+const nomeOg = [imagemCompartilhamento, `${idioma}/compartilhamento`, 'comum/compartilhamento'].find((n) => n && existeImagem(n));
+const og = nomeOg ? await getImage({ src: imagem(nomeOg), format: 'jpg', width: 1200, height: 630, fit: 'cover', quality: 82 }) : undefined;
+const ogUrl = og ? new URL(og.src, site).href : undefined;
+
+/* Dados estruturados (schema.org) na página inicial de cada idioma: dizem ao Google que o site é de uma
+ * organização sem fins lucrativos, com logo e redes oficiais (ajuda a montar o painel da ImpulsoGov na busca). */
+/* Logo: o símbolo da marca em PNG quadrado de 512px (src/assets/imagens/comum/icone-impulsogov.png, gerado do SVG) (o Google não aceita SVG e pede ao menos 112×112).
+ * "WebSite" diz ao Google o nome do site que ele mostra na busca. */
+const simbolo = await getImage({ src: imagem('comum/icone-impulsogov'), format: 'png', width: 512 });
+const organizacao = new URL('/#organizacao', site).href;
+const dadosEstruturados = pagina === 'home' && {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'NGO',
+      '@id': organizacao,
+      name: comum.nome_do_site,
+      url: new URL('/', site).href,
+      logo: new URL(simbolo.src, site).href,
+      description: descricao,
+      email: 'contato@impulsogov.org',
+      sameAs: comum.rodape.redes.map((r) => r.link).filter((l): l is string => Boolean(l)),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': new URL('/#site', site).href,
+      name: comum.nome_do_site,
+      url: new URL(link(idioma, 'home'), site).href,
+      inLanguage: CODIGO_HTML[idioma],
+      publisher: { '@id': organizacao },
+    },
+  ],
+};
+---
+<!doctype html>
+<html lang={CODIGO_HTML[idioma]} data-pagina={pagina}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {(!SITE_INDEXAVEL || !pagina) && <meta name="robots" content="noindex, nofollow" />}
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    {pagina && <link rel="canonical" href={urlAtual} />}
+    {alternativas.map((a) => <link rel="alternate" hreflang={CODIGO_HTML[a.idioma]} href={a.href} />)}
+    {pagina && <link rel="alternate" hreflang="x-default" href={new URL(link('pt', pagina), site).href} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#114355" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={comum.nome_do_site} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    {pagina && <meta property="og:url" content={urlAtual} />}
+    <meta property="og:locale" content={CODIGO_OG[idioma]} />
+    {pagina && IDIOMAS.filter((l) => l !== idioma).map((l) => <meta property="og:locale:alternate" content={CODIGO_OG[l]} />)}
+    {ogUrl && <meta property="og:image" content={ogUrl} />}
+    {og && <meta property="og:image:width" content="1200" />}
+    {og && <meta property="og:image:height" content="630" />}
+    {og && <meta property="og:image:alt" content={comum.nome_do_site} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {dadosEstruturados && <script type="application/ld+json" set:html={JSON.stringify(dadosEstruturados).replace(/</g, '\\u003c')} />}
+
+    <link rel="preload" href="/fontes/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fontes/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Escala: entre 1200px e 1728px a página é reduzida na mesma proporção, para ficar igual ao Figma (ajuste intencional) -->
+    <script is:inline>
+      (function () {
+        var raiz = document.documentElement;
+        function escalar() {
+          var w = window.innerWidth;
+          var escala = w >= 1200 && w < 1728 ? w / 1728 : 1;
+          raiz.style.zoom = escala < 1 ? String(escala) : '';
+          /* fator de escala em CSS (--escala), para letras pequenas não ficarem abaixo de 12px (identidade.css) */
+          raiz.style.setProperty('--escala', String(escala));
+        }
+        escalar();
+        window.addEventListener('resize', escalar);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="pular-conteudo" href="#conteudo">{comum.acessibilidade.pular_conteudo}</a>
+    <Cabecalho idioma={idioma} pagina={pagina} comum={comum} />
+    <main id="conteudo" tabindex="-1">
+      <slot />
+    </main>
+    <Rodape idioma={idioma} comum={comum} />
+  </body>
+</html>

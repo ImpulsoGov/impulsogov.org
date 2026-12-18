@@ -1,0 +1,132 @@
+# ==========================================================
+# PÁGINA APOIE — versão em português
+# Endereço: /apoie
+# Instruções de preenchimento: veja o topo de home.yaml e de comum.yaml.
+# ==========================================================
+
+seo:
+  titulo: Apoie | ImpulsoGov
+  descricao: Com seu apoio, o cuidado no SUS pode chegar ainda mais longe. Faça sua doação ou seja um parceiro da ImpulsoGov.
+
+# 1. Abertura (vídeo da Lídia)
+hero:
+  titulo: |-
+    "Por favor,
+    não parem.
+    Isso salva vidas."
+  texto: Lídia não tinha nenhum sintoma. Uma mensagem a lembrou do exame preventivo, e o diagnóstico veio a tempo. Veja o que sua doação torna possível.
+  video_capa: { arquivo: comum/apoie-hero-lidia, descricao: Assistir ao vídeo com a história de Lídia }
+  # Endereço do vídeo da Lídia (ex.: https://www.youtube.com/watch?v=...). Vazio = pendente.
+  video_link: https://youtu.be/MqifuDyQZ4E
+  nota_pendente: Falta o link do vídeo da Lídia
+
+# 2. Números
+numeros:
+  imagem: { arquivo: comum/apoie-sessao2-fundo, descricao: Profissional de saúde mede a pressão de uma paciente }
+  titulo: |-
+    Evitar milhares
+    de mortes por ano é possível
+  textos:
+    - Desde 2020, recebemos mais de R$ 45,7 milhões em apoio filantrópico e chegamos a mais de 430 municípios. Neles vivem 17 milhões de pessoas que dependem exclusivamente do SUS.
+    - Com seu apoio, esse cuidado pode ir **ainda mais longe.**
+  botao: { texto: Doe agora →, link: "mailto:contato@impulsogov.org" }
+
+# 3. Seja um apoiador
+seja_apoiador:
+  titulo: Fazer o cuidado chegar onde mais precisa
+  texto: Graças a doações de fundações filantrópicas, empresas e pessoas físicas, além de recursos públicos, seguimos ampliando nossa atuação e nosso impacto no SUS.
+  botao: { texto: Apoie nosso trabalho →, link: "mailto:contato@impulsogov.org" }
+  # Faixa de imagens: 3 fotos recortadas, da esquerda para a direita (formas e símbolo entre elas são fixos)
+  fotos:
+    - { arquivo: comum/apoie-faixa-foto-1, descricao: "" }
+    - { arquivo: comum/apoie-faixa-foto-2, descricao: "" }
+    - { arquivo: comum/apoie-faixa-foto-3, descricao: "" }
+
+# 4. Parceiros atuais
+parceiros:
+  etiqueta: Nossos parceiros atuais
+  logos:
+    - { arquivo: comum/logos/mulago, descricao: Mulago }
+    - { arquivo: comum/logos/co-impact.svg, descricao: Co-Impact }
+    - { arquivo: comum/logos/100x-impact-accelerator, descricao: 100x Impact Accelerator }
+    - { arquivo: comum/logos/aiep, descricao: AIEP }
+    - { arquivo: comum/logos/j-j-foundation.svg, descricao: "J&J Foundation" }
+    - { arquivo: comum/logos/fundacao-lemann, descricao: Fundação Lemann }
+    - { arquivo: comum/logos/ieps, descricao: IEPS }
+    - { arquivo: comum/logos/insper, descricao: Insper }
+    - { arquivo: comum/logos/instituto-betty-e-jacob-lafer, descricao: Instituto Betty e Jacob Lafer }
+    - { arquivo: comum/logos/patrick-j-mcgovern-foundation.svg, descricao: Patrick J. McGovern Foundation }
+    - { arquivo: comum/logos/instituto-devive, descricao: Instituto Devive }
+    - { arquivo: comum/logos/instituto-dynamo, descricao: Instituto Dynamo }
+    - { arquivo: comum/logos/umane, descricao: Umane }
+    - { arquivo: comum/logos/conasems, descricao: Conasems }
+    - { arquivo: comum/logos/msd, descricao: MSD }
+    - { arquivo: comum/logos/centro-para-mudancas-exponenciais, descricao: Centro para Mudanças Exponenciais }
+    - { arquivo: comum/logos/ubs-optimus-foundation, descricao: UBS Optimus Foundation }
+    - { arquivo: comum/logos/tan-salus, descricao: TAN Salus }
+
+# 5. Depoimentos (carrossel)
+depoimentos:
+  etiqueta: O que dizem sobre o nosso trabalho
+  anterior: Depoimento anterior
+  proximo: Próximo depoimento
+  itens:
+    - texto: '"O fato de uma organização ter acesso a tantos dados e, ao mesmo tempo, pensar na utilidade desses dados para que eles realmente sirvam ao propósito do usuário final é uma grande referência. Não só para a América Latina, mas também para outros países."'
+      nome: Letícia Born
+      cargo: Diretora Associada
+      logo: { arquivo: comum/logos/co-impact-depoimento, descricao: Co-Impact }
+    - texto: '"A ImpulsoGov atua a partir de uma visão coletiva da saúde pública. Sua capacidade de trabalhar sistemas de saúde que apoiam o processo decisório foi o que nos motivou a apoiar a organização, por acelerar melhorias concretas na saúde pública no Brasil. Isso é incrível."'
+      nome: Cinira Marcondes
+      cargo: Políticas Públicas
+      logo: { arquivo: comum/logos/msd, descricao: MSD }
+    - texto: '"O modelo orientado por dados da ImpulsoGov é um exemplo poderoso de como avançar a saúde da mulher em escala global. Seu impacto comprovado e capacidade de escala por meio de parcerias fazem dela uma força formidável contra as desigualdades em saúde."'
+      nome: Georgia Kewley
+      cargo: Diretora
+      logo: { arquivo: comum/logos/100x-impact-accelerator, descricao: 100x Impact Accelerator }
+    - texto: '"Fazia 21 anos desde meu último exame preventivo, mesmo sempre tendo sido uma pessoa que cuida muito de si. Fui renovar uma receita, e a equipe de saúde — que visita minha casa regularmente nas rondas da comunidade — insistiu para que eu fizesse o exame. Fiquei muito feliz por eles terem insistido, porque se não fosse por isso, eu não teria ido."'
+      nome: Maria de Souza
+      cargo: paciente do SUS, identificada por profissionais de saúde usando as ferramentas da ImpulsoGov.
+    - texto: '"Todas as manhãs, abro o Prontuário Eletrônico do Cidadão, do Ministério da Saúde, e o Impulso Previne (da ImpulsoGov). Quando um paciente chega, consigo verificar se ele tem diabetes ou hipertensão. Se uma criança estiver com vacinas atrasadas, trato disso na consulta e a encaminho para a sala de vacinação."'
+      nome: Virgínia Souza
+      cargo: profissional da saúde pública em Pacoti (CE), Brasil
+    - texto: '"O Instituto Devive atua há mais de 20 anos na área da saúde. Desde o primeiro contato, a ImpulsoGov se destacou. Vejo a organização como uma referência: um time jovem, bem preparado e formado nas melhores universidades, dedicado a enfrentar um dos desafios sociais mais relevantes do mundo: a saúde."'
+      nome: Renata Biselli
+      cargo: Superintendente Executiva
+      logo: { arquivo: comum/logos/instituto-devive, descricao: Instituto Devive }
+    - texto: '"Às vezes nos sentimos inseguros e não sabemos o que dizer às pessoas durante os atendimentos de apoio psicológico — temos medo de piorar ainda mais a situação... O projeto da ImpulsoGov nos ajuda oferecendo ferramentas para lidar com isso."'
+      nome: Agente comunitária de saúde
+      cargo: qualificada pelo projeto de Saúde Mental na APS da ImpulsoGov
+
+# 6. Seja nosso parceiro
+parceria:
+  imagem: { arquivo: comum/apoie-sessao6-fundo, descricao: Mulher na cozinha de casa }
+  titulo: |-
+    Dados podem salvar
+    vidas. Seu apoio torna
+    isso possível
+  texto: Como organização sem fins lucrativos, a ImpulsoGov busca parceiros cujos valores e expertise estejam alinhados com nossa abordagem de impacto sistêmico e sustentável.
+  botao: { texto: Apoie nosso trabalho →, link: "mailto:contato@impulsogov.org" }
+
+# 7. Doação e Pix
+doacao:
+  titulo: |-
+    Faça sua **doação **
+    e ajude a fortalecer
+    o Sistema Único de Saúde
+  # "valor" vazio = pendente (amarelo)
+  valores:
+    - { valor: R$ 763, texto: contribuir para um ano de vida saudável a mais na população atendida pelo SUS }
+    - { valor: R$ 570, texto: ajudar o SUS a monitorar 1.000 pessoas com doenças crônicas durante um ano }
+  valor_pendente: R$ XX
+  pix:
+    instrucao: Scanear dentro do app do Banco
+    ou: "ou "
+    botao: Copiar código pix
+    copiado: Código Pix copiado!
+    sem_codigo: Código Pix ainda não cadastrado.
+    qr_pendente: |-
+      QR code Pix
+      (aguardando o código)
+    qr_descricao: QR code do Pix para doação à ImpulsoGov
+    # ATENÇÃO: o código Pix só muda com pedido explícito, conferido com a diretoria.
+    codigo: "00020126360014br.gov.bcb.pix0114370963670001605204000053039865802BR5910IMPULSOGOV6009SAO PAULO62140510DOACAOSITE6304FF5B"

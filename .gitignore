@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.vercel/
+.env*
+.claude/settings.local.json
+*.log
+.vscode/
+.idea/
+Thumbs.db
+.claude/worktrees/

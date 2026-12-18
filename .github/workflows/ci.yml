@@ -1,0 +1,79 @@
+# Confere cada PR antes do merge. A publicação (prévia e produção) é feita pela Vercel,
+# pela integração com o GitHub; este workflow só valida.
+# Actions fixadas por SHA; o Dependabot atualiza.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    # ready_for_review: ao sair de rascunho o CI roda de novo e, ao terminar, dispara o merge automático.
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  # Diariamente 07:00 UTC: confere a main como está (merges feitos pelo merge automático não disparam o push acima).
+  schedule:
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Na main cada commit termina a sua conferência; só PRs cancelam a execução anterior.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Testes e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Versão do pnpm vem do packageManager do package.json
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .tool-versions
+          cache: pnpm
+
+      - name: Versões iguais em todos os arquivos e bibliotecas com versão exata
+        run: node ferramentas/conferir-versoes.mjs
+
+      - run: pnpm install --frozen-lockfile
+
+      # Cache das imagens otimizadas pelo Astro (sem ele o build leva ~4 min)
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.astro
+          key: astro-assets-${{ hashFiles('src/assets/**', 'astro.config.mjs', 'pnpm-lock.yaml') }}
+          restore-keys: astro-assets-
+
+      # shell: bash liga o pipefail: o tee não esconde a falha dos testes
+      - name: Testes (tamanho e nome de arquivos, conteúdo, PDFs, regra de indexação)
+        shell: bash
+        run: pnpm test | tee testes.log
+
+      - name: Build (confere textos, tipos e gera o site)
+        run: pnpm run build
+
+      - name: Testes do site gerado (SEO, acessibilidade, sitemap, redirecionamentos, links)
+        shell: bash
+        run: pnpm run test:site | tee -a testes.log
+
+      # Avisos (título longo, tradução esquecida...) não barram o PR: ficam no resumo da execução
+      - name: Resumo dos avisos
+        if: always()
+        shell: bash
+        run: |
+          avisos=$(grep -ho 'AVISO .*' testes.log 2>/dev/null | sort -u || true)
+          {
+            echo "### Avisos dos testes"
+            if [ -z "$avisos" ]; then echo "Nenhum."; else echo "$avisos" | sed 's/^/- /'; fi
+          } >> "$GITHUB_STEP_SUMMARY"

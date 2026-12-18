@@ -1,0 +1,40 @@
+{
+  "name": "impulsogov-site",
+  "description": "Site institucional da ImpulsoGov (Astro, português e inglês)",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "homepage": "https://www.impulsogov.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ImpulsoGov/impulsogov.org.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ImpulsoGov/impulsogov.org/issues"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "test": "node --test --test-reporter=spec \"testes/*.test.mjs\"",
+    "test:site": "node --test --test-reporter=spec \"testes-site/*.test.mjs\" && node ferramentas/conferir-links.mjs",
+    "versions:check": "node ferramentas/conferir-versoes.mjs"
+  },
+  "dependencies": {
+    "@astrojs/check": "0.9.12",
+    "@astrojs/sitemap": "3.7.8",
+    "astro": "7.5.2",
+    "qrcode-generator": "2.0.4",
+    "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": "24.x",
+    "pnpm": ">=12.29.0"
+  },
+  "devDependencies": {
+    "yaml": "2.9.1"
+  },
+  "packageManager": "pnpm@12.29.0"
+}

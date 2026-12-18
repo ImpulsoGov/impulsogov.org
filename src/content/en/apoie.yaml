@@ -1,0 +1,134 @@
+# ==========================================================
+# PÁGINA APOIE — versão em inglês
+# Endereço: /en/apoie
+# Instruções de preenchimento: veja o topo de home.yaml e de comum.yaml.
+# Linhas marcadas com "TRADUÇÃO PROVISÓRIA (não está no Figma)" foram traduzidas
+# sem texto em inglês no Figma: revisar.
+# ==========================================================
+
+seo:
+  titulo: Support | ImpulsoGov # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  descricao: With your support, care in Brazil's public healthcare system can reach even farther. Make your donation or become an ImpulsoGov partner. # TRADUÇÃO PROVISÓRIA (não está no Figma)
+
+# 1. Abertura (vídeo da Lídia)
+hero:
+  titulo: |-
+    "Please,
+    don't stop.
+    This saves lives."
+  texto: Lídia had no symptoms. A message reminded her of her cervical screening, and the diagnosis came in time. See what your donation makes possible.
+  video_capa: { arquivo: comum/apoie-hero-lidia, descricao: Watch the video with Lídia's story } # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  # Endereço do vídeo da Lídia (ex.: https://www.youtube.com/watch?v=...). Vazio = pendente.
+  video_link: https://youtu.be/MqifuDyQZ4E
+  nota_pendente: Lídia's video link is missing # TRADUÇÃO PROVISÓRIA (não está no Figma)
+
+# 2. Números
+numeros:
+  imagem: { arquivo: comum/apoie-sessao2-fundo, descricao: A health professional measures a patient's blood pressure } # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  titulo: |-
+    Preventing thousands
+    of deaths a year is possible
+  textos:
+    - Since 2020, we have received more than US$7.9 million in philanthropic support and reached 430+ cities, home to 17 million people who rely exclusively on the public healthcare system.
+    - With your support, this care can go **even further.**
+  botao: { texto: Donate now →, link: "#doacao" }
+
+# 3. Seja um apoiador
+seja_apoiador:
+  titulo: Making care reach where it's needed most
+  texto: Thanks to donations from philanthropic foundations, companies and individuals, as well as public funding, we keep expanding our work and our impact on Brazil's public healthcare system.
+  botao: { texto: Support our work →, link: "mailto:contato@impulsogov.org" }
+  # Faixa de imagens: 3 fotos recortadas, da esquerda para a direita (formas e símbolo entre elas são fixos)
+  fotos:
+    - { arquivo: comum/apoie-faixa-foto-1, descricao: "" }
+    - { arquivo: comum/apoie-faixa-foto-2, descricao: "" }
+    - { arquivo: comum/apoie-faixa-foto-3, descricao: "" }
+
+# 4. Parceiros atuais
+parceiros:
+  etiqueta: Our current partners
+  logos:
+    - { arquivo: comum/logos/mulago, descricao: Mulago }
+    - { arquivo: comum/logos/co-impact.svg, descricao: Co-Impact }
+    - { arquivo: comum/logos/100x-impact-accelerator, descricao: 100x Impact Accelerator }
+    - { arquivo: comum/logos/aiep, descricao: AIEP }
+    - { arquivo: comum/logos/j-j-foundation.svg, descricao: "J&J Foundation" }
+    - { arquivo: comum/logos/fundacao-lemann, descricao: Fundação Lemann }
+    - { arquivo: comum/logos/ieps, descricao: IEPS }
+    - { arquivo: comum/logos/insper, descricao: Insper }
+    - { arquivo: comum/logos/instituto-betty-e-jacob-lafer, descricao: Instituto Betty e Jacob Lafer }
+    - { arquivo: comum/logos/patrick-j-mcgovern-foundation.svg, descricao: Patrick J. McGovern Foundation }
+    - { arquivo: comum/logos/instituto-devive, descricao: Instituto Devive }
+    - { arquivo: comum/logos/instituto-dynamo, descricao: Instituto Dynamo }
+    - { arquivo: comum/logos/umane, descricao: Umane }
+    - { arquivo: comum/logos/conasems, descricao: Conasems }
+    - { arquivo: comum/logos/msd, descricao: MSD }
+    - { arquivo: comum/logos/centro-para-mudancas-exponenciais, descricao: Centro para Mudanças Exponenciais }
+    - { arquivo: comum/logos/ubs-optimus-foundation, descricao: UBS Optimus Foundation }
+    - { arquivo: comum/logos/tan-salus, descricao: TAN Salus }
+
+# 5. Depoimentos (carrossel)
+depoimentos:
+  etiqueta: What people say about our work
+  anterior: Previous testimonial # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  proximo: Next testimonial # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  itens:
+    - texto: '"The fact that an organization has access to so much data and, at the same time, thinks about how useful that data is for the end user''s purpose is a great reference. Not only for Latin America, but for other countries too."'
+      nome: Letícia Born
+      cargo: Associate Director
+      logo: { arquivo: comum/logos/co-impact-depoimento, descricao: Co-Impact }
+    - texto: '"ImpulsoGov works from a collective vision of public health. Its ability to build health systems that support decision-making is what motivated us to support the organization, because it accelerates concrete improvements in public health in Brazil. That is incredible."'
+      nome: Cinira Marcondes
+      cargo: Public Policy
+      logo: { arquivo: comum/logos/msd, descricao: MSD }
+    - texto: '"ImpulsoGov''s data-driven model is a powerful example of how to advance women''s health at a global scale. Its proven impact and ability to scale through partnerships make it a formidable force against health inequities."'
+      nome: Georgia Kewley
+      cargo: Director
+      logo: { arquivo: comum/logos/100x-impact-accelerator, descricao: 100x Impact Accelerator }
+    - texto: '"It had been 21 years since my last preventive exam, even though I have always taken good care of myself. I went to renew a prescription, and the health team, who visit my home regularly on community rounds, insisted that I get the exam. I''m so glad they insisted, because if it weren''t for that, I wouldn''t have gone."'
+      nome: Maria de Souza
+      cargo: patient in Brazil's public healthcare system, identified by health professionals using ImpulsoGov's tools.
+    - texto: '"Every morning, I open the Citizen''s Electronic Health Record, from the Ministry of Health, and Impulso Previne (from ImpulsoGov). When a patient arrives, I can check whether they have diabetes or hypertension. If a child is behind on vaccines, I handle it during the visit and refer them to the vaccination room."'
+      nome: Virgínia Souza
+      cargo: public health professional in Pacoti (CE), Brazil
+    - texto: '"Instituto Devive has worked in healthcare for more than 20 years. From the first contact, ImpulsoGov stood out. I see the organization as a reference: a young, well-prepared team trained at the best universities, dedicated to tackling one of the most relevant social challenges in the world: health."'
+      nome: Renata Biselli
+      cargo: Executive Superintendent
+      logo: { arquivo: comum/logos/instituto-devive, descricao: Instituto Devive }
+    - texto: '"Sometimes we feel unsure and don''t know what to say to people during psychological support sessions. We are afraid of making the situation even worse... ImpulsoGov''s project helps us by offering tools to deal with this."'
+      nome: Community health worker
+      cargo: trained through ImpulsoGov's Mental Health in Primary Care program
+
+# 6. Seja nosso parceiro
+parceria:
+  imagem: { arquivo: comum/apoie-sessao6-fundo, descricao: A woman in her home kitchen } # TRADUÇÃO PROVISÓRIA (não está no Figma)
+  titulo: Data can save lives. Your support makes it possible
+  texto: As a nonprofit, ImpulsoGov looks for partners whose values and expertise align with our approach to systemic, sustainable impact.
+  botao: { texto: Support our work →, link: "mailto:contato@impulsogov.org" }
+
+# 7. Doação e Pix
+doacao:
+  titulo: |-
+    Make your **donation** and help strengthen
+    Brazil's public healthcare system
+  # "valor" vazio = pendente (amarelo)
+  valores:
+    # Valores em dólar pela cotação de 15/12/2026 (R$ 5,77 por US$): R$ 763 → US$132; R$ 570 → US$99; R$ 45,7 mi → US$7,9 mi
+    - { valor: US$132, texto: help add one more year of healthy life for people served by Brazil's public healthcare system }
+    - { valor: US$99, texto: "help Brazil's public healthcare system monitor 1,000 people with chronic illness for a year" }
+  valor_pendente: US$XX
+  pix:
+    instrucao: Scan with your bank's app*
+    ou: "or "
+    botao: Copy Pix code
+    copiado: Pix code copied! # TRADUÇÃO PROVISÓRIA (não está no Figma)
+    sem_codigo: Pix code not registered yet. # TRADUÇÃO PROVISÓRIA (não está no Figma)
+    qr_pendente: |- # TRADUÇÃO PROVISÓRIA (não está no Figma)
+      Pix QR code
+      (awaiting the code)
+    qr_descricao: Pix QR code for donations to ImpulsoGov # TRADUÇÃO PROVISÓRIA (não está no Figma)
+    # Aviso de que o Pix só funciona com conta bancária no Brasil. O e-mail entra no fim, como link.
+    nota: "*Pix only works with Brazilian bank accounts. To donate from abroad, email"
+    nota_email: contato@impulsogov.org
+    # ATENÇÃO: o código Pix só muda com pedido explícito, conferido com a diretoria.
+    codigo: "00020126360014br.gov.bcb.pix0114370963670001605204000053039865802BR5910IMPULSOGOV6009SAO PAULO62140510DOACAOSITE6304FF5B"
