@@ -69,6 +69,7 @@ Todo PR passa por:
 - **Testes e build** (`ci.yml`): `pnpm lint`, `pnpm test`, `pnpm run build` e `pnpm run test:site`. Avisos (`AVISO`) não bloqueiam e aparecem no resumo da execução.
 - **TruffleHog** (`varredura-segredos.yml`): segredos no diff; no histórico inteiro, uma vez por dia.
 - **CodeQL**, **revisão de dependências** e **OpenSSF Scorecard**.
+- **Site no ar** (`site-no-ar.yml`): a cada 30 minutos, acessa o site publicado e confere páginas, redirecionamentos e cabeçalhos de segurança. Se falhar, abre uma issue.
 - **Lighthouse** (`lighthouse.yml`) e **título do PR** (`titulo-pr.yml`): avisam, mas não bloqueiam. O Lighthouse roda só em PR que mexe no código do site.
 
 A Vercel roda os mesmos testes antes de publicar: se algum falhar, a versão anterior continua no ar.
@@ -76,7 +77,7 @@ A Vercel roda os mesmos testes antes de publicar: se algum falhar, a versão ant
 ## Documentação
 
 - [Edição de conteúdo](docs/edicao-de-conteudo.md): como pedir e publicar mudanças de texto, imagem, PDF e vídeo.
-- [Manutenção](docs/manutencao.md): dependências, proteção da `main`, merge automático, publicação, rollback e arquivos grandes.
+- [Manutenção](docs/manutencao.md): dependências, proteção da `main`, merge automático, publicação, conferência do site no ar, rollback e arquivos grandes.
 - [Telemetria](docs/telemetria.md): o que o site mede com o Mixpanel, a decisão de privacidade, o catálogo de eventos e como configurar na Vercel.
 - [CLAUDE.md](CLAUDE.md): regras que o Claude Code segue neste repositório.
 

@@ -1,0 +1,71 @@
+# Confere o site que está no ar: páginas, página de erro, redirecionamentos, cabeçalhos de segurança, sitemap.
+# As regras estão em ferramentas/conferir-no-ar.mjs, com testes em testes/no-ar.test.mjs.
+# Se alguma conferência falhar, abre (ou atualiza) uma issue; quando tudo volta ao normal, fecha a issue.
+#
+# Endereço conferido: a variável do repositório URL_SITE_NO_AR (Settings → Secrets and variables → Actions →
+# Variables). Sem a variável, confere o endereço da Vercel. Depois da troca do domínio, crie a variável com
+# https://www.impulsogov.org.
+name: Site no ar
+
+on:
+  schedule:
+    # A cada 30 minutos (fora da hora cheia, quando o agendador do GitHub atrasa menos)
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-no-ar
+  cancel-in-progress: false
+
+jobs:
+  conferir:
+    name: Conferir o site no ar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ferramentas
+            src/lib
+            src/config.ts
+            vercel.json
+            .tool-versions
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .tool-versions
+
+      # O endereço vai por variável de ambiente, nunca dentro do comando.
+      - name: Acessar o site
+        id: conferencia
+        shell: bash
+        env:
+          URL_SITE: ${{ vars.URL_SITE_NO_AR || 'https://impulsogov-org.vercel.app' }}
+        run: node ferramentas/conferir-no-ar.mjs "$URL_SITE" | tee relatorio.txt
+
+      - name: Abrir, atualizar ou fechar a issue
+        if: always() && steps.conferencia.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULTADO: ${{ steps.conferencia.outcome }}
+        run: |
+          titulo="Site no ar: conferência falhou"
+          numero=$(gh issue list --state open --search "in:title \"$titulo\"" --json number --jq '.[0].number // empty')
+          execucao="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ "$RESULTADO" = "failure" ]; then
+            { echo "A conferência automática do site no ar encontrou problemas:"; echo; echo '```'; cat relatorio.txt 2>/dev/null || echo "(sem relatório: o script não chegou a rodar)"; echo '```'; echo; echo "Última execução: $execucao"; echo; echo "Como voltar atrás uma publicação: docs/manutencao.md."; } > corpo.md
+            # Uma issue só: as execuções seguintes atualizam o texto, sem um comentário novo a cada 30 minutos.
+            if [ -n "$numero" ]; then gh issue edit "$numero" --body-file corpo.md; else gh issue create --title "$titulo" --body-file corpo.md; fi
+          elif [ -n "$numero" ]; then
+            gh issue close "$numero" --comment "A conferência voltou a passar: $execucao"
+          fi
