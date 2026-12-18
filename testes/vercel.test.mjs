@@ -63,6 +63,7 @@ test('endereço inexistente em /en/ mostra a página de erro em inglês', () => 
   // páginas e arquivos de /en/ continuam sendo servidos normalmente. A resposta sai com status 200,
   // e a página de erro tem noindex (o Google não indexa).
   const regras = v.rewrites ?? [];
-  assert.deepEqual(regras, [{ source: '/en/:caminho*', destination: '/en/404/' }],
+  // Origem com barra no fim: com trailingSlash ligado, a Vercel só casa a regra no endereço já com a barra.
+  assert.deepEqual(regras, [{ source: '/en/:caminho*/', destination: '/en/404/' }],
     'Rewrite novo pede revisão: ele pode trocar o que um endereço do site mostra.');
 });
