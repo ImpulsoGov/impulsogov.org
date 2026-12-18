@@ -78,4 +78,6 @@ jobs:
         if: always() && steps.conferencia.outcome == 'failure'
         env:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-        run: node ferramentas/avisar-sentry.mjs site-no-ar "Site no ar: conferência falhou" relatorio.txt
+        # Em bloco (|): o título tem ": ", que numa linha só quebraria o YAML e desligaria o workflow inteiro.
+        run: |
+          node ferramentas/avisar-sentry.mjs site-no-ar "Site no ar: conferência falhou" relatorio.txt

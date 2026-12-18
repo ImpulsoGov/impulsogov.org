@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { parse } from 'yaml';
 import { caminho } from './util.mjs';
 import { lerDsn, montarEnvelope, MAXIMO_DO_TEXTO } from '../ferramentas/avisar-sentry.mjs';
 
@@ -55,7 +56,9 @@ test('os workflows de alerta passam o DSN por secret e só avisam o Sentry quand
     assert.ok(passo.startsWith('- name: Avisar no Sentry'), `${arquivo}: falta o passo "Avisar no Sentry"`);
     assert.ok(passo.includes(condicao), `${arquivo}: condição do passo`);
     assert.ok(passo.includes('SENTRY_DSN: ${{ secrets.SENTRY_DSN }}'), `${arquivo}: o DSN vem do secret`);
-    assert.ok(passo.includes(`run: ${comando}`), `${arquivo}: comando do passo`);
+    // O comando é conferido depois de ler o YAML: um ": " fora de aspas quebra o arquivo, e o texto ainda bateria.
+    const passos = Object.values(parse(yml).jobs).flatMap((job) => job.steps ?? []);
+    assert.equal(passos.find((p) => p.name === 'Avisar no Sentry')?.run?.trim(), comando, `${arquivo}: comando do passo`);
     // O secret só aparece no passo do Sentry, e nunca dentro de um comando.
     assert.equal(yml.split('secrets.SENTRY_DSN').length, 2, `${arquivo}: o secret aparece uma vez só`);
   }
