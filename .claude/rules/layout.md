@@ -3,6 +3,7 @@ paths:
   - "src/components/**"
   - "src/styles/**"
   - "src/layouts/**"
+  - "astro.config.mjs"
 ---
 
 # Layout e identidade visual

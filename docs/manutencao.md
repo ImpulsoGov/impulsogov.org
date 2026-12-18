@@ -27,6 +27,8 @@ Guia para os mantenedores do repositório: dependências, proteção da `main`, 
   - adicionar ou atualizar bibliotecas;
   - editar configuração, testes e layouts.
 
+  Os bloqueios de `.claude/settings.json` valem para qualquer pessoa que abra o Claude na pasta do repositório, também para o time de tecnologia.
+
 ## Merge automático
 
 `.github/workflows/merge-automatico.yml` e `ferramentas/avaliar-merge.mjs`. Um PR entra sozinho, depois dos checks, quando:

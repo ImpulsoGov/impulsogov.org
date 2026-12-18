@@ -5,6 +5,8 @@ Leia este arquivo só depois de a consulta da seção "Arquivos fora do fluxo de
 ## O que muda em relação ao `CLAUDE.md`
 - **Pedido de conteúdo** (texto, imagem, PDF, vídeo): o caminho é o mesmo do `CLAUDE.md`, com o `/abrir-pr`.
 - **Arquivos técnicos:** a pessoa pode pedir mudança nos arquivos da lista "Arquivos fora do fluxo de conteúdo". Não avise, não pare e não peça confirmação só porque o arquivo está na lista. O aviso de mudança de layout também é dispensado.
+- **Pedidos que o `CLAUDE.md` manda encaminhar ao time de tecnologia** (formulário, endereço de página, link para site fora da lista, conversão de vídeo, PDF grande, ferramenta que falta): a pessoa é o time de tecnologia. Não pare: trate como mudança técnica.
+- **Testes:** a frase "corrija o conteúdo, nunca o teste" vale para pedido de conteúdo. Em mudança técnica vale o passo 2 abaixo.
 - **Conversa:** termos técnicos e nomes de arquivo podem aparecer.
 - **O que continua igual:** nada vai direto para a `main`; nada de envio forçado, rebase, merge ou aprovação de PR; commits assinados; nenhum dado pessoal, segredo ou link do Figma no repositório.
 
@@ -16,6 +18,7 @@ Leia este arquivo só depois de a consulta da seção "Arquivos fora do fluxo de
 5. **Aprovação:** o PR espera outra pessoa do time. Veja em `docs/manutencao.md` o que sempre precisa de revisão.
 
 - **Base do PR:** sempre a `main`. Comando de revisão de diff pode rodar, sem perguntar a base.
+- **Comentários no código** (vale para todo código, não só layout): só quando o código não se explica sozinho, dizendo o motivo técnico, no presente (ex.: `/* 22px: esconde os cantos pretos que vêm no vídeo */`). Não escreva quem pediu, quando, como era antes, nem justificativas da conversa: isso vai na mensagem do commit e na descrição do PR.
 - **Edição negada:** se as permissões do projeto negarem a edição de um arquivo, não contorne com outro comando: avise a pessoa.
 
 ## Comandos de conferência
