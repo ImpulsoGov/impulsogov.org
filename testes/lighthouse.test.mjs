@@ -20,7 +20,13 @@ test('Lighthouse: metas das quatro categorias são avisos, não bloqueiam o PR',
     const [nivel, opcoes] = ci.assert.assertions[`categories:${categoria}`] ?? [];
     assert.equal(nivel, 'warn', `${categoria}: nível`);
     assert.ok(opcoes?.minScore > 0 && opcoes.minScore <= 1, `${categoria}: meta entre 0 e 1`);
+    assert.equal(opcoes.aggregationMethod, 'median', `${categoria}: a meta vale para a mediana das medições`);
   }
+});
+
+test('Lighthouse mede cada página um número ímpar de vezes, três ou mais, para a mediana existir', () => {
+  const vezes = ci.collect.numberOfRuns;
+  assert.ok(vezes >= 3 && vezes % 2 === 1, `numberOfRuns é ${vezes}`);
 });
 
 test('resumo do Lighthouse: uma linha por página, com as notas e as auditorias reprovadas', () => {
@@ -41,4 +47,16 @@ test('resumo do Lighthouse: uma linha por página, com as notas e as auditorias 
   assert.match(resumo, /- \/sobre-nos\/ \(Accessibility\): Contraste insuficiente/);
   assert.doesNotMatch(resumo, /Conferência manual|- \/ \(/);
   assert.match(resumir([]), /Nenhum relatório/);
+});
+
+test('resumo do Lighthouse: de várias medições da mesma página, mostra a de desempenho mediano', () => {
+  const medicao = (endereco, desempenho, tbt) => ({
+    finalDisplayedUrl: `http://localhost:1234${endereco}`,
+    categories: { performance: { title: 'Performance', score: desempenho, auditRefs: [] } },
+    audits: { 'total-blocking-time': { displayValue: tbt } },
+  });
+  const resumo = resumir([medicao('/', 0.84, '650 ms'), medicao('/', 1, '0 ms'), medicao('/', 0.99, '40 ms'), medicao('/en/', 1, '0 ms'), medicao('/en/', 1, '10 ms'), medicao('/en/', 0.98, '60 ms')]);
+  assert.match(resumo, /mediana de 3 medições por página/);
+  assert.match(resumo, /\| \/ \| 99 \| – \| 40 ms \| – \|\n\| \/en\/ \| 100 \|/);
+  assert.doesNotMatch(resumo, /650 ms|\| 84 \|/);
 });
