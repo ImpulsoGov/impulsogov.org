@@ -159,7 +159,7 @@ const tamanhoLogo = (arquivo: string) => LOGOS[arquivo.split('/').pop()!.replace
           <div class="pix__qr pendente" title={`${pend} Pix`}><span class="quebra">{pix.qr_pendente}</span></div>
         )}
         <p>{pix.ou}</p>
-        <button class="botao-pix" type="button" data-copiar-pix data-pix={pix.codigo ?? ''} data-copiado={pix.copiado} data-sem-codigo={pix.sem_codigo}>
+        <button class="botao-pix" type="button" data-evento="pix_copied" data-copiar-pix data-pix={pix.codigo ?? ''} data-copiado={pix.copiado} data-sem-codigo={pix.sem_codigo}>
           <span>{pix.botao}</span>
           <svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1.25" y="1.25" width="16.5" height="16.5" rx="3"></rect><rect class="frente" x="8.25" y="8.25" width="16.5" height="16.5" rx="3"></rect></svg>
         </button>

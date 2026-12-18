@@ -7,7 +7,7 @@
 
 Código do site institucional da [ImpulsoGov](https://www.impulsogov.org), organização sem fins lucrativos que usa dados do SUS para apoiar a atenção primária à saúde.
 
-Site estático em [Astro](https://astro.build), em português e inglês, publicado pela Vercel. Sem frameworks de interface, sem rastreadores e sem scripts de terceiros.
+Site estático em [Astro](https://astro.build), em português e inglês, publicado pela Vercel. Sem frameworks de interface e sem scripts carregados de terceiros. Em produção, conta visitas e cliques de forma anônima com o Mixpanel, sem cookie, sem guardar nada no navegador e sem IP ([telemetria](docs/telemetria.md)).
 
 > **English:** source code of the ImpulsoGov website, a Brazilian nonprofit. Static site built with Astro, in Portuguese and English. The repository is public for transparency; the code and content are **not** licensed for reuse (see [LICENSE](LICENSE)). Bug reports and fixes are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -75,6 +75,7 @@ A Vercel roda os mesmos testes antes de publicar: se algum falhar, a versão ant
 
 - [Edição de conteúdo](docs/edicao-de-conteudo.md): como pedir e publicar mudanças de texto, imagem, PDF e vídeo.
 - [Manutenção](docs/manutencao.md): dependências, proteção da `main`, merge automático, publicação, rollback e arquivos grandes.
+- [Telemetria](docs/telemetria.md): o que o site mede com o Mixpanel, a decisão de privacidade, o catálogo de eventos e como configurar na Vercel.
 - [CLAUDE.md](CLAUDE.md): regras que o Claude Code segue neste repositório.
 
 ## Contribuindo

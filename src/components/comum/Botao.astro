@@ -28,7 +28,7 @@ const nomeAcessivel = rotulo ? `${textoSimples(texto).replace(/\s*→\s*$/, '')}
 {pendente ? (
   <span class:list={[...classes, 'pendente']} title={`${rotuloPendente} ${texto.replace(/\s*→\s*$/, '')}`} set:html={html} />
 ) : (
-  <a class:list={classes} href={href} aria-label={nomeAcessivel} {...atributosLinkExterno(href)} set:html={html} />
+  <a class:list={classes} href={href} aria-label={nomeAcessivel} {...atributosLinkExterno(href)} data-evento="cta_clicked" data-evento-rotulo={textoSimples(texto).replace(/\s*→\s*$/, '')} set:html={html} />
 )}
 
 <style>
