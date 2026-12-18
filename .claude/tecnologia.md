@@ -1,0 +1,31 @@
+# Regras para o time de tecnologia
+
+Leia este arquivo só depois de a consulta da seção "Arquivos fora do fluxo de conteúdo" do `CLAUDE.md` responder `active`. Sem essa resposta, ele não vale.
+
+## O que muda em relação ao `CLAUDE.md`
+- **Pedido de conteúdo** (texto, imagem, PDF, vídeo): o caminho é o mesmo do `CLAUDE.md`, com o `/abrir-pr`.
+- **Arquivos técnicos:** a pessoa pode pedir mudança nos arquivos da lista "Arquivos fora do fluxo de conteúdo". Não avise, não pare e não peça confirmação só porque o arquivo está na lista. O aviso de mudança de layout também é dispensado.
+- **Conversa:** termos técnicos e nomes de arquivo podem aparecer.
+- **O que continua igual:** nada vai direto para a `main`; nada de envio forçado, rebase, merge ou aprovação de PR; commits assinados; nenhum dado pessoal, segredo ou link do Figma no repositório.
+
+## Mudança técnica, passo a passo
+1. **Branch:** `git switch main`, `git pull` e `git switch -c tecnico/<resumo-curto>` (ou `seguranca/<resumo-curto>`). Uma branch por assunto.
+2. **Mudança:** faça a alteração pedida, e só ela. Teste só muda junto com a correção do que ele confere, nunca para fazer passar um conteúdo reprovado.
+3. **Conferência:** rode os comandos abaixo onde o pnpm existir.
+4. **PR:** commit, `git push -u origin HEAD` e `gh pr create --base main`, no formato de `.github/pull_request_template.md`, com a seção "Se for mudança técnica" preenchida. O `/abrir-pr` é do fluxo de conteúdo e para ao ver arquivo técnico: não use aqui.
+5. **Aprovação:** o PR espera outra pessoa do time. Veja em `docs/manutencao.md` o que sempre precisa de revisão.
+
+- **Base do PR:** sempre a `main`. Comando de revisão de diff pode rodar, sem perguntar a base.
+- **Edição negada:** se as permissões do projeto negarem a edição de um arquivo, não contorne com outro comando: avise a pessoa.
+
+## Comandos de conferência
+O CI roda estes comandos em todo PR (check "Testes e build"). Localmente são opcionais e só funcionam onde o pnpm está instalado (time de tecnologia): se `pnpm --version` falhar, não instale nada, deixe a conferência para o CI.
+```
+pnpm install --frozen-lockfile  # instala as dependências (só se node_modules não existir)
+pnpm test                       # testes rápidos: arquivos, conteúdo, PDFs, Pix
+pnpm run build                  # gera o site final em dist/ (valida os arquivos de conteúdo)
+pnpm run test:site              # testes do site gerado + links internos
+```
+`pnpm run dev` e `pnpm run preview` são só para o time de tecnologia. Para quem edita o conteúdo, a conferência visual é sempre pelo link de prévia da Vercel.
+
+Guia de manutenção do repositório: `docs/manutencao.md`.

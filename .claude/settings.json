@@ -27,6 +27,8 @@
       "Bash(gh pr create:*)",
       "Bash(gh run view:*)",
       "Bash(gh repo clone ImpulsoGov/impulsogov.org:*)",
+      "Bash(gh api user --jq .login)",
+      "Bash(gh api orgs/ImpulsoGov/teams/portal-maintainers/memberships/:*)",
       "Bash(pnpm --version)",
       "Edit(src/content/**)",
       "Edit(src/assets/**)",

@@ -22,7 +22,7 @@ Guia para os mantenedores do repositório: dependências, proteção da `main`, 
 - **Não desligue a proteção da `main`** para passar um PR. Toda mudança em `.github/`, `vercel.json`, `ferramentas/` e `src/lib/` deve ter revisão de outra pessoa. Se for inevitável, restaure a configuração exata logo depois e registre no PR.
 - **Valores oficiais** (`src/lib/oficial.ts`): chave e nome do recebedor do Pix, número do WhatsApp, domínio dos e-mails e lista de sites para onde o conteúdo pode apontar. O build e os testes reprovam conteúdo que fuja deles. Mudar a conta do Pix ou apontar para um site novo é uma mudança neste arquivo, com revisão.
 - **Quem edita o conteúdo** entra como colaborador externo, com permissão Write só neste repositório: `gh api -X PUT repos/ImpulsoGov/impulsogov.org/collaborators/<usuario> -f permission=push`.
-- **Fluxo do Claude para conteúdo:** `CLAUDE.md`, `.claude/commands/` e as permissões em `.claude/settings.json`. Nesse fluxo ficam bloqueados:
+- **Fluxo do Claude para conteúdo:** `CLAUDE.md` (edição de conteúdo), `.claude/rules/layout.md` (desenho das páginas), `.claude/tecnologia.md` (mudanças técnicas, lido só para quem está no time `portal-maintainers`), `.claude/commands/` e as permissões em `.claude/settings.json`. Nesse fluxo ficam bloqueados:
   - push na `main`, force push, rebase e merge;
   - adicionar ou atualizar bibliotecas;
   - editar configuração, testes e layouts.

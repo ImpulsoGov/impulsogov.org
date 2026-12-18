@@ -40,7 +40,7 @@ Contribuições de fora passam pela revisão dos mantenedores (`.github/CODEOWNE
 
 ## Regras do projeto
 
-As regras de código, acessibilidade e conteúdo estão em [docs/](docs/) e no [CLAUDE.md](CLAUDE.md). As mais importantes:
+As regras de código, acessibilidade e conteúdo estão em [docs/](docs/), no [CLAUDE.md](CLAUDE.md) e em [.claude/rules/layout.md](.claude/rules/layout.md). As mais importantes:
 
 - contraste WCAG AA, tudo operável pelo teclado, um só `<h1>` por página;
 - cores, fontes e tamanhos só em `src/styles/identidade.css`;

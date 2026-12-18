@@ -4,9 +4,9 @@ Guia para quem edita textos, imagens, PDFs e vídeos do site. Toda mudança é f
 
 ## Primeira vez
 
-Faça uma vez só, com alguém que mantém o repositório ao lado.
+Faça uma vez só, com alguém do time de tecnologia ao lado.
 
-1. **Conta no GitHub** com o seu e-mail `@impulsogov.org` (github.com/signup). Passe o nome de usuário para os mantenedores.
+1. **Conta no GitHub** com o seu e-mail `@impulsogov.org` (github.com/signup). Passe o nome de usuário para o time de tecnologia.
 2. **Aceite o convite** que chega por e-mail para o repositório `ImpulsoGov/impulsogov.org`.
 3. **Claude Code** instalado. No Windows, ele pede o Git for Windows: aceite a instalação.
 4. **GitHub CLI** (`gh`) instalado. No Windows: `winget install GitHub.cli`.
@@ -24,7 +24,7 @@ Abra o Claude Code na pasta do site e peça em português, do seu jeito ("troque
 2. O Claude altera e mostra **como estava e como fica** (página, idioma, texto ou imagem). Você confirma ou pede ajuste.
 3. O Claude abre o PR, espera os testes automáticos do GitHub e devolve o **link de prévia** da Vercel.
 4. Você abre a prévia no computador e no celular. Quer ajustar? É só pedir na mesma conversa, que a prévia se atualiza.
-5. Você diz que a prévia está aprovada. Se a mudança for só de texto, imagem, PDF ou vídeo, ela entra no ar sozinha em alguns minutos, depois dos testes. Se mexer no desenho da página (layout, cores) ou em qualquer outra coisa, os mantenedores aprovam antes.
+5. Você diz que a prévia está aprovada. Se a mudança for só de texto, imagem, PDF ou vídeo, ela entra no ar sozinha em alguns minutos, depois dos testes. Se mexer no desenho da página (layout, cores) ou em qualquer outra coisa, o time de tecnologia aprova antes.
 
 **Nada vai para o ar sem a sua aprovação da prévia**, e você não precisa rodar o site no seu computador. Para um pedido novo, abra uma conversa nova: o Claude cuida de separar um assunto do outro.
 
@@ -52,8 +52,8 @@ Abra o Claude Code na pasta do site e peça em português, do seu jeito ("troque
   - toda foto tem uma **descrição** (`descricao:`) no idioma da página, lida por pessoas cegas e pelo Google: escreva o que a foto mostra. Só forma, ícone ou desenho de fundo fica sem descrição.
 - **Dados pessoais:** o site e o repositório são públicos. Nada de CPF, telefone ou e-mail pessoal; contato é sempre institucional. Foto e nome de pessoas só com autorização delas.
 - **Documentos (PDF):** até 15 MB. PDFs já publicados não são apagados nem renomeados (há links externos para eles).
-- **Animações** (vídeos em `public/animacoes/`): mande o vídeo para os mantenedores, que convertem para os formatos do site. Nada de GIF.
+- **Animações** (vídeos em `public/animacoes/`): mande o vídeo para o time de tecnologia, que converte para os formatos do site. Nada de GIF.
 
-## O que precisa dos mantenedores
+## O que precisa do time de tecnologia
 
-Cores, fontes e tamanhos (`src/styles/identidade.css`), desenho das páginas, endereços das páginas, PDFs acima de 15 MB, conversão de vídeos e GIFs, formulários e outros elementos com interação, e qualquer configuração. O Claude avisa quando um pedido cai aqui.
+Cores, fontes e tamanhos (`src/styles/identidade.css`), desenho das páginas, endereços das páginas, PDFs acima de 15 MB, conversão de vídeos e GIFs, formulários e outros elementos com interação, e qualquer configuração. O Claude avisa quando um pedido cai aqui e, se você quiser, escreve o texto do pedido para você enviar.
