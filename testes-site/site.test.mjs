@@ -3,6 +3,7 @@
  * Confere o que o Google, quem usa leitor de tela e quem compartilha o link vão ver. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { caminho, listar, rel, vercel } from '../testes/util.mjs';
 import { siteIndexavel } from '../src/config.ts';
@@ -153,5 +154,26 @@ test('página pesa pouco: HTML até 400 KB', () => {
   for (const p of paginas) {
     const kb = Buffer.byteLength(p.html) / 1024;
     assert.ok(kb <= 400, `${p.endereco}: HTML com ${kb.toFixed(0)} KB`);
+  }
+});
+
+test('Content-Security-Policy em todas as páginas: script só do próprio site ou com hash', () => {
+  for (const p of paginas) {
+    const csp = /<meta http-equiv="content-security-policy" content="([^"]+)"/.exec(p.html)?.[1];
+    assert.ok(csp, `${p.endereco}: falta a Content-Security-Policy`);
+    const diretiva = (nome) => csp.split(';').map((d) => d.trim()).find((d) => d.split(' ')[0] === nome) ?? '';
+    const script = diretiva('script-src');
+    assert.match(script, /'sha256-/, `${p.endereco}: script-src sem hashes`);
+    assert.doesNotMatch(script, /'unsafe-inline'|'unsafe-eval'|\*|https?:/, `${p.endereco}: script-src liberado demais (${script})`);
+    assert.doesNotMatch(diretiva('style-src'), /'unsafe-inline'/, `${p.endereco}: <style> deveria depender de hash`);
+    assert.match(diretiva('default-src'), /^default-src 'self'$/);
+    assert.match(diretiva('object-src'), /'none'/);
+    // Cada hash de script precisa bater com um <script> da página: se o HTML for alterado depois do build, o script para.
+    const hashes = new Set([...script.matchAll(/'sha256-([^']+)'/g)].map((m) => m[1]));
+    for (const [, corpo] of p.html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)) {
+      // O navegador troca CRLF por LF antes de calcular o hash (pré-processamento do HTML); o teste faz igual.
+      const hash = createHash('sha256').update(corpo.replace(/\r\n?/g, '\n')).digest('base64');
+      assert.ok(hashes.has(hash), `${p.endereco}: script inline sem hash na CSP (${corpo.slice(0, 60)}…)`);
+    }
   }
 });

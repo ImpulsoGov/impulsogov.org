@@ -71,6 +71,6 @@ Um mesmo clique pode gerar dois eventos: botão que aponta para PDF gera `cta_cl
 
 O token não é segredo (ele vai para o navegador de quem visita), mas fica fora do repositório para que prévias, forks e builds locais não enviem nada ao projeto de produção. Para desligar a telemetria, apague a variável e faça um novo deploy.
 
-**Região do projeto:** o site envia para `https://api-js.mixpanel.com` (região dos EUA, padrão do Mixpanel). Se o projeto for da região da UE ou da Índia, troque `API_MIXPANEL` em `src/lib/telemetria.ts` (`https://api-eu.mixpanel.com` ou `https://api-in.mixpanel.com`) e a origem correspondente na Content-Security-Policy.
+**Região do projeto:** o site envia para `https://api-js.mixpanel.com` (região dos EUA, padrão do Mixpanel). Se o projeto for da região da UE ou da Índia, troque `API_MIXPANEL` em `src/lib/telemetria.ts` (`https://api-eu.mixpanel.com` ou `https://api-in.mixpanel.com`) e a origem em `ORIGENS_EXTERNAS.envio` (`src/csp.ts`).
 
-**Content-Security-Policy:** a telemetria precisa de `connect-src https://api-js.mixpanel.com` (o `sendBeacon` segue o `connect-src`). O script vem do próprio site (`script-src 'self'`).
+**Content-Security-Policy:** `src/csp.ts` já libera `connect-src https://api-js.mixpanel.com` (o `sendBeacon` segue o `connect-src`). O script vem do próprio site (`script-src 'self'`).
