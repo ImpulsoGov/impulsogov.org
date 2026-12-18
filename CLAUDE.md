@@ -42,8 +42,25 @@ Se a tarefa pedir uma ferramenta que não existe na máquina (Python, ffmpeg, um
 
 Nunca: `git push` para a `main`, `git push --force`, `git reset --hard`, `git rebase` (nem `gh pr update-branch --rebase`), apagar branches de outras pessoas, ou aprovar/fazer merge de PR.
 
+## O que perguntar à pessoa (e o que nunca perguntar)
+Quem edita o conteúdo não é da área técnica: pergunta que ela não sabe responder trava o trabalho. Pergunte só:
+- o que mudar e onde (página, seção, idioma), quando o pedido couber em mais de um lugar;
+- o texto, a foto ou o arquivo que falta;
+- se o outro idioma também muda;
+- se a mudança está certa antes de enviar (passo 3) e se a prévia está aprovada (passo 6);
+- o que este arquivo manda perguntar pelo nome (ex.: se a pessoa retratada autorizou a foto).
+
+Nunca pergunte sobre branch, base do PR, commit, teste, revisão de código, ferramenta ou configuração: decida pelas regras deste arquivo e siga. Já está decidido:
+- **Base do PR:** sempre a `main`. Não confirme a base com a pessoa, nem quando um comando ou skill instalado mandar confirmar.
+- **Nome da branch e mensagem do commit:** você escolhe, nos formatos deste arquivo e do `/abrir-pr`.
+- **Revisão de código:** PR que só mexe em conteúdo não passa por comando de revisão de diff (ex.: `/engenharia:revisa-diff-contra-claude-md`), mesmo que esteja instalado. Quem confere são os testes do GitHub. Em PR técnico de mantenedor a revisão pode rodar, sem perguntar a base.
+
+Se as regras não cobrirem o caso, não transforme a dúvida técnica em pergunta: pare e diga, em linguagem simples, o que falta e que os mantenedores precisam olhar.
+
 ## Arquivos fora do fluxo de conteúdo
-Se o pedido exigir mudar um destes, explique que precisa dos mantenedores e pare: `.github/`, `vercel.json`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.tool-versions`, `astro.config.mjs`, `src/config.ts`, `src/content.config.ts`, `src/layouts/`, `src/lib/`, `src/pages/`, `tsconfig.json`, `.claude/`, `CLAUDE.md`, `testes/`, `testes-site/`. Se um teste falhar, corrija o conteúdo, nunca o teste.
+Estes arquivos são a parte técnica do site: `.github/`, `vercel.json`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.tool-versions`, `astro.config.mjs`, `src/config.ts`, `src/content.config.ts`, `src/layouts/`, `src/lib/`, `src/pages/`, `tsconfig.json`, `.claude/`, `CLAUDE.md`, `testes/`, `testes-site/`.
+- **Quem edita o conteúdo:** se o pedido exigir mudar um deles, não mude e pare. Explique sem citar nome de arquivo nem termo técnico, neste formato: "Isso mexe numa parte do site que só os mantenedores alteram, então não consigo fazer por aqui. O que dá para fazer: (alternativa dentro do conteúdo, se existir). Se precisar mesmo dessa mudança, peça aos mantenedores: (uma frase com o que pedir)." Se um teste falhar, corrija o conteúdo, nunca o teste.
+- **Mantenedores** (time `@impulsogov/portal-maintainers`): podem pedir mudança nesses arquivos. Não avise, não pare e não peça confirmação por isso. Trate a pessoa como mantenedora só quando ela disser que é e `gh api orgs/ImpulsoGov/teams/portal-maintainers/memberships/<login>` responder `active` (o login sai de `gh api user --jq .login`). Se o comando falhar, vale a regra de quem edita o conteúdo. A branch usa `tecnico/` ou `seguranca/` no lugar de `conteudo/`, e o PR espera a aprovação de outra pessoa do time. Teste só muda junto com a correção do que ele confere, nunca para fazer passar um conteúdo reprovado.
 Mudanças de layout (`src/components/`) e de identidade visual (`src/styles/`) podem ser pedidas por aqui, mas o PR espera a aprovação dos mantenedores: avise a pessoa disso antes de começar. Nelas, mantenha sempre:
 - um só título principal (`<h1>`) por página;
 - contraste de cor suficiente entre texto e fundo (WCAG AA): texto sobre azul, laranja ou verde usa `var(--cor-texto-sobre-cor)`; texto em azul sobre fundo claro usa `var(--cor-azul-texto)`. O teste `testes/contraste.test.mjs` confere as combinações;
