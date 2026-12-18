@@ -72,7 +72,7 @@ mensagem:
     foto: { arquivo: comum/portal-depoimento-ivanir, descricao: "Ivanir Araújo, resident of Itapiúna (CE)" } # TRADUÇÃO PROVISÓRIA (não está no Figma)
     citacao: "“The last time I had the exam was in 2012. If I hadn't received the message, I might never have gone again”"
     autor: { nome: "Ivanir Araújo,  ", descricao: "mother and resident of Itapiúna, Ceará" }
-    resumo: With an intense routine caring for her autistic daughter, she had gone more than 13 years without a cervical cancer screening. A reminder message led her to seek care. # TRADUÇÃO PROVISÓRIA (texto novo de 09/12)
+    resumo: With an intense routine, she had gone more than 13 years without a cervical cancer screening. A reminder message led her to seek care. # TRADUÇÃO PROVISÓRIA (texto novo de 09/12)
 
 # 4. Resultados à vista da gestão
 gestao:

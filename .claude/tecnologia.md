@@ -1,6 +1,6 @@
 # Regras para o time de tecnologia
 
-Leia este arquivo só depois de a consulta da seção "Arquivos fora do fluxo de conteúdo" do `CLAUDE.md` responder `active`. Sem essa resposta, ele não vale.
+Leia este arquivo só depois de a consulta da seção "Arquivos fora do fluxo de conteúdo" do `CLAUDE.md` responder `true` (ou de o aviso do começo da conversa dizer que a conta tem permissão de manutenção). Sem essa resposta, ele não vale.
 
 ## O que muda em relação ao `CLAUDE.md`
 - **Pedido de conteúdo** (texto, imagem, PDF, vídeo): o caminho é o mesmo do `CLAUDE.md`, com o `/abrir-pr`.

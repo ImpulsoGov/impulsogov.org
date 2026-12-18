@@ -30,7 +30,7 @@
       "Bash(gh run view:*)",
       "Bash(gh repo clone ImpulsoGov/impulsogov.org:*)",
       "Bash(gh api user --jq .login)",
-      "Bash(gh api orgs/ImpulsoGov/teams/portal-maintainers/memberships/:*)",
+      "Bash(gh api repos/ImpulsoGov/impulsogov.org --jq .permissions.maintain)",
       "Bash(pnpm --version)",
       "Edit(src/content/**)",
       "Edit(src/assets/**)",
@@ -72,6 +72,31 @@
       "Bash(git push origin HEAD:main)",
       "Bash(git push -u origin HEAD:main)",
       "Bash(gh pr update-branch --rebase:*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/papel.sh\" inicio",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/papel.sh\" trava",
+            "timeout": 30
+          }
+        ]
+      }
     ]
   }
 }

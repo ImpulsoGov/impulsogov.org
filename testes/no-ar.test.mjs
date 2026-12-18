@@ -64,4 +64,7 @@ test('o workflow do site no ar passa o endereço por variável de ambiente, nunc
   const comandos = [...yml.matchAll(/^\s+run: (\|\n(?:\s{10,}.*\n?)+|.*)$/gm)].map((m) => m[1]).join('\n');
   assert.ok(comandos.includes('conferir-no-ar.mjs "$URL_SITE"'));
   assert.doesNotMatch(comandos, /\$\{\{/, 'expressão ${{ }} dentro de run: vira parte do comando');
+  // Quem é avisado na issue de alerta fica nas configurações do repositório, não no arquivo.
+  assert.match(yml, /AVISAR: \$\{\{ vars\.TIME_DOS_ALERTAS \}\}/);
+  assert.ok(comandos.includes('Aviso para $AVISAR.'));
 });
