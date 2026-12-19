@@ -18,19 +18,30 @@ Guia para os mantenedores do repositório: dependências, proteção da `main`, 
 - **PR só de colaboradores:** a opção fica em Settings → General → Pull requests. Quem é de fora sugere por issue.
 - **Proteção da `main`** (ruleset "Proteção da main"):
   - só entra por PR, com 1 aprovação de code owner (`.github/CODEOWNERS`);
-  - os checks "Testes e build" e "TruffleHog" precisam estar verdes;
+  - os checks "Testes e build", "TruffleHog", "Testes de navegador" e "Revisão de dependências" precisam estar verdes;
+  - workflow de check obrigatório roda em todo PR, sem filtro `paths` no gatilho: check obrigatório que não roda deixa o PR esperando para sempre. Os dois últimos decidem num passo se o PR mexe no que eles conferem e, se não mexe, passam sem rodar (`testes/checks.test.mjs` confere);
   - commits na `main` precisam de assinatura verificada (o squash feito pelo GitHub já sai assinado);
   - força e exclusão da branch são bloqueadas.
 - **Não desligue a proteção da `main`** para passar um PR. Toda mudança em `.github/`, `vercel.json`, `ferramentas/` e `src/lib/` deve ter revisão de outra pessoa. Se for inevitável, restaure a configuração exata logo depois e registre no PR.
 - **Valores oficiais** (`src/lib/oficial.ts`): chave e nome do recebedor do Pix, número do WhatsApp, domínio dos e-mails e lista de sites para onde o conteúdo pode apontar. O build e os testes reprovam conteúdo que fuja deles. Mudar a conta do Pix ou apontar para um site novo é uma mudança neste arquivo, com revisão.
 - **Quem edita o conteúdo** entra como colaborador externo, com permissão Write só neste repositório: `gh api -X PUT repos/ImpulsoGov/impulsogov.org/collaborators/<usuario> -f permission=push`.
-- **Fluxo do Claude para conteúdo:** `CLAUDE.md` (edição de conteúdo), `.claude/rules/layout.md` (desenho das páginas), `.claude/tecnologia.md` (mudanças técnicas, lido só para quem está no time `portal-maintainers`), `.claude/commands/` e as permissões em `.claude/settings.json`. Nesse fluxo ficam bloqueados:
+- **Fluxo do Claude para conteúdo:** `CLAUDE.md` (edição de conteúdo), `.claude/rules/layout.md` (desenho das páginas), `.claude/tecnologia.md` (mudanças técnicas, lido só para quem tem permissão de manutenção no repositório, Maintain ou Admin), `.claude/commands/` e as permissões em `.claude/settings.json`. Nesse fluxo ficam bloqueados:
   - push na `main`, force push, rebase, merge e aprovação de PR;
   - `npm` e `npx` (o projeto usa só o pnpm).
 
   Esses bloqueios de comando valem para qualquer pessoa que abra o Claude na pasta do repositório, também para o time de tecnologia.
 
-  Adicionar, atualizar ou remover biblioteca (`pnpm add`, `pnpm update`, `pnpm remove`) não é bloqueado: o Claude Code pede a confirmação da pessoa antes de cada comando (lista `ask`). Só o time de tecnologia pede isso ao Claude, porque `package.json` e `pnpm-lock.yaml` são arquivos técnicos. As travas de instalação do `pnpm-workspace.yaml` continuam valendo. A edição de arquivos técnicos não é bloqueada em `.claude/settings.json`: para quem não está no time `portal-maintainers`, o `CLAUDE.md` manda o Claude não mexer neles; e todo PR com arquivo técnico espera a aprovação do time (CODEOWNERS e proteção da `main`), seja quem for que o abriu.
+  Adicionar, atualizar ou remover biblioteca (`pnpm add`, `pnpm update`, `pnpm remove`) não é bloqueado: o Claude Code pede a confirmação da pessoa antes de cada comando (lista `ask`). Só o time de tecnologia pede isso ao Claude, porque `package.json` e `pnpm-lock.yaml` são arquivos técnicos. As travas de instalação do `pnpm-workspace.yaml` continuam valendo.
+
+  **Quem é do time de tecnologia:** o Claude não pergunta nem confia no que a pessoa diz. Ele consulta o GitHub: a conta conectada tem permissão de manutenção neste repositório (Maintain ou Admin)? O comando é `gh api repos/ImpulsoGov/impulsogov.org --jq .permissions.maintain`. Para dar ou tirar esse papel, mude a permissão da pessoa no repositório; nenhum arquivo muda.
+
+  O script `.claude/hooks/papel.sh` faz essa consulta sozinho, chamado pelos ganchos (`hooks`) de `.claude/settings.json`:
+  - **no começo da sessão**, escreve o resultado para o Claude ler;
+  - **antes de o Claude editar um arquivo técnico** (a lista é a da seção "Arquivos fora do fluxo de conteúdo" do `CLAUDE.md`) **ou rodar `pnpm add`, `pnpm update` ou `pnpm remove`**, consulta de novo. Sem a permissão, a ação é barrada e o Claude recebe o motivo. Com a permissão, segue o caminho normal (a confirmação da lista `ask` continua aparecendo).
+
+  Sem resposta do GitHub (sem login no `gh`, sem rede), vale o fluxo de conteúdo. O script usa só o shell e o `gh`, porque quem edita o conteúdo não tem Node instalado. Os testes ficam em `testes/papel.test.mjs` e conferem também que a lista do script é igual à do `CLAUDE.md`.
+
+  Limite: a trava enxerga as ferramentas de edição do Claude e os comandos de biblioteca. Ela não reconhece um comando de shell qualquer que escreva num arquivo técnico; esses comandos não estão na lista `allow`, então o Claude Code pede a confirmação da pessoa. A barreira de verdade é o GitHub: todo PR com arquivo técnico espera a aprovação do time (CODEOWNERS e proteção da `main`), seja quem for que o abriu.
 
 ## Merge automático
 
@@ -54,6 +65,7 @@ Detalhes:
 
 - **Projeto:** ligado a este repositório. Cada PR ganha uma prévia aberta, sem login, com `noindex`; cada merge na `main` publica em produção.
 - **Build:** framework Astro, saída `dist` (`vercel.json`). O comando roda os testes rápidos, gera o site e roda os testes do site gerado: se um teste falhar, a Vercel não publica e a versão anterior continua no ar. O `vercel.json` também guarda os redirecionamentos dos endereços do site antigo e os cabeçalhos de segurança.
+- **Alerta de publicação que falhou** (`.github/workflows/publicacao.yml`, `ferramentas/avaliar-publicacao.mjs`): a Vercel deixa o resultado de cada publicação num status do commit. Quando a publicação do commit da ponta da `main` falha, o workflow abre a issue "Publicação do site falhou", com o commit, o link do registro do build na Vercel e a menção a quem estiver na variável do repositório `TIME_DOS_ALERTAS` (Settings → Secrets and variables → Actions → Variables, no formato `@organizacao/time`). Sem a variável, a issue abre sem menção. Outra falha com a issue aberta entra como comentário; quando a `main` volta a ser publicada, a issue fecha sozinha. Cobre os merges automáticos de conteúdo, que não disparam o CI na `main`. O gatilho roda a cada aviso de qualquer commit, também os das prévias: essas execuções aparecem como "skipped" no Actions.
 - **Domínio:** `src/config.ts` (`URL_DO_SITE`). Ele é usado no sitemap, no canonical, no hreflang e nos links de compartilhamento.
 - **Telemetria (Mixpanel):** variável `PUBLIC_MIXPANEL_TOKEN`, só no ambiente Production. Sem ela, o site funciona igual e não envia nada. Passo a passo e decisão de privacidade em [telemetria](telemetria.md).
 - **Página de erro em inglês:** a Vercel só usa sozinha a `404.html` da raiz, que é em português. A rota de `/en/` no `vercel.json` (`routes`) entrega `/en/404/` com status 404 nos endereços `/en/...` que não são página do site. A expressão da rota lista as páginas (`PAGINAS`): página nova precisa entrar nela, e `testes/vercel.test.mjs` reprova se faltar. A rota não usa `handle: filesystem`: com ele, a Vercel deixa de aplicar os cabeçalhos de segurança (`headers`) às páginas que existem. Como a rota encerra a resposta, ela repete os cabeçalhos de segurança.
@@ -65,9 +77,21 @@ Detalhes:
 `.github/workflows/site-no-ar.yml` e `ferramentas/conferir-no-ar.mjs` acessam o site publicado a cada 30 minutos (e sob demanda, em Actions → Site no ar → Run workflow). Os testes do repositório olham o site gerado (`dist/`); cabeçalhos, redirecionamentos e status só existem depois de publicado.
 
 - **O que confere:** todas as páginas nos dois idiomas (status 200, idioma, Content-Security-Policy e cabeçalhos de segurança), as duas páginas de erro (status e idioma), cada redirecionamento de endereço fixo do `vercel.json`, `robots.txt`, sitemap, `llms.txt`, `security.txt`, um PDF e a regra de indexação (o domínio oficial sem `noindex`; qualquer outro endereço com).
-- **Quando falha:** abre a issue "Site no ar: conferência falhou" com a lista do que falhou, e o GitHub avisa por e-mail quem acompanha o repositório. Enquanto o problema continua, a mesma issue é atualizada; quando a conferência volta a passar, a issue é fechada sozinha. Erro passageiro do servidor é tentado três vezes antes de contar como falha.
+- **Quando falha:** abre a issue "Site no ar: conferência falhou" com a lista do que falhou e a menção a quem estiver na variável do repositório `TIME_DOS_ALERTAS` (Settings → Secrets and variables → Actions → Variables, no formato `@organizacao/time`), que é avisado uma vez, na criação da issue. Sem a variável, a issue abre sem menção. Enquanto o problema continua, a mesma issue é atualizada; quando a conferência volta a passar, a issue é fechada sozinha. Erro passageiro do servidor é tentado três vezes antes de contar como falha.
 - **Endereço conferido:** variável do repositório `URL_SITE_NO_AR` (Settings → Secrets and variables → Actions → Variables). Sem ela, vale o endereço da Vercel. **Depois da troca do domínio, crie a variável com `https://www.impulsogov.org`.**
 - **Limites:** o agendador do GitHub pode atrasar alguns minutos e desliga workflows agendados depois de 60 dias sem nenhum commit no repositório (o GitHub avisa por e-mail antes; basta reativar em Actions). A conferência diz se o site responde certo, não mede velocidade.
+
+## Alertas no Sentry
+
+Os alertas "Site no ar: conferência falhou" e "Publicação do site falhou" também vão para o Sentry, além da issue: passo "Avisar no Sentry" dos dois workflows, que chama `ferramentas/avisar-sentry.mjs`.
+
+- **Como ligar:** crie o secret do repositório `SENTRY_DSN` (Settings → Secrets and variables → Actions → Secrets) com o DSN do projeto no Sentry. Sem o secret, nada é enviado.
+- **O que vai:** o título do alerta, o texto do alerta (a lista do que falhou), o link da execução e o commit. O envio sai do GitHub Actions, não do navegador: nenhum dado de quem visita o site.
+- **Agrupamento:** cada alerta tem uma origem fixa (`site-no-ar` ou `publicacao`), e as ocorrências da mesma origem caem no mesmo problema no Sentry. Enquanto o site segue com falha, cada conferência soma uma ocorrência a esse problema. Quando tudo volta ao normal, a issue do GitHub fecha sozinha; no Sentry, o problema é resolvido à mão ou pela resolução automática do projeto.
+- **Se o envio falhar,** a execução mostra um aviso e segue: a issue do GitHub continua sendo o registro do alerta.
+- **O DSN** é só um endereço de envio, não dá acesso de leitura ao Sentry. Fica em secret para ninguém de fora mandar alerta falso. O token de autenticação do Sentry não é usado aqui.
+- **O site não carrega o Sentry.** Pôr o Sentry no navegador de quem visita mudaria a decisão de privacidade descrita em [telemetria](telemetria.md).
+- **Testes:** `testes/sentry.test.mjs`.
 
 ## Voltar atrás uma publicação
 
@@ -97,7 +121,7 @@ Tudo o que está em `public/` vai para o repositório e fica no histórico do Gi
   - A medição é feita num servidor do GitHub, não na Vercel: a nota de desempenho serve para comparar um PR com a `main`, não como a nota da produção.
 - **Testes de navegador** (`.github/workflows/navegador.yml`, `testes-navegador/`, `playwright.config.mjs`): o Playwright abre o site gerado (`dist/`) no Chromium, numa tela de computador (1440px) e numa de celular.
   - O que confere: acessibilidade com o axe (WCAG 2.2 A e AA e boas práticas) em todas as páginas nos dois idiomas, também com o menu aberto; página sem erro de script, sem bloqueio da Content-Security-Policy, sem pedido a outro site antes de um clique e sem rolagem lateral; menu do celular, submenus, troca de idioma, link "pular para o conteúdo", escala da página entre 1200px e 1728px, botão do Pix, pausa das animações, carrossel de depoimentos e vídeo do YouTube.
-  - Roda em PR que mexe no código do site, toda quarta na `main` e sob demanda. Não é check obrigatório. Quando falha, o artefato `testes-de-navegador` traz o passo a passo e a tela de cada teste que falhou.
+  - É check obrigatório. Os testes rodam em PR que mexe no código do site, toda quarta na `main` e sob demanda; nos outros PRs o check passa em segundos, sem rodar. Quando falha, o artefato `testes-de-navegador` traz o passo a passo e a tela de cada teste que falhou.
   - Na máquina: `pnpm run build` e `pnpm run test:navegador`. Com `CANAL_NAVEGADOR=chrome` (ou `msedge`) usa o navegador instalado, sem baixar o do Playwright (`pnpm exec playwright install chromium`). Com `URL_BASE=https://...` testa um site já publicado, como a prévia da Vercel.
   - Limites: só o Chromium (Firefox e Safari não são testados) e sem comparação de imagem da tela. A lista de páginas vem de `src/lib/idiomas.ts`: página nova entra sozinha.
 - **Título do PR** (`titulo-pr.yml`, `ferramentas/conferir-titulo.mjs`): no squash, o título vira a mensagem do commit na `main`. Formatos aceitos: `tipo: descrição` (Conventional Commits) e `Página: o que mudou` (conteúdo). Não é check obrigatório; para passar a bloquear, inclua "Título do PR" nos checks do ruleset.

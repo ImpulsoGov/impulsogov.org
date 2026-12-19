@@ -1,10 +1,12 @@
 # Barra PR que acrescenta biblioteca com vulnerabilidade conhecida (gravidade alta ou crítica).
+# É check obrigatório da main. Por isso roda em todo PR: check obrigatório que não roda deixa o PR esperando para sempre.
+# PR que não mexe em dependências nem em workflows passa em segundos, sem fazer a revisão.
 name: Revisão de dependências
 
 on:
+  # Sem filtro de paths aqui: quem decide se a revisão roda é o passo "O PR mexe em dependências?".
   pull_request:
     branches: [main]
-    paths: [package.json, pnpm-lock.yaml, pnpm-workspace.yaml, '.github/workflows/**']
 
 permissions:
   contents: read
@@ -18,7 +20,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # 2 commits: o commit de merge do PR e a main, para listar o que o PR muda.
+          fetch-depth: 2
+
+      # Na dúvida (commit que não é o de merge do PR), a revisão roda.
+      - name: O PR mexe em dependências?
+        id: mudou
+        shell: bash
+        env:
+          DEPENDENCIAS: '^((package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$|\.github/workflows/)'
+        run: |
+          rodar=true
+          if git rev-parse --verify --quiet HEAD^2 > /dev/null; then
+            # --no-renames: arquivo renomeado aparece com o nome antigo e com o novo.
+            arquivos=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            if ! grep -qE "$DEPENDENCIAS" <<< "$arquivos"; then rodar=false; fi
+          fi
+          echo "rodar=$rodar" >> "$GITHUB_OUTPUT"
+          if [ "$rodar" = false ]; then echo "Este PR não mexe em dependências nem em workflows: a revisão não precisou rodar." >> "$GITHUB_STEP_SUMMARY"; fi
 
       - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        if: steps.mudou.outputs.rodar == 'true'
         with:
           fail-on-severity: high

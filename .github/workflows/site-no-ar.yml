@@ -58,14 +58,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RESULTADO: ${{ steps.conferencia.outcome }}
+          # Quem recebe a menção na issue de alerta: variável do repositório. Sem ela, a issue abre sem menção.
+          AVISAR: ${{ vars.TIME_DOS_ALERTAS }}
         run: |
           titulo="Site no ar: conferência falhou"
           numero=$(gh issue list --state open --search "in:title \"$titulo\"" --json number --jq '.[0].number // empty')
           execucao="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           if [ "$RESULTADO" = "failure" ]; then
-            { echo "A conferência automática do site no ar encontrou problemas:"; echo; echo '```'; cat relatorio.txt 2>/dev/null || echo "(sem relatório: o script não chegou a rodar)"; echo '```'; echo; echo "Última execução: $execucao"; echo; echo "Como voltar atrás uma publicação: docs/manutencao.md."; } > corpo.md
+            { echo "A conferência automática do site no ar encontrou problemas:"; echo; echo '```'; cat relatorio.txt 2>/dev/null || echo "(sem relatório: o script não chegou a rodar)"; echo '```'; echo; echo "Última execução: $execucao"; echo; echo "Como voltar atrás uma publicação: docs/manutencao.md."; if [ -n "$AVISAR" ]; then echo; echo "Aviso para $AVISAR."; fi; } > corpo.md
             # Uma issue só: as execuções seguintes atualizam o texto, sem um comentário novo a cada 30 minutos.
+            # A menção avisa o time uma vez, quando a issue é criada.
             if [ -n "$numero" ]; then gh issue edit "$numero" --body-file corpo.md; else gh issue create --title "$titulo" --body-file corpo.md; fi
           elif [ -n "$numero" ]; then
             gh issue close "$numero" --comment "A conferência voltou a passar: $execucao"
           fi
+
+      # O time acompanha os alertas no Sentry. Sem o secret SENTRY_DSN, o passo não envia nada.
+      - name: Avisar no Sentry
+        if: always() && steps.conferencia.outcome == 'failure'
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        # Em bloco (|): o título tem ": ", que numa linha só quebraria o YAML e desligaria o workflow inteiro.
+        run: |
+          node ferramentas/avisar-sentry.mjs site-no-ar "Site no ar: conferência falhou" relatorio.txt

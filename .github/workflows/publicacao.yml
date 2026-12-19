@@ -1,0 +1,77 @@
+# Alerta de publicação que falhou. A Vercel avisa o resultado de cada publicação por um status no commit.
+# Quando a publicação do commit da ponta da main falha, este workflow abre a issue "Publicação do site falhou",
+# com menção ao time; quando a main volta a ser publicada, fecha a issue.
+# As regras estão em ferramentas/avaliar-publicacao.mjs, com testes em testes/publicacao.test.mjs.
+#
+# O gatilho "status" dispara a cada aviso em qualquer commit (também os das prévias de PR): a maioria das
+# execuções aparece como "skipped" na lista do Actions e não gasta minutos.
+name: Publicação
+
+on:
+  status:
+
+permissions:
+  contents: read
+
+jobs:
+  avisar:
+    name: Avisar se a publicação falhou
+    if: github.event.context == 'Vercel' && github.event.state != 'pending'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    # Um aviso por vez: abrir e fechar a mesma issue ao mesmo tempo deixaria o alerta no estado errado.
+    concurrency:
+      group: publicacao
+      cancel-in-progress: false
+    steps:
+      # Sempre o código da main: o gatilho "status" não roda código de PR.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ferramentas
+            .tool-versions
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .tool-versions
+
+      # Os dados do aviso (texto, endereço) são lidos do arquivo do evento pelo script, nunca dentro do comando.
+      - name: Decidir
+        id: decisao
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          # Quem recebe a menção na issue de alerta: variável do repositório. Sem ela, a issue abre sem menção.
+          AVISAR: ${{ vars.TIME_DOS_ALERTAS }}
+        run: |
+          SHA_DA_MAIN=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          export SHA_DA_MAIN
+          node ferramentas/avaliar-publicacao.mjs
+
+      - name: Abrir, comentar ou fechar a issue
+        if: steps.decisao.outputs.acao != 'nada'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ACAO: ${{ steps.decisao.outputs.acao }}
+        run: |
+          titulo="Publicação do site falhou"
+          numero=$(gh issue list --state open --search "in:title \"$titulo\"" --json number --jq '.[0].number // empty')
+          if [ "$ACAO" = "abrir" ]; then
+            # Cada falha é de um commit diferente: com a issue já aberta, a nova falha entra como comentário.
+            if [ -n "$numero" ]; then gh issue comment "$numero" --body-file corpo.md; else gh issue create --title "$titulo" --body-file corpo.md; fi
+          elif [ "$ACAO" = "fechar" ] && [ -n "$numero" ]; then
+            gh issue close "$numero" --comment "$(cat corpo.md)"
+          fi
+
+      # O time acompanha os alertas no Sentry. Sem o secret SENTRY_DSN, o passo não envia nada.
+      - name: Avisar no Sentry
+        if: always() && steps.decisao.outputs.acao == 'abrir'
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: node ferramentas/avisar-sentry.mjs publicacao "Publicação do site falhou" corpo.md
