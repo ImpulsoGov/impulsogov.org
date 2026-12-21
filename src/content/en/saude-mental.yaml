@@ -32,7 +32,7 @@ video:
   texto: We strengthen the conditions for mental health support to reach more people, with greater quality.
   capa: { arquivo: comum/saude-video-capa, descricao: Watch the video about Mental Health } # TRADUÇÃO PROVISÓRIA (não está no Figma)
   # Endereço do vídeo (ex.: https://www.youtube.com/watch?v=...). Vazio = pendente.
-  link: https://youtu.be/xrfjFKeis2w
+  link: https://youtu.be/QsvmWhbgzNg
   nota_pendente: The video link is missing # TRADUÇÃO PROVISÓRIA (não está no Figma)
 
 # 3. Como funciona
