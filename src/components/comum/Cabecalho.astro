@@ -155,7 +155,7 @@ const langProduto = (texto: string) => (nomesPt && [nomesPt.portal, nomesPt.saud
   .menu ul { display: flex; align-items: center; gap: 26px; }
   /* li em flex: links e botões (Soluções, idioma) ficam na mesma linha, sem depender da altura da linha do texto ao redor */
   @media (min-width: 1200px) { .menu li { display: flex; align-items: center; } }
-  .menu a, .menu button { font: var(--peso-medio) var(--tamanho-menu)/1.2 var(--fonte); color: var(--cor-azul-escuro); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
+  .menu a, .menu button { font: var(--peso-normal) var(--tamanho-menu)/1.2 var(--fonte); color: var(--cor-azul-escuro); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
   .menu a:hover, .menu a[aria-current='page'], .menu button:hover, .menu button.atual { text-decoration: underline; text-underline-offset: 3px; }
   .menu__principal { position: absolute; left: 616px; top: 50%; transform: translateY(-50%); }
   /* Figma (Menu_nav, Frame 2): "Contato" em x = 1396, idioma em x = 1512 e a seta em x = 1627, nos dois idiomas */
@@ -197,7 +197,7 @@ const langProduto = (texto: string) => (nomesPt && [nomesPt.portal, nomesPt.saud
     .menu a, .menu button, .submenu__titulo { display: block; padding: 14px 0; font-size: var(--tamanho-menu-celular); }
     /* "Soluções" vira título: o botão de abrir/fechar só existe no computador */
     .submenu:not(.idioma) > button { display: none; }
-    .submenu__titulo { font: var(--peso-medio) var(--tamanho-menu-celular)/1.2 var(--fonte); color: var(--cor-azul-escuro); }
+    .submenu__titulo { font: var(--peso-normal) var(--tamanho-menu-celular)/1.2 var(--fonte); color: var(--cor-azul-escuro); }
     .submenu__titulo.atual { text-decoration: underline; text-underline-offset: 3px; }
     .submenu__lista a { padding: 11px 0; }
     /* seta do idioma na mesma linha do texto */
