@@ -52,6 +52,7 @@
   --cor-linha-conectora: rgba(17, 67, 85, 0.5); /* linha tracejada que liga as seções aos "Casos de sucesso" */
   /* Home + Portal Impulso: quadrado branco do ícone "Portal Impulso" (Figma 364:4285) */
   --cor-borda-icone-portal: #eeeef0;
+  --cor-linha-cabecalho: #c4c4cc;  /* linha cinza-média embaixo do menu */
   --canto-icone-portal: 13.5px;
 
   /* ---------- Fonte ---------- */
