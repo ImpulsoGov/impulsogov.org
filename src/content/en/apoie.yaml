@@ -19,7 +19,7 @@ hero:
   texto: Lídia had no symptoms. A message reminded her of her cervical screening, and the diagnosis came in time. See what your donation makes possible.
   video_capa: { arquivo: comum/apoie-hero-lidia, descricao: Watch the video with Lídia's story } # TRADUÇÃO PROVISÓRIA (não está no Figma)
   # Endereço do vídeo da Lídia (ex.: https://www.youtube.com/watch?v=...). Vazio = pendente.
-  video_link: https://youtu.be/MqifuDyQZ4E
+  video_link: https://youtu.be/3PSN2ndYpK8
   nota_pendente: Lídia's video link is missing # TRADUÇÃO PROVISÓRIA (não está no Figma)
 
 # 2. Números
