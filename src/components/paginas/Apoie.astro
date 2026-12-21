@@ -285,6 +285,10 @@ const tamanhoLogo = (arquivo: string) => LOGOS[arquivo.split('/').pop()!.replace
   .carrossel { margin-top: 50px; }
   .carrossel__trilho { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: 60px; scroll-padding-inline: 60px; scrollbar-width: none; }
   .carrossel__trilho::-webkit-scrollbar { display: none; }
+  /* Telas maiores que o Figma: o 1º cartão começa alinhado à coluna de conteúdo centrada, não na borda da tela */
+  @media (min-width: 1729px) {
+    .carrossel__trilho { padding-inline: calc(60px + (100% - var(--largura-maxima)) / 2); scroll-padding-inline: calc(60px + (100% - var(--largura-maxima)) / 2); }
+  }
   .carrossel__trilho:focus-visible { outline-offset: -6px; box-shadow: inset 0 0 0 6px var(--cor-foco-interno); } /* anel por dentro: faixa branca encostada no contorno */
   .carrossel__item { flex: 0 0 592px; max-width: 86vw; scroll-snap-align: start; background: var(--cor-cinza); border-radius: var(--canto-cartao-grande); padding: 65px 53px 40px 60px; height: 543px; display: flex; }
   .carrossel__item:first-child { padding-right: 66px; } /* texto do 1º card com 466px no Figma */
