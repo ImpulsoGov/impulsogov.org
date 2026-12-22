@@ -64,11 +64,11 @@ rodape:
     - titulo: Contato
       id: contato
       itens:
-        - { texto: Fale conosco, link: "mailto:contato@impulsogov.org" }
-        - { texto: Ouvidoria, link: "mailto:ouvidoria@impulsogov.org" }
-        - { texto: Financiadores e parceiros, link: "mailto:contato@impulsogov.org" }
+        - { texto: "Fale conosco: contato@impulsogov.org", link: "mailto:contato@impulsogov.org" }
+        - { texto: "Ouvidoria: ouvidoria@impulsogov.org", link: "mailto:ouvidoria@impulsogov.org" }
+        - { texto: "Financiadores e parceiros: contato@impulsogov.org", link: "mailto:contato@impulsogov.org" }
         - { texto: Gestores de saúde, link: "https://api.whatsapp.com/send/?phone=5511930949506&text=Ol%C3%A1%21+Vim+pelo+site+da+ImpulsoGov+e+quero+saber+mais+sobre+a+parceria&type=phone_number&app_absent=0" }
-        - { texto: Assessoria de imprensa, link: "mailto:imprensa@impulsogov.org" }
+        - { texto: "Assessoria de imprensa: imprensa@impulsogov.org", link: "mailto:imprensa@impulsogov.org" }
   redes_titulo: Acompanhe nosso trabalho
   redes:
     - { nome: YouTube, icone: youtube, link: "https://www.youtube.com/@impulsogov" }
