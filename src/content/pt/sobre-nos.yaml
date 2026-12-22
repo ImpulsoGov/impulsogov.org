@@ -17,7 +17,7 @@ hero:
   botoes:
     - { texto: Veja as vagas abertas →, link: "#vagas" }
     - { texto: Conheça nosso time →, link: "#time" }
-  imagem: { arquivo: comum/sobre-hero, descricao: "Profissional de saúde e uma senhora abraçadas, sentadas lado a lado" } # descrição provisória
+  imagem: { arquivo: comum/sobre-hero, descricao: "Mulher e menina abraçadas, sorrindo" } # descrição provisória
 
 # 2. Nossa história (linha do tempo, em ordem de ano)
 historia:
