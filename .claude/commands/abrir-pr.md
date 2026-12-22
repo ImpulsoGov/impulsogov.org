@@ -5,7 +5,7 @@ description: Envia a alteração já aprovada na conversa, abre o Pull Request c
 Use este comando só depois de a pessoa ter confirmado, na conversa, como a mudança vai ficar (passo 3 do `CLAUDE.md`). Explique cada etapa em linguagem simples, sem jargão. A pessoa não confere nada em `localhost` e não precisa ter Node nem pnpm: os testes rodam no GitHub. O que ela recebe no fim é o link de prévia.
 
 1. **Confira o destino.** `git remote get-url origin` precisa apontar para `ImpulsoGov/impulsogov.org`. Se não apontar, **pare** e siga o passo 0 do `CLAUDE.md`: nada pode ser enviado desta pasta.
-2. **Confira a branch.** Rode `git branch --show-current`. Se for `main`, crie antes uma branch `conteudo/<resumo-curto>` com `git switch -c` (as alterações ainda não commitadas vão junto).
+2. **Confira a branch.** Rode `git branch --show-current`. Se for `main`, crie antes uma branch `conteudo/<resumo-curto>` (ou `layout/<resumo-curto>`, se a alteração mexe em `src/components/` ou `src/styles/`) com `git switch -c` (as alterações ainda não commitadas vão junto).
 3. **Confira os arquivos.** Rode `git status` e `git diff --stat`. Só podem ter mudado os arquivos da alteração confirmada. Se aparecer algum arquivo da lista "Arquivos fora do fluxo de conteúdo" do `CLAUDE.md`, pare e avise.
 4. **Commit.** `git add` só nos arquivos da alteração (nunca `git add -A` às cegas). Mensagem curta em português, no formato `Página: o que mudou`, que descreva o que mudou para quem lê o site (ex.: `Sobre nós: fotos de 3 pessoas novas do time`).
 5. **Envie:** `git push -u origin HEAD`.
