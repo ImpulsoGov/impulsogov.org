@@ -67,10 +67,10 @@ rodape:
       id: contato
       itens:
         - { texto: "Contact us: contato@impulsogov.org", link: "mailto:contato@impulsogov.org" }
-        - { texto: "Ombudsman: ouvidoria@impulsogov.org", link: "mailto:ouvidoria@impulsogov.org" }
-        - { texto: "Funders and partners: contato@impulsogov.org", link: "mailto:contato@impulsogov.org" }
+        - { texto: Ombudsman, link: "mailto:ouvidoria@impulsogov.org" }
+        - { texto: Funders and partners, link: "mailto:contato@impulsogov.org" }
         - { texto: Public health managers, link: "https://api.whatsapp.com/send/?phone=5511930949506&text=Hi%21+I+found+ImpulsoGov+through+the+website+and+would+like+to+learn+more+about+partnering+with+you.&type=phone_number&app_absent=0" }
-        - { texto: "Press office: imprensa@impulsogov.org", link: "mailto:imprensa@impulsogov.org" }
+        - { texto: Press office, link: "mailto:imprensa@impulsogov.org" }
   redes_titulo: Follow our work
   redes:
     - { nome: YouTube, icone: youtube, link: "https://www.youtube.com/@impulsogov" }
