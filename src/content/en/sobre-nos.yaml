@@ -116,7 +116,6 @@ time:
     - { nome: "Alexsandro Santos", cargo: "Data Engineering", foto: comum/time/alexsandro-santos }
     - { nome: "Ana Paula Sales", cargo: "Communications", foto: comum/time/ana-paula-sales }
     - { nome: "Ari Cunha", cargo: "Software Engineering", foto: comum/time/ari-cunha }
-    - { nome: "Beatriz Patrício", cargo: "Operations", foto: comum/time/beatriz-patricio }
     - { nome: "Bruna Quintino", cargo: "Internal Management", foto: comum/time/bruna-quintino }
     - { nome: "Carol Braga", cargo: "Operations", foto: comum/time/carol-braga }
     - { nome: "Danilo Lopes", cargo: "Software Engineering", foto: comum/time/danilo-lopes }
