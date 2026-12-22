@@ -1,5 +1,7 @@
 /* Merge automático de PRs de conteúdo: decide, PR por PR, se ele pode entrar sem revisão humana.
  *
+ * Também põe o rótulo "layout" nos PRs que mexem em componentes ou estilos (e tira quando deixam de mexer).
+ *
  * Quem chama: .github/workflows/merge-automatico.yml, sempre a partir da main (nunca roda código do PR).
  * A decisão (função avaliar) é pura e tem testes em testes/merge.test.mjs.
  * As regras, em português, estão em docs/manutencao.md ("Merge automático"). */
@@ -16,6 +18,13 @@ export const PERMITIDOS = {
   'public/documentos/': ['.pdf'],
   'public/animacoes/': ['.mp4', '.webm'],
 };
+
+/** Rótulo dos PRs que mexem no desenho das páginas ou na identidade visual. */
+export const ROTULO_LAYOUT = 'layout';
+const PASTAS_LAYOUT = ['src/components/', 'src/styles/'];
+
+/** O PR mexe em layout? Vale para qualquer autor(a) e qualquer nome de branch. */
+export const mexeEmLayout = (arquivos) => arquivos.some((a) => PASTAS_LAYOUT.some((p) => a.startsWith(p)));
 
 /** O robô do GitHub Actions, que aprova e liga o merge. */
 export const ROBO = 'github-actions[bot]';
@@ -100,16 +109,36 @@ function principal() {
   if (!repo || autoras.length === 0) throw new Error('Faltam as variáveis GH_REPO e AUTORAS.');
   const linhas = [];
   for (const pr of api(`repos/${repo}/pulls?state=open&base=main`)) {
-    const estado = JSON.parse(gh('pr', 'view', String(pr.number), '--json', 'autoMergeRequest,reviews,headRefOid'));
+    const estado = JSON.parse(gh('pr', 'view', String(pr.number), '--json', 'autoMergeRequest,reviews,headRefOid,labels'));
     const ligadoPeloRobo = estado.autoMergeRequest?.enabledBy?.login === ROBO.replace('[bot]', '') || estado.autoMergeRequest?.enabledBy?.login === ROBO;
     const aprovadoNesteCommit = estado.reviews.some(
       (r) => r.state === 'APPROVED' && r.author?.login === ROBO.replace('[bot]', '') && r.commit?.oid === estado.headRefOid,
     );
     let motivo;
+    let dados = null;
     try {
-      motivo = avaliar(dadosDoPr(repo, pr), autoras);
+      dados = dadosDoPr(repo, pr);
+      motivo = avaliar(dados, autoras);
     } catch (erro) {
       motivo = `não foi possível conferir (${erro.message.split('\n')[0]})`;
+    }
+    // O rótulo acompanha os arquivos: entra quando o PR passa a mexer em layout e sai quando deixa de mexer.
+    // Falha no rótulo não muda a decisão do merge.
+    let rotulo = '';
+    if (dados) {
+      const temRotulo = estado.labels.some((l) => l.name === ROTULO_LAYOUT);
+      const layout = mexeEmLayout(dados.arquivos);
+      try {
+        if (layout && !temRotulo) {
+          gh('api', '--method', 'POST', `repos/${repo}/issues/${pr.number}/labels`, '-f', `labels[]=${ROTULO_LAYOUT}`);
+          rotulo = ' Rótulo "layout" adicionado.';
+        } else if (!layout && temRotulo) {
+          gh('api', '--method', 'DELETE', `repos/${repo}/issues/${pr.number}/labels/${ROTULO_LAYOUT}`);
+          rotulo = ' Rótulo "layout" removido.';
+        }
+      } catch (erro) {
+        rotulo = ` Não foi possível mexer no rótulo "layout" (${erro.message.split('\n')[0]}).`;
+      }
     }
     if (motivo === '') {
       if (!aprovadoNesteCommit) {
@@ -117,11 +146,11 @@ function principal() {
           'Aprovado automaticamente: PR só com conteúdo, imagens, PDFs ou vídeos. O merge acontece quando os testes passarem.');
       }
       if (!estado.autoMergeRequest) gh('pr', 'merge', String(pr.number), '--auto', '--squash');
-      linhas.push(`- #${pr.number}: aprovado; entra quando os testes passarem.`);
+      linhas.push(`- #${pr.number}: aprovado; entra quando os testes passarem.${rotulo}`);
     } else {
       // Só desliga o que o próprio robô ligou: merge automático ligado por uma pessoa não é assunto deste script.
       if (ligadoPeloRobo) gh('pr', 'merge', String(pr.number), '--disable-auto');
-      linhas.push(`- #${pr.number}: sem merge automático (${motivo}).`);
+      linhas.push(`- #${pr.number}: sem merge automático (${motivo}).${rotulo}`);
     }
   }
   const resumo = linhas.length ? linhas.join('\n') : 'Nenhum PR aberto para a main.';

@@ -56,6 +56,7 @@ Detalhes:
 
 - **Lista de merge automático:** variável do repositório `AUTORAS_MERGE_AUTOMATICO` (Settings → Secrets and variables → Actions → Variables), com logins separados por espaço. Vazia, o workflow falha e nenhum PR entra sozinho.
 - **Componentes e estilos** (`src/components/`, `src/styles/`) **não** entram sozinhos: têm código que roda no build e no navegador.
+- **Rótulo "layout":** o mesmo workflow põe o rótulo `layout` em todo PR aberto que mexe em `src/components/` ou `src/styles/`, de qualquer pessoa e com qualquer nome de branch, e tira o rótulo se o PR deixar de mexer nesses arquivos. Na lista de PRs, ele separa as mudanças de desenho das de conteúdo. O rótulo é só um aviso: quem barra o merge é o `CODEOWNERS`.
 - **Quando roda:** depois de cada execução do CI e da varredura de segredos, a cada 15 minutos e sob demanda. Não usa `pull_request_target`, que o GitHub bloqueia em repositórios públicos por padrão.
 - **Testes:** as regras estão em `testes/merge.test.mjs`. No `CODEOWNERS`, só os tipos de arquivo aceitos em cada pasta liberada ficam sem dono (um padrão por extensão, em minúsculas); qualquer outro arquivo nessas pastas espera os mantenedores. O teste reprova se as duas listas divergirem.
 - **CI na `main`:** merge feito pela Action não dispara o CI de push. Por isso o CI também roda todo dia na `main`, e o build da Vercel roda os mesmos testes antes de publicar.

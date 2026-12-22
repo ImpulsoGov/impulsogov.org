@@ -8,6 +8,8 @@
 #   - o PR não é rascunho e vem de uma branch deste repositório (não de fork);
 #   - todos os arquivos alterados são conteúdo, imagens, PDFs ou vídeos, com a extensão certa em cada pasta.
 # Componentes, estilos, configuração, CI, dependências e testes sempre esperam revisão dos mantenedores.
+# PRs que mexem em componentes ou estilos (src/components/, src/styles/) ganham o rótulo "layout", de qualquer
+# autor(a) e com qualquer nome de branch; o rótulo sai se o PR deixar de mexer nesses arquivos.
 # O merge só acontece depois que os checks obrigatórios passam ("Testes e build" e "TruffleHog";
 # "Testes de navegador" e "Revisão de dependências" passam sem rodar em PR só de conteúdo).
 #

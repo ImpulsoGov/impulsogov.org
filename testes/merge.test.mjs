@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { caminho } from './util.mjs';
-import { avaliar, erroArquivo, PERMITIDOS } from '../ferramentas/avaliar-merge.mjs';
+import { avaliar, erroArquivo, mexeEmLayout, PERMITIDOS } from '../ferramentas/avaliar-merge.mjs';
 
 const AUTORAS = ['autora'];
 const commit = (extra = {}) => ({ sha: 'a1b2c3d4e5', autor: 'autora', quem: 'autora', verificado: true, ...extra });
@@ -98,4 +98,12 @@ test('o workflow de merge não roda código do PR', () => {
   assert.doesNotMatch(yml, /pull_request_target|pull_request:/, 'gatilho que roda com o conteúdo do PR');
   assert.match(yml, /ref: main/, 'o checkout precisa ser sempre da main');
   assert.doesNotMatch(yml, /pnpm install|npm install|npm ci/, 'não instala dependências (rodaria código de terceiros com token de escrita)');
+});
+
+test('rótulo "layout": PR que mexe em componentes ou estilos, mesmo junto com conteúdo', () => {
+  assert.equal(mexeEmLayout(['src/components/comum/Cabecalho.astro']), true);
+  assert.equal(mexeEmLayout(['src/content/pt/home.yaml', 'src/styles/identidade.css']), true);
+  assert.equal(mexeEmLayout(['src/assets/imagens/comum/logos/cbl.png', 'src/components/paginas/Home.astro']), true);
+  assert.equal(mexeEmLayout(['src/content/pt/home.yaml', 'src/assets/imagens/comum/foto.jpg']), false);
+  assert.equal(mexeEmLayout(['src/layouts/Base.astro', 'src/lib/oficial.ts']), false);
 });

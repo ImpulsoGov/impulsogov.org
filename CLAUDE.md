@@ -28,7 +28,7 @@ Quem edita o conteúdo **não precisa** de Node, pnpm nem mise: os testes e o bu
    - `git config commit.gpgsign` precisa responder `true`. Se não responder, siga "Assinatura de commits" (no fim deste arquivo) antes de qualquer commit. No Claude Code na web, pule este item: os commits já saem assinados.
 1. **Prepare a branch:** rode `git status` e `git branch --show-current`.
    - Se houver arquivos alterados que você não reconhece, pare e pergunte antes de continuar.
-   - Se estiver na `main`: `git pull` e crie uma branch nova com `git switch -c conteudo/<resumo-curto>` (ex.: `conteudo/foto-time-sobre-nos`). Uma branch por assunto.
+   - Se estiver na `main`: `git pull` e crie uma branch nova com `git switch -c conteudo/<resumo-curto>` (ex.: `conteudo/foto-time-sobre-nos`). Se o pedido mexe no desenho da página, em cores ou em fontes (`src/components/` ou `src/styles/`), use `layout/<resumo-curto>` (ex.: `layout/menu-20px`). Uma branch por assunto.
    - Se estiver em outra branch, veja o PR dela com `gh pr view --json state,url,title`:
      - PR **aberto** e o pedido é ajuste do mesmo assunto (ex.: depois de ver a prévia): continue nesta branch.
      - PR **aberto** e o pedido é outro assunto, PR **mergeado** ou **fechado**, ou branch sem PR e sem alterações: `git switch main`, `git pull` e crie uma branch nova.
