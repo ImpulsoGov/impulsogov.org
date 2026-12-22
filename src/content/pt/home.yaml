@@ -63,7 +63,7 @@ portal:
   titulo: |-
     Do dado à ação,
     em um só lugar
-  texto: Nossas soluções digitais funcionam juntas no Portal Impulso. Cada uma responde a um desafio específico do cuidado.
+  texto: Com o Portal Impulso, mostramos às equipes do SUS quem tem consulta ou exame em atraso e ajudamos a chegar até essas pessoas.
   botao: { texto: Saiba mais →, link: "https://portal.impulsogov.org/" }
   animacao:
     descricao: "Animação: tela do Portal Impulso com indicadores e listas nominais"

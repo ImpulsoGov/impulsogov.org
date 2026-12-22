@@ -65,7 +65,7 @@ portal:
   titulo: |-
     From data to action,
     all in one place
-  texto: Our digital solutions work together in Portal Impulso. Each one addresses a specific care challenge.
+  texto: With Portal Impulso, we show health teams who is overdue for checkups or screenings and help them reach those people.
   botao: { texto: Learn more →, link: "https://portal.impulsogov.org/" }
   animacao:
     descricao: "Animation: Portal Impulso screen with indicators and nominal lists" # TRADUÇÃO PROVISÓRIA (não está no Figma)
