@@ -78,7 +78,8 @@ const recursos = [
   /* Figma EN: título e texto mais largos (1123px e 1172px) para caberem em 2 linhas */
   .hero--en h1 { max-width: 1123px; }
   .hero--en .texto { max-width: 1172px; }
-  .hero :global(.hero__animacao) { margin-top: 9px; }
+  /* a animação foi exportada para 1728px: acima disso para de crescer (perderia nitidez) e fica centrada */
+  .hero :global(.hero__animacao) { margin-top: 9px; max-width: var(--largura-maxima); margin-inline: auto; }
 
   .recurso-secao { padding-top: 107px; padding-bottom: 0; }
   .recurso-secao--laranja { background: var(--cor-cinza); }

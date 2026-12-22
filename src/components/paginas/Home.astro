@@ -332,6 +332,13 @@ const estiloLogo = (arquivo: string) => {
   .saude__painel :global(.botao) { margin-top: 69px; align-self: flex-start; }
   .saude__painel :global(.saude__formas) { margin-top: auto; width: 542px; max-width: 100%; height: auto; }
   .saude__depoimento { position: absolute; left: 124px; bottom: 77px; width: 840px; max-width: calc(100% - 40px); background: var(--cor-branco); border-radius: var(--canto-cartao); padding: 44px 40px; }
+  /* Telas maiores que o Figma: foto e painel continuam de ponta a ponta, mas o cartão e o texto do painel
+     ficam alinhados à coluna de conteúdo centrada (a sobra de cada lado é (100% - largura máxima) / 2) */
+  @media (min-width: 1729px) {
+    .saude { grid-template-columns: 1fr calc(671px + (100% - var(--largura-maxima)) / 2); }
+    .saude__painel { padding-right: calc(100% - 611px); }
+    .saude__depoimento { left: calc(124px + (100% - var(--largura-maxima)) / 2); }
+  }
   .assinatura { display: flex; align-items: flex-end; gap: 27px; margin-top: 34px; font-size: var(--tamanho-assinatura); line-height: 1.39; }
   .assinatura span { max-width: 501px; font-size: var(--tamanho-assinatura-home); line-height: 25px; } /* caixa de 501px do Figma (364:3360) */
   .assinatura :global(img) { width: 84px; height: 84px; flex: none; object-fit: cover; }

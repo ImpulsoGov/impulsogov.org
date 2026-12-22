@@ -175,7 +175,8 @@ const valores = [
   .anos__linha :global(img) { display: block; width: 1789px; max-width: none; height: auto; }
 
   /* Prêmios: círculos espalhados em volta do texto, nas posições do Figma (área de 1728 × 869) */
-  .premios { position: relative; width: 1728px; height: 958px; margin: 89px auto 0; left: 50%; transform: translateX(-50%); }
+  /* centrado só por left + translate: margin auto somava um deslocamento extra em telas maiores que 1728px */
+  .premios { position: relative; width: 1728px; height: 958px; margin: 89px 0 0; left: 50%; transform: translateX(-50%); }
   .premios__trilha { position: absolute; left: 151px; top: 0; width: 1408px; height: auto; pointer-events: none; }
   .premios__texto { position: absolute; left: 340px; top: 260px; width: 1006px; text-align: center; }
   .premios__texto h2 { margin: 45px auto 0; font-size: var(--tamanho-extra-7); line-height: 1; max-width: 592px; }
