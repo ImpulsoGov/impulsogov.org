@@ -66,8 +66,8 @@ rodape:
     - titulo: Contact
       id: contato
       itens:
-        - { texto: Contact us, link: "mailto:contato@impulsogov.org" }
-        - { texto: Ombudsman, link: "mailto:ouvidoria@impulsogov.org" }
+        - { texto: contato@impulsogov.org, link: "mailto:contato@impulsogov.org" }
+        - { texto: ouvidoria@impulsogov.org, link: "mailto:ouvidoria@impulsogov.org" }
         - { texto: Funders and partners, link: "mailto:contato@impulsogov.org" }
         - { texto: Public health managers, link: "https://api.whatsapp.com/send/?phone=5511930949506&text=Hi%21+I+found+ImpulsoGov+through+the+website+and+would+like+to+learn+more+about+partnering+with+you.&type=phone_number&app_absent=0" }
         - { texto: Press office, link: "mailto:imprensa@impulsogov.org" }
