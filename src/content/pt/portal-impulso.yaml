@@ -35,7 +35,7 @@ cuidado_ativo:
     texto: 3 quadrimestres de crescimento contínuo após o início da parceria
     indicadores:
       - { valor: "+25%", texto: no acompanhamento de consultas e exames para hipertensão }
-      - { valor: "+31%", texto: a cobertura do exame preventivo do câncer do colo do útero }
+      - { valor: "+31%", texto: na cobertura do exame preventivo do câncer do colo do útero }
       - { valor: "+18%", texto: no acompanhamento de consultas e exames para diabetes }
     marca: { arquivo: comum/brasao-palmeira-das-missoes, descricao: Brasão de Palmeira das Missões }
   depoimento:
