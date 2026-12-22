@@ -38,7 +38,7 @@ cuidado_ativo:
     texto: A full year of consistent growth since the partnership began
     indicadores:
       - { valor: "+25%", texto: in follow-up of appointments and exams for hypertension }
-      - { valor: "+31%", texto: cervical cancer screening coverage }
+      - { valor: "+31%", texto: in cervical cancer screening coverage }
       - { valor: "+18%", texto: in follow-up of appointments and exams for diabetes }
     marca: { arquivo: comum/brasao-palmeira-das-missoes, descricao: Coat of arms of Palmeira das Missões } # TRADUÇÃO PROVISÓRIA (não está no Figma)
   depoimento:
