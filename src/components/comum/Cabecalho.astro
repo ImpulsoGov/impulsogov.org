@@ -146,21 +146,21 @@ const langProduto = (texto: string) => (nomesPt && [nomesPt.portal, nomesPt.saud
   /* No Figma o texto da faixa fica centralizado 44px à esquerda do centro da página */
   @media (min-width: 1200px) { .faixa-topo { padding-right: calc(var(--margem-lateral) + 88px); } }
 
-  .cabecalho { position: sticky; top: 0; z-index: 50; background: var(--cor-fundo-cabecalho); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--cor-azul-escuro); }
+  .cabecalho { position: sticky; top: 0; z-index: 50; background: var(--cor-fundo-cabecalho); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--cor-linha-cabecalho); }
   .cabecalho__barra { position: relative; display: flex; align-items: center; justify-content: space-between; height: 99px; max-width: var(--largura-maxima); margin: 0 auto; padding: 0 86px 0 49px; }
   .cabecalho__logo { display: block; }
   .cabecalho__logo img { width: 183px; height: auto; }
 
   .menu { display: flex; align-items: center; }
   .menu ul { display: flex; align-items: center; gap: 26px; }
-  .menu a, .menu button { font: var(--peso-medio) var(--tamanho-menu)/1.2 var(--fonte); color: var(--cor-preto); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
+  /* li em flex: links e botões (Soluções, idioma) ficam na mesma linha, sem depender da altura da linha do texto ao redor */
+  @media (min-width: 1200px) { .menu li { display: flex; align-items: center; } }
+  .menu a, .menu button { font: var(--peso-normal) var(--tamanho-menu)/1.2 var(--fonte); color: var(--cor-azul-escuro); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
   .menu a:hover, .menu a[aria-current='page'], .menu button:hover, .menu button.atual { text-decoration: underline; text-underline-offset: 3px; }
   .menu__principal { position: absolute; left: 616px; top: 50%; transform: translateY(-50%); }
   /* Figma (Menu_nav, Frame 2): "Contato" em x = 1396, idioma em x = 1512 e a seta em x = 1627, nos dois idiomas */
   .menu__direita { position: absolute; left: 1396px; top: 50%; transform: translateY(-50%); gap: 0 !important; }
   .menu__direita > li:first-child { width: 116px; }
-  /* Os botões (Soluções, idioma) ficam 2px acima dos links por causa da altura da linha; alinhados ao Figma */
-  .submenu > button { position: relative; top: 2.2px; }
 
   .submenu { position: relative; display: flex; align-items: center; }
   .submenu__lista { display: none !important; position: absolute; top: 34px; left: -16px; background: var(--cor-branco); border-radius: var(--canto-botao); box-shadow: 0 8px 30px var(--cor-sombra); padding: 14px 16px; min-width: 200px; flex-direction: column; align-items: flex-start !important; gap: 0 !important; }
@@ -189,16 +189,15 @@ const langProduto = (texto: string) => (nomesPt && [nomesPt.portal, nomesPt.saud
     .menu-celular { display: grid; }
     /* trava só o <html>: travar também o <body> o transformaria na caixa que rola e o cabeçalho deixaria de ficar fixo */
     :global(html.menu-aberto) { overflow: hidden; }
-    .menu { display: none; position: absolute; top: 72px; left: 0; right: 0; background: var(--cor-branco); flex-direction: column; align-items: stretch; padding: 12px var(--margem-lateral) 24px; border-bottom: 1px solid var(--cor-azul-escuro); max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }
+    .menu { display: none; position: absolute; top: 72px; left: 0; right: 0; background: var(--cor-branco); flex-direction: column; align-items: stretch; padding: 12px var(--margem-lateral) 24px; border-bottom: 1px solid var(--cor-linha-cabecalho); max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }
     .menu.aberto { display: flex; }
     .menu ul { flex-direction: column; align-items: flex-start; gap: 0 !important; width: 100%; }
     .menu__principal, .menu__direita { position: static; transform: none; }
     .menu__direita > li:first-child { width: auto; }
-    .submenu > button { top: 0; }
     .menu a, .menu button, .submenu__titulo { display: block; padding: 14px 0; font-size: var(--tamanho-menu-celular); }
     /* "Soluções" vira título: o botão de abrir/fechar só existe no computador */
     .submenu:not(.idioma) > button { display: none; }
-    .submenu__titulo { font: var(--peso-medio) var(--tamanho-menu-celular)/1.2 var(--fonte); color: var(--cor-preto); }
+    .submenu__titulo { font: var(--peso-normal) var(--tamanho-menu-celular)/1.2 var(--fonte); color: var(--cor-azul-escuro); }
     .submenu__titulo.atual { text-decoration: underline; text-underline-offset: 3px; }
     .submenu__lista a { padding: 11px 0; }
     /* seta do idioma na mesma linha do texto */

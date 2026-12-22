@@ -52,6 +52,7 @@
   --cor-linha-conectora: rgba(17, 67, 85, 0.5); /* linha tracejada que liga as seções aos "Casos de sucesso" */
   /* Home + Portal Impulso: quadrado branco do ícone "Portal Impulso" (Figma 364:4285) */
   --cor-borda-icone-portal: #eeeef0;
+  --cor-linha-cabecalho: #c4c4cc;  /* linha cinza-média embaixo do menu */
   --canto-icone-portal: 13.5px;
 
   /* ---------- Fonte ---------- */
@@ -82,7 +83,7 @@
   --tamanho-botao: clamp(16px, 1.16vw, 20px);
   --tamanho-etiqueta: clamp(13px, 1.12vw, 19.27px);  /* textos em CAIXA ALTA acima dos títulos */
   --tamanho-assinatura: clamp(16px, 1.04vw, 18px);
-  --tamanho-menu: 16px;
+  --tamanho-menu: 20px;
   --tamanho-menu-celular: 18px;                       /* menu aberto no celular */
   --tamanho-documento-ano: 16px;                      /* anos dos documentos (Transparência) */
   --tamanho-pequeno: 14px;
@@ -196,7 +197,7 @@
     --tamanho-membro-nome: max(18px, calc(14px / var(--escala, 1))); /* nomes da equipe: no mínimo 14px na tela, acima dos cargos (12px) */
     --tamanho-pessoa-cargo: max(16px, calc(12px / var(--escala, 1)));
     --tamanho-nota: max(13px, calc(12px / var(--escala, 1)));
-    --tamanho-menu: max(16px, calc(12px / var(--escala, 1))); /* menu principal: no mínimo 12px na tela */
+    --tamanho-menu: max(20px, calc(12px / var(--escala, 1))); /* menu principal: no mínimo 12px na tela */
     --tamanho-documento-ano: max(16px, calc(12px / var(--escala, 1)));
   }
 }
